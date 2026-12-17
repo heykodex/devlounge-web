@@ -1,0 +1,27 @@
+{
+  "name": "devlounge-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:prod": "node scripts/build.mjs --strict",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "preview": "node scripts/build.mjs && node scripts/preview.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node scripts/build.mjs && node tests/browser.mjs",
+    "db:migrate": "node scripts/migrate.mjs",
+    "deploy": "npm run build:prod && npx wrangler@4 deploy",
+    "check:worker": "npx --yes wrangler@4 deploy --dry-run"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  },
+  "description": "DevLounge's website, Discord sign-in, modlog pages and staff portal, running on Cloudflare Workers."
+}

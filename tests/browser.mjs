@@ -1,0 +1,66 @@
+// Real-browser checks: layout, console errors, menu, reveals, reduced motion.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const port = 4317, base = `http://localhost:${port}`;
+const server = spawn('node', ['scripts/serve.mjs'], { env: { ...process.env, PORT: port }, stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise(r => server.stdout.once('data', r));
+const browser = await chromium.launch();
+mkdirSync('screenshots', { recursive: true });
+try {
+  for (const [name, width, height] of [['desktop', 1440, 900], ['tablet', 820, 1180], ['mobile', 390, 844], ['small', 320, 640]]) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    const errors = [];
+    page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('response', r => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+    await page.goto(base, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1200);
+
+    const join = await page.locator('.hero .btn').first().boundingBox();
+    assert.ok(join.y + join.height <= height, `${name}: Join button is below the fold`);
+    await page.screenshot({ path: `screenshots/${name}-hero.png` });
+
+    for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += height / 2) {
+      await page.evaluate(v => window.scrollTo({ top: v, behavior: 'instant' }), y);
+      await page.waitForTimeout(90);
+    }
+    await page.waitForTimeout(900);
+    assert.equal(await page.locator('.reveal:not(.in)').count(), 0, `${name}: hidden content left`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${name}: horizontal overflow`);
+    const clipped = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,p,a.btn,.sat,.flow li')]
+      .filter(el => !el.closest('.tape,.nav nav') && el.offsetParent)
+      .filter(el => { const r = el.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; })
+      .map(el => el.textContent.trim().slice(0, 40)));
+    assert.deepEqual(clipped, [], `${name}: clipped text`);
+    await page.screenshot({ path: `screenshots/${name}-full.png`, fullPage: true });
+
+    if (width <= 860) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.click('.burger');
+      assert.ok(await page.locator('#menu').isVisible());
+      await page.keyboard.press('Escape');
+      assert.ok(await page.locator('#menu').isHidden());
+    }
+    assert.deepEqual(errors, [], `${name}: console errors`);
+    await page.close();
+    console.log(`ok ${name}`);
+  }
+
+  const calm = await browser.newPage({ reducedMotion: 'reduce' });
+  await calm.goto(base);
+  assert.equal(await calm.locator('.about .huge').evaluate(el => getComputedStyle(el).opacity), '1');
+  assert.equal(await calm.locator('.hero-mark img').evaluate(el => getComputedStyle(el).animationName), 'none');
+  console.log('ok reduced motion');
+
+  const noJs = await (await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })).newPage();
+  await noJs.goto(base);
+  assert.equal(await noJs.locator('.final .colossal').evaluate(el => getComputedStyle(el).opacity), '1');
+  assert.ok(await noJs.locator('#menu a').first().isVisible());
+  console.log('ok without JavaScript');
+} finally {
+  await browser.close();
+  server.kill();
+}

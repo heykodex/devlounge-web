@@ -1,0 +1,33 @@
+/** Works out who counts as staff, and each person's highest rank in every department. */
+import { STAFF_ACCESS_ROLES } from '../../config/staff-roles.ts';
+import { DEPARTMENT_ROLES, DEPARTMENT_DISPLAY_NAMES } from '../../config/department-roles.ts';
+
+export const defaultStaffConfig = { access: STAFF_ACCESS_ROLES, departments: DEPARTMENT_ROLES, names: DEPARTMENT_DISPLAY_NAMES };
+
+/** Highest first. */
+export const RANK_ORDER = ['HEAD', 'SENIOR', 'BASE', 'TRIAL'];
+const PREFIX = { HEAD: 'Head ', SENIOR: 'Senior ', BASE: '', TRIAL: 'Trial ' };
+
+const isRoleId = value => typeof value === 'string' && /^\d{5,25}$/.test(value);
+const titleCase = key => key.toLowerCase().split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+
+/** False while every access role is still a placeholder. */
+export const hasAccessRoles = config => Object.values(config.access).some(isRoleId);
+
+/**
+ * `roleIds` come from Discord, fetched server-side. Departments are resolved independently,
+ * each to its single highest rank, and listed in config order.
+ */
+export function resolveStaff(roleIds, config = defaultStaffConfig) {
+  const held = new Set(roleIds ?? []);
+  if (!Object.values(config.access).some(id => isRoleId(id) && held.has(id))) return { authorized: false, titles: [] };
+  const titles = [];
+  for (const [department, ranks] of Object.entries(config.departments)) {
+    const rank = RANK_ORDER.find(r => isRoleId(ranks[r]) && held.has(ranks[r]));
+    if (rank) titles.push({ department, rank, label: PREFIX[rank] + (config.names[department] ?? titleCase(department)) });
+  }
+  return { authorized: true, titles };
+}
+
+/** "A", "A and B", "A, B and C". */
+export const joinNatural = items => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);

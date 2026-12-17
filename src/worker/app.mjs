@@ -1,0 +1,105 @@
+/** Routing. Dependencies are injected so the same code runs in Workers and in tests. */
+import { wrap } from './db.mjs';
+import { createDiscord } from './discord.mjs';
+import { startLogin, finishLogin, logout, AuthError } from './auth.mjs';
+import * as web from './web.mjs';
+import { housekeeping } from './housekeeping.mjs';
+import { sha256 } from './util.mjs';
+import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
+import { defaultStaffConfig } from './staff-identity.mjs';
+
+const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET', 'DISCORD_GUILD_ID', 'TURSO_DATABASE_URL', 'SITE_URL'];
+const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 60 }; // requests per minute per address
+
+export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig }) {
+  function context(env, origin) {
+    const missing = REQUIRED.filter(k => !env[k]);
+    if (missing.length) return { missing };
+    // One client per request: Workers don't allow I/O objects to be shared between requests.
+    const db = wrap(createClient({ url: env.TURSO_DATABASE_URL, authToken: env.TURSO_AUTH_TOKEN }));
+    const config = {
+      siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
+      guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
+    };
+    const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
+    return {
+      config, discord, db, fetch: fetcher, now, staff: staffConfig,
+      shell: async () => (await env.ASSETS.fetch(new Request(`${origin}/app-shell`))).text(),
+    };
+  }
+
+  async function limited(ctx, request, bucket) {
+    const who = await sha256(`${bucket}:${request.headers.get('cf-connecting-ip') ?? 'local'}`);
+    const window = Math.floor(ctx.now() / 60) * 60;
+    const row = await ctx.db.one(
+      `INSERT INTO rate_limits (key, window_start, hits) VALUES (?,?,1)
+       ON CONFLICT (key) DO UPDATE SET hits = CASE WHEN window_start=excluded.window_start THEN hits+1 ELSE 1 END, window_start=excluded.window_start
+       RETURNING hits`, [who, window]);
+    return Number(row.hits) > LIMITS[bucket];
+  }
+
+  async function route(ctx, request, url) {
+    const path = url.pathname.replace(/(.)\/$/, '$1');
+    const get = request.method === 'GET' || request.method === 'HEAD';
+    if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
+    if (!get) return new Response('Method not allowed', { status: 405 });
+
+    const bucket = path.startsWith('/auth/') ? 'auth' : path.startsWith('/api/') ? 'api' : path.startsWith('/modlogs') ? 'modlogs' : null;
+    if (bucket && await limited(ctx, request, bucket)) return web.message(ctx, 429, 'Slow down', 'Too many requests. Try again in a minute.');
+
+    if (path === '/signup') return web.signupPage(ctx, request, url);
+    if (path === '/auth/discord') return startLogin(ctx, url);
+    if (path === '/auth/callback') {
+      try { return await finishLogin(ctx, request, url); }
+      catch (e) {
+        if (!(e instanceof AuthError)) throw e;
+        return web.message(ctx, 400, 'Sign-in didn’t finish', e.message, '<a class="btn" href="/signup">Try again</a>');
+      }
+    }
+    if (path === '/history') return web.historyPage(ctx, request, url);
+    if (path === '/api/me/history') return web.historyApi(ctx, request, url);
+    const match = path.match(/^\/modlogs\/([^/]+)(?:\/evidence\/([^/]+))?$/);
+    if (match) return match[2] ? web.evidenceFile(ctx, request, match[1], match[2]) : web.modlogPage(ctx, request, match[1]);
+    // Everything else under these prefixes, including the bare /modlogs index, does not exist.
+    return web.notFound(ctx);
+  }
+
+  return {
+    async fetch(request, env, execution) {
+      const url = new URL(request.url);
+      if (staffOrigin(env) === url.origin) {
+        const read = request.method === 'GET' || request.method === 'HEAD';
+        if (read && STATIC.has(url.pathname)) return env.ASSETS.fetch(request);
+        const ctx = context(env, url.origin);
+        if (ctx.missing) {
+          console.error('Not configured:', ctx.missing.join(', '));
+          return new Response('The staff portal isn’t set up yet.', { status: 503, headers: web.SECURITY_HEADERS });
+        }
+        try {
+          if (await limited(ctx, request, url.pathname.startsWith('/auth/') ? 'auth' : 'staff'))
+            return new Response('Too many requests. Try again in a minute.', { status: 429, headers: { ...web.SECURITY_HEADERS, 'retry-after': '60' } });
+          return await handleStaff(ctx, request, url);
+        } catch (e) {
+          console.error('staff', e.stack ?? e.message);
+          return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
+        }
+      }
+      if (!/^\/(auth|api|modlogs|history|signup|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
+      const ctx = context(env, url.origin);
+      if (ctx.missing) {
+        console.error('Not configured:', ctx.missing.join(', '));
+        return new Response('This part of DevLounge isn’t set up yet.', { status: 503, headers: web.SECURITY_HEADERS });
+      }
+      try {
+        return await route(ctx, request, url);
+      } catch (e) {
+        console.error(url.pathname.split('/')[1], e.stack ?? e.message);
+        return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
+      }
+    },
+    async scheduled(_event, env, execution) {
+      const ctx = context(env, env.SITE_URL);
+      if (!ctx.missing) execution.waitUntil(housekeeping(ctx));
+    },
+  };
+}

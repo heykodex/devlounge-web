@@ -1,0 +1,92 @@
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.documentElement.classList.add('js');
+  if (/(^|; )dl_in=1/.test(document.cookie)) $$('[data-account]').forEach(a => { a.textContent = 'My history'; a.href = '/history'; });
+
+  // Mobile menu
+  const nav = $('.nav'), burger = $('.burger');
+  const setMenu = open => { nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); };
+  burger.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  $$('nav a', nav).forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); burger.focus(); } });
+
+  // Until a real invite is configured, explain instead of opening a broken link
+  const toast = $('.toast');
+  let timer;
+  $$('a[data-invite]').filter(a => a.getAttribute('href').startsWith('[')).forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    toast.textContent = 'The Discord invite link hasn’t been set yet.';
+    toast.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { toast.hidden = true; }, 3500);
+  }));
+
+  // Scroll reveals
+  const items = $$('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    items.forEach(el => io.observe(el));
+  } else items.forEach(el => el.classList.add('in'));
+
+  // Parallax and ribbon drawing
+  const layers = $$('[data-depth]'), draw = $('.draw');
+  let queued = false;
+  const onScroll = () => {
+    queued = false;
+    if (still.matches) return layers.forEach(el => el.style.removeProperty('--py'));
+    for (const el of layers) {
+      const r = el.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) continue;
+      const offset = el.closest('.hero') ? scrollY : r.top + r.height / 2 - innerHeight / 2;
+      el.style.setProperty('--py', `${(offset * el.dataset.depth).toFixed(1)}px`);
+    }
+    if (draw) {
+      const r = draw.ownerSVGElement.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.7)));
+      draw.style.setProperty('--draw', (1 - p).toFixed(3));
+    }
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  onScroll();
+
+  // Hero particles, paused when off screen, hidden or reduced motion
+  const canvas = $('.particles'), ctx = canvas && canvas.getContext('2d');
+  if (!ctx) return;
+  let dots = [], w = 0, h = 0, frame = 0, visible = true;
+  const size = () => {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * ratio; canvas.height = h * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    dots = Array.from({ length: Math.min(70, Math.round(w / 18)) }, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + 0.6, v: Math.random() * 0.35 + 0.08,
+    }));
+    paint(false);
+  };
+  const paint = move => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#62c4ff';
+    for (const d of dots) {
+      if (move) { d.y -= d.v; if (d.y < -4) d.y = h + 4; }
+      ctx.globalAlpha = 0.2 + d.r / 5;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+    }
+  };
+  const loop = () => { paint(true); frame = requestAnimationFrame(loop); };
+  const sync = () => {
+    cancelAnimationFrame(frame);
+    if (visible && !document.hidden && !still.matches) frame = requestAnimationFrame(loop);
+  };
+  size(); sync();
+  addEventListener('resize', size);
+  document.addEventListener('visibilitychange', sync);
+  still.addEventListener('change', () => { sync(); queue(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(canvas);
+})();

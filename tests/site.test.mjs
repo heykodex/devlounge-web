@@ -1,0 +1,91 @@
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const root = new URL('..', import.meta.url).pathname;
+const out = mkdtempSync(join(tmpdir(), 'devlounge-'));
+const invite = 'https://discord.gg/testinvite';
+const env = { ...process.env, OUT_DIR: out, DISCORD_INVITE_URL: invite };
+const read = f => readFileSync(join(out, f), 'utf8');
+const pages = ['index.html', 'privacy.html', 'terms.html', '404.html'];
+const hrefs = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
+
+before(() => execFileSync('node', ['scripts/build.mjs', '--strict'], { cwd: root, env }));
+
+test('homepage has every required headline', () => {
+  const text = read('index.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const h of ['Where developers come together.', 'More than a Discord server.', 'Everything you need to build something great.',
+    'Talent meets opportunity.', 'Good work deserves to be discovered.', 'Build alongside people who get it.', 'Your next big project starts here.'])
+    assert.ok(text.includes(h), h);
+});
+
+test('all eight features are present in order', () => {
+  const names = [...read('index.html').matchAll(/<span class="num">(\d\d)<\/span><h3>(.*?)<\/h3>/g)].map(m => `${m[1]} ${m[2]}`);
+  assert.deepEqual(names, ['01 Developer Matchmaking', '02 Hiring Marketplace', '03 DevLounge Shop', '04 Developer Portfolios',
+    '05 Team Recruitment', '06 Community Events', '07 Developer Showcase', '08 Trust &amp; Safety']);
+});
+
+test('no unfilled placeholders or template tags', () => {
+  for (const p of pages) assert.doesNotMatch(read(p), /\{\{|\[DISCORD_INVITE_URL\]|lorem ipsum|TODO/i, p);
+});
+
+test('every link goes somewhere real', () => {
+  for (const p of pages) for (const href of hrefs(read(p))) {
+    if (href.startsWith('https://') || href === '/signup') continue; // /signup is rendered by the Worker
+    const [path, hash] = href.split('#');
+    const target = path === '' ? p : path === '/' ? 'index.html' : path.slice(1);
+    assert.ok(existsSync(join(out, target)), `${p}: ${href}`);
+    if (hash) assert.match(read(target), new RegExp(`id="${hash}"`), `${p}: ${href}`);
+  }
+});
+
+test('invite, marketplace and shop links are wired', () => {
+  const all = hrefs(read('index.html'));
+  assert.ok(all.filter(h => h === invite).length >= 5);
+  assert.ok(all.includes('https://marketplace.devlounge.gg'));
+  assert.ok(all.includes('https://shop.devlounge.gg'));
+});
+
+test('public pages expose no staff or management links', () => {
+  for (const p of pages) for (const href of hrefs(read(p)))
+    assert.doesNotMatch(href, /staff|admin|dashboard|manage|applications/i, `${p}: ${href}`);
+});
+
+test('every referenced asset exists', () => {
+  const files = [...pages, 'styles.css'].map(read).join('\n');
+  for (const [, f] of files.matchAll(/["'(]\/(assets\/[\w.-]+)/g)) assert.ok(existsSync(join(out, f)), f);
+});
+
+test('SEO and accessibility basics', () => {
+  for (const p of pages) {
+    const html = read(p);
+    assert.match(html, /<html lang="en">/);
+    assert.match(html, /<title>[^<]{5,70}<\/title>/, p);
+    assert.match(html, /name="description" content="[^"]{20,200}"/, p);
+    assert.equal(html.match(/<h1\b/g)?.length, 1, `${p} needs one h1`);
+    for (const [img] of html.matchAll(/<img\b[^>]*>/g)) assert.match(img, /\balt="/, img);
+  }
+  JSON.parse(read('index.html').match(/ld\+json">(.*?)<\/script>/)[1]);
+  assert.match(read('sitemap.xml'), /privacy\.html/);
+});
+
+test('reduced motion is respected', () => {
+  assert.match(read('styles.css'), /prefers-reduced-motion:reduce/);
+  assert.match(read('app.js'), /prefers-reduced-motion/);
+});
+
+test('first-load assets stay small', () => {
+  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo.webp', 'assets/strip-code.webp', 'assets/strip-build.webp']
+    .reduce((n, f) => n + statSync(join(out, f)).size, 0);
+  assert.ok(bytes < 150_000, `${bytes} bytes`);
+});
+
+test('production build refuses a missing or bogus invite', () => {
+  for (const bad of ['[DISCORD_INVITE_URL]', 'https://evil.example/x', 'javascript:alert(1)']) {
+    const r = spawnSync('node', ['scripts/build.mjs', '--strict'], { cwd: root, env: { ...env, OUT_DIR: join(out, 'bad'), DISCORD_INVITE_URL: bad } });
+    assert.notEqual(r.status, 0, bad);
+  }
+});

@@ -1,0 +1,175 @@
+<!--meta {"title":"DevLounge: the Roblox developer community","description":"Find your people, build your team and discover opportunities. DevLounge is the Roblox developer ecosystem with matchmaking, a hiring marketplace and a shop.","path":"/"} -->
+<!doctype html>
+<html lang="en">
+<head>
+{{> head}}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"DevLounge","url":"{{siteUrl}}","logo":"{{siteUrl}}/assets/logo.png","description":"Roblox developer community"}</script>
+</head>
+<body>
+{{> nav}}
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="strip strip-l" data-depth="0.12"></div>
+    <div class="strip strip-r" data-depth="0.2"></div>
+    <canvas class="particles"></canvas>
+    <svg class="ribbon ribbon-hero" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <path class="back" d="M1520 -10C1350 90 1345 260 1320 450S1170 800 860 960"/>
+      <path class="front" d="M1540 90C1420 160 1400 320 1380 500S1260 850 1000 980"/>
+      <path class="thin" d="M1500 500C1450 570 1420 700 1420 960"/>
+      <path class="front left" d="M-80 560C90 520 110 360 135 220S220 -10 330 -80"/>
+    </svg>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-kicker">The Roblox developer community</p>
+      <h1 id="hero-title"><span class="line"><span>Where</span></span> <span class="line"><span>developers</span></span> <span class="line blue"><span>come together.</span></span></h1>
+      <p class="lede">Find your people. Build your team. Discover opportunities. Get your next project moving. Everything Roblox developers need, all in one place.</p>
+      <div class="actions">
+        <a class="btn" href="{{discordInvite}}" data-invite>Join DevLounge</a>
+        <a class="btn btn-ghost" href="#features">Explore the ecosystem</a>
+      </div>
+    </div>
+    <div class="hero-mark" data-depth="-0.08">
+      <i class="cube c1"></i><i class="cube c2"></i><i class="cube c3"></i>
+      <picture><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" width="269" height="233" alt="DevLounge logo" fetchpriority="high"></picture>
+    </div>
+  </div>
+</section>
+
+<div class="tape" aria-hidden="true"><div><span>Scripters</span><span>Builders</span><span>Modelers</span><span>UI designers</span><span>Animators</span><span>VFX artists</span><span>Studios</span><span>Scripters</span><span>Builders</span><span>Modelers</span><span>UI designers</span><span>Animators</span><span>VFX artists</span><span>Studios</span></div></div>
+
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <h2 id="about-title" class="huge reveal">More than a <br>Discord server.</h2>
+    <div class="about-stage">
+      <p class="lede reveal">DevLounge brings developers, creators, teams and opportunities together. Whether you’re building your first experience or managing an established studio, there’s a place for you here.</p>
+      <div class="orbit reveal" role="img" aria-label="A Discord server at the centre, surrounded by the marketplace, shop, portfolios, teams and events">
+        <div class="server" data-depth="0.05"><b># lounge</b><i></i><i></i><i></i><i></i></div>
+        <span class="sat s1" data-depth="-0.14">Marketplace</span>
+        <span class="sat s2" data-depth="0.16">Shop</span>
+        <span class="sat s3" data-depth="-0.2">Portfolios</span>
+        <span class="sat s4" data-depth="0.11">Teams</span>
+        <span class="sat s5" data-depth="-0.09">Game jams</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <h2 id="features-title" class="huge reveal">Everything you need to build something great.</h2>
+
+    <article class="f f-match reveal">
+      <div class="f-text"><span class="num">01</span><h3>Developer Matchmaking</h3><p>Find the right people for your next project. Connect with developers and teams based on skills, experience and what you’re looking for.</p></div>
+      <div class="art match" aria-hidden="true">
+        <div class="piece a"><b>You</b><em>Luau</em><em>Systems</em></div>
+        <div class="link"></div>
+        <div class="piece b"><b>Them</b><em>Building</em><em>Lighting</em></div>
+      </div>
+    </article>
+
+    <div class="f-split">
+      <article class="f f-hire reveal">
+        <span class="num">02</span><h3>Hiring Marketplace</h3><p>Looking for a developer? Offering your services? Discover opportunities and connect with people who are ready to build.</p>
+        <a class="more" href="{{marketplaceUrl}}">marketplace.devlounge.gg</a>
+        <div class="art posts" aria-hidden="true"><span>Hiring: scripter for a tycoon</span><span>For hire: low-poly modeler</span><span>Hiring: UI artist</span></div>
+      </article>
+      <article class="f f-shop reveal">
+        <span class="num">03</span><h3>DevLounge Shop</h3><p>Discover quality Roblox assets, scripts, models, plugins, UI kits and other resources created by talented developers.</p>
+        <a class="more" href="{{shopUrl}}">shop.devlounge.gg</a>
+        <div class="art blocks" aria-hidden="true"><i class="cube"></i><i class="cube"></i><i class="cube"></i></div>
+      </article>
+    </div>
+
+    <article class="f f-folio reveal">
+      <div class="art fan" aria-hidden="true"><div class="sheet"><i class="scene sc-city"></i><b>City kit</b></div><div class="sheet"><i class="scene sc-obby"></i><b>Obby course</b></div><div class="sheet"><i class="scene sc-isle"></i><b>Island map</b></div></div>
+      <div class="f-text"><span class="num">04</span><h3>Developer Portfolios</h3><p>Showcase your work, demonstrate your skills and give potential collaborators a reason to choose you.</p></div>
+    </article>
+
+    <article class="f f-team reveal">
+      <div class="f-text"><span class="num">05</span><h3>Team Recruitment</h3><p>Build your team, publish openings and find people who share your vision.</p></div>
+      <ul class="art lineup" aria-hidden="true"><li>Scripter</li><li>Builder</li><li>Animator</li><li class="open">Your spot</li></ul>
+    </article>
+
+    <div class="f-split f-split-b">
+      <article class="f f-events reveal">
+        <span class="num">06</span><h3>Community Events</h3><p>Participate in development challenges, game jams, competitions and community activities.</p>
+        <div class="art ticket" aria-hidden="true"><b>Game<br>Jam</b><span>Admit one team</span></div>
+      </article>
+      <article class="f f-show reveal">
+        <span class="num">07</span><h3>Developer Showcase</h3><p>Share your creations, get feedback and let the community discover what you’ve been working on.</p>
+        <div class="art film" aria-hidden="true"><div><i class="scene sc-obby"></i><i class="scene sc-city"></i><i class="scene sc-isle"></i><i class="scene sc-obby"></i><i class="scene sc-city"></i><i class="scene sc-isle"></i></div></div>
+      </article>
+    </div>
+
+    <article class="f f-trust reveal">
+      <div class="f-text"><span class="num">08</span><h3>Trust &amp; Safety</h3><p>A safer environment for developers to collaborate, hire and trade, with dedicated reporting and appeal systems.</p></div>
+      <ol class="flow"><li><b>Report</b>Flag a problem</li><li><b>Review</b>Staff look into it</li><li><b>Appeal</b>Contest a decision</li></ol>
+    </article>
+  </div>
+</section>
+
+<section class="market" aria-labelledby="market-title">
+  <div class="wrap">
+    <h2 id="market-title" class="huge reveal">Talent meets <span class="blue">opportunity.</span></h2>
+    <p class="lede reveal">Whether you’re searching for your next developer or looking for your next project, DevLounge helps bring the right people together.</p>
+  </div>
+  <div class="paths">
+    <a class="path hire reveal" href="{{marketplaceUrl}}"><h3>Looking for a Developer</h3><p>Describe the project, the role and the skills you need, then meet people who can build it.</p><span>Find a developer</span></a>
+    <a class="path work reveal" href="{{marketplaceUrl}}"><h3>Looking for Work</h3><p>Put your skills and portfolio in front of teams who are ready to start.</p><span>Find work</span></a>
+  </div>
+  <p class="center"><a class="btn" href="{{marketplaceUrl}}">Open the marketplace</a></p>
+</section>
+
+<section class="shop" aria-labelledby="shop-title">
+  <div class="wrap">
+    <div class="shop-head">
+      <h2 id="shop-title" class="huge reveal">Good work deserves to be discovered.</h2>
+      <div class="reveal"><p class="lede">Explore assets, tools and resources made by developers for developers.</p><a class="btn" href="{{shopUrl}}">Explore the Shop</a></div>
+    </div>
+    <ul class="shelf">
+      <li class="item models reveal"><svg viewBox="0 0 300 220" aria-hidden="true"><path fill="#062a52" d="M40 170L150 205 270 165 160 135Z"/><g class="float"><path fill="#62c4ff" d="M95 70l55-22 55 22-55 22z"/><path fill="#0a7fe0" d="M95 70l55 22v68l-55-22z"/><path fill="#0b5ed7" d="M205 70l-55 22v68l55-22z"/><path fill="#3fe0e8" d="M150 12l62 40-62 12-62-12z"/><path fill="#dff4ff" d="M112 98l18 7v22l-18-7z"/><path fill="#080a0e" d="M165 113l22-9v43l-22 9z"/></g></svg><h3>Models</h3><p>Builds, props and characters</p></li>
+      <li class="item scripts reveal"><pre aria-hidden="true"><code><b>local</b> Dash = {}
+
+<b>function</b> Dash.start(player)
+  <b>local</b> root = getRoot(player)
+  <b>if not</b> root <b>then return end</b>
+  root:ApplyImpulse(
+    root.CFrame.LookVector * <i>900</i>)
+<b>end</b>
+
+<b>return</b> Dash</code></pre><h3>Scripts</h3><p>Drop-in Luau systems</p></li>
+      <li class="item plugins reveal"><div class="plugin" aria-hidden="true"><b>Terrain brush</b><span>Size <u style="--v:70%"></u></span><span>Strength <u style="--v:40%"></u></span><span>Scatter <u style="--v:85%"></u></span><em>Apply</em></div><h3>Plugins</h3><p>Tools that live in Studio</p></li>
+      <li class="item ui reveal"><div class="hud" aria-hidden="true"><i class="bar hp"></i><i class="bar xp"></i><div><i></i><i class="on"></i><i></i><i></i></div><em>Play</em></div><h3>UI Kits</h3><p>Menus, HUDs and shops</p></li>
+      <li class="item templates reveal"><svg viewBox="0 0 300 160" aria-hidden="true"><path d="M20 130h60v-30h55v-30h55V40h90" fill="none" stroke="#3fe0e8" stroke-width="3" stroke-dasharray="7 7"/><g fill="#0a9bff"><rect x="10" y="122" width="44" height="18" rx="3"/><rect x="92" y="92" width="34" height="16" rx="3"/><rect x="150" y="62" width="34" height="16" rx="3"/><rect x="238" y="26" width="48" height="28" rx="3" fill="#62c4ff"/></g></svg><h3>Templates</h3><p>Starter games to build on</p></li>
+      <li class="item other reveal"><p class="others" aria-hidden="true"><span>Animations</span><span>VFX</span><span>Audio</span><span>Icons</span><span>Shaders</span></p><h3>Other resources</h3><p>Everything else Roblox devs make</p></li>
+    </ul>
+    <p class="fine">Artwork above illustrates categories, not specific listings.</p>
+  </div>
+</section>
+
+<section class="community" aria-labelledby="community-title">
+  <svg class="ribbon ribbon-wave" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path class="back" d="M-60 210C260 40 500 60 760 150s480 90 740-80"/><path class="front draw" pathLength="1" d="M-60 250C250 90 520 100 780 190s470 80 720-60"/></svg>
+  <div class="wrap narrow">
+    <h2 id="community-title" class="huge reveal">Build alongside people who get it.</h2>
+    <p class="lede reveal">Share ideas, meet collaborators, learn something new and become part of a community that loves creating.</p>
+    <ul class="channels reveal" aria-label="The kind of things you can do here"><li>share your build</li><li>get feedback</li><li>find a teammate</li><li>learn something</li><li>enter a jam</li></ul>
+    <a class="btn btn-lg reveal" href="{{discordInvite}}" data-invite>Join the Community</a>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="final-title">
+  <div class="final-bg" aria-hidden="true"><div class="strip strip-l"></div><div class="strip strip-r"></div></div>
+  <div class="wrap">
+    <img class="reveal" src="/assets/logo.webp" width="150" height="130" alt="" loading="lazy">
+    <h2 id="final-title" class="colossal reveal">Your next big project <span class="blue">starts here.</span></h2>
+    <p class="lede reveal">Meet developers. Find opportunities. Build something incredible.</p>
+    <a class="btn btn-lg reveal" href="{{discordInvite}}" data-invite>Join DevLounge</a>
+  </div>
+</section>
+</main>
+{{> footer}}
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+screenshots/
+shots-staff/
+devlounge-preview.html
+.wrangler/
+.dev.vars
