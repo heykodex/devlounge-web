@@ -19,7 +19,7 @@ Needs Node 22.18 or newer.
 
 ```sh
 npm ci
-npm start             # builds and serves the site on http://localhost:8787
+npm start             # builds and serves the site on http://localhost:4173
 npm test              # site checks, plus the real Worker against a real libSQL database with Discord simulated
 npm run test:browser  # needs `npx playwright install chromium`; checks desktop, tablet, mobile, reduced motion, no JavaScript
 npm run check:worker  # builds and bundles the Worker without deploying it
