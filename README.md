@@ -49,7 +49,7 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 - Put your Discord invite link in `site.config.json` (`discordInvite`). Until then the join buttons show a notice, and `npm run build:prod` refuses to run.
 - The contact route is Discord, because no email address was given.
 - The privacy policy and terms are plain-language drafts. Have them reviewed.
-- Check that `marketplace.devlounge.gg` and `shop.devlounge.gg` are live before launch, since the site links to both.
+- Check that `marketplace.devlounge.cc` and `shop.devlounge.cc` are live before launch, since the site links to both.
 
 ## Not verified yet
 

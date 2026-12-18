@@ -1,4 +1,4 @@
-/** staff.devlounge.gg: Discord login, live role checks, and the welcome page. Nothing else. */
+/** staff.devlounge.cc: Discord login, live role checks, and the welcome page. Nothing else. */
 import { randomId, sha256 } from './util.mjs';
 import { cookies, cookie, redirect, upsertUser } from './auth.mjs';
 import { esc, avatarUrl } from './web.mjs';

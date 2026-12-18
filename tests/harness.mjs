@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createApp } from '../src/worker/app.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
-export const GUILD = '900000000000000001', APP = '900000000000000002', SITE = 'https://devlounge.gg';
+export const GUILD = '900000000000000001', APP = '900000000000000002', SITE = 'https://devlounge.cc';
 export const USERS = {
   owner: ['100000000000000001', 'owner'], boss: ['100000000000000002', 'boss'], mod: ['100000000000000003', 'mira'],
   senior: ['100000000000000004', 'sam'], troll: ['100000000000000005', 'troll'], other: ['100000000000000006', 'other'],
@@ -15,7 +15,7 @@ export const USERS = {
 export const ROLES = { mod: '800000000000000001', senior: '800000000000000002' };
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
-export const STAFF = 'https://staff.devlounge.gg';
+export const STAFF = 'https://staff.devlounge.cc';
 
 export async function setup({ staffConfig } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'lounge-'));

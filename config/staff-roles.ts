@@ -1,4 +1,4 @@
-// Discord roles that let someone into staff.devlounge.gg.
+// Discord roles that let someone into staff.devlounge.cc.
 //
 // Fill in the real role IDs (Discord: Server Settings > Roles > right-click a role > Copy Role ID).
 // Anything that is not a numeric ID is ignored, so entries you haven't filled in yet grant nobody access.

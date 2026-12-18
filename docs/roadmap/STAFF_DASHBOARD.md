@@ -8,7 +8,7 @@ Status: **not started.** Build on the existing portal in `src/worker/staff*.mjs`
 - Moderation actions: `issue(ctx, { action, actor:{id,username,rank}, target:{id,username,avatar,bot}, reason, duration, attachments, link })`, `edit(...)`, `addNote(...)`. Ranks come from `permissions.mjs` (`rankOf`); the portal would map Moderator ranks onto those.
 - Evidence tables, `moderation_edits` (JSON change history) and `audit_log` already hold what `/timeline` needs.
 - Evidence images are only accepted from Discord's CDN today (`evidence.mjs`), so dashboard commands would take evidence links, or a direct-upload path must be added.
-- Public modlog page and evidence route already exist in `web.mjs`; the staff version at `staff.devlounge.gg/modlogs/<id>` must share the same record.
+- Public modlog page and evidence route already exist in `web.mjs`; the staff version at `staff.devlounge.cc/modlogs/<id>` must share the same record.
 - Role IDs stay only in `config/*.ts`. Page and action permissions should be a new config mapping, not new IDs.
 - Open decisions to settle first: whether Department Head and Equity see every section or only Administrator does; whether Administrators may approve submissions or only view them; how blog cover images are stored (URL or upload).
 
@@ -20,7 +20,7 @@ Status: **not started.** Build on the existing portal in `src/worker/staff*.mjs`
 
 Build the full internal staff management dashboard for DevLounge at:
 
-`staff.devlounge.gg`
+`staff.devlounge.cc`
 
 This is the next phase of the existing DevLounge Staff Portal.
 
@@ -352,11 +352,11 @@ When a user is selected, show their entire moderation history.
 
 When a particular modlog is clicked, open:
 
-`staff.devlounge.gg/modlogs/<modlog-id>`
+`staff.devlounge.cc/modlogs/<modlog-id>`
 
 This page must use the same modlog ID as:
 
-`devlounge.gg/modlogs/<modlog-id>`
+`devlounge.cc/modlogs/<modlog-id>`
 
 However, the staff version must display additional internal information.
 
@@ -386,7 +386,7 @@ It should contain three separate sections:
 - Mute Appeals
 - Warning Appeals
 
-The appeal system at `appeals.devlounge.gg` has not been implemented yet.
+The appeal system at `appeals.devlounge.cc` has not been implemented yet.
 
 For now, display the following placeholder:
 
@@ -713,7 +713,7 @@ Each blog post must contain:
 4. Senior or Head Event Team reviews it.
 5. The reviewer approves or denies it.
 6. Approved posts become eligible for publication.
-7. Once published, the post appears at `devlounge.gg/blogs`.
+7. Once published, the post appears at `devlounge.cc/blogs`.
 
 Public blog posts must display the author's name.
 
@@ -1099,7 +1099,7 @@ EVENT TEAM
 > **Coming Soon**
 > This space is being prepared. Staff documents, guidelines and internal resources will be available here soon.
 
-**Future architecture.** Documents will be managed at `manage.devlounge.gg`, where authorized administrators will:
+**Future architecture.** Documents will be managed at `manage.devlounge.cc`, where authorized administrators will:
 - create and edit documents, formatted with Markdown;
 - publish and update them;
 - organize them into categories;
@@ -1110,6 +1110,6 @@ The staff portal will only *display* documents published by the management syste
 **Important**
 - Do not implement document editing yet.
 - Do not create fake documents.
-- Do not build a separate document management system inside `staff.devlounge.gg`.
+- Do not build a separate document management system inside `staff.devlounge.cc`.
 - Keep Documents accessible to all authenticated staff.
-- Prepare the architecture for future integration with `manage.devlounge.gg`.
+- Prepare the architecture for future integration with `manage.devlounge.cc`.
