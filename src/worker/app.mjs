@@ -7,9 +7,10 @@ import { housekeeping } from './housekeeping.mjs';
 import { sha256 } from './util.mjs';
 import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
 import { defaultStaffConfig } from './staff-identity.mjs';
+import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
 const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET', 'DISCORD_GUILD_ID', 'TURSO_DATABASE_URL', 'SITE_URL'];
-const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 60 }; // requests per minute per address
+const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 30 }; // requests per minute per address
 
 export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig }) {
   function context(env, origin) {
@@ -20,6 +21,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
+      welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
     return {
@@ -76,7 +78,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('The staff portal isn’t set up yet.', { status: 503, headers: web.SECURITY_HEADERS });
         }
         try {
-          if (await limited(ctx, request, url.pathname.startsWith('/auth/') ? 'auth' : 'staff'))
+          if (await limited(ctx, request, url.pathname.startsWith('/auth/') ? 'auth' : request.method === 'POST' ? 'staffWrite' : 'staff'))
             return new Response('Too many requests. Try again in a minute.', { status: 429, headers: { ...web.SECURITY_HEADERS, 'retry-after': '60' } });
           return await handleStaff(ctx, request, url);
         } catch (e) {

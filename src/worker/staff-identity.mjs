@@ -20,13 +20,14 @@ export const hasAccessRoles = config => Object.values(config.access).some(isRole
  */
 export function resolveStaff(roleIds, config = defaultStaffConfig) {
   const held = new Set(roleIds ?? []);
-  if (!Object.values(config.access).some(id => isRoleId(id) && held.has(id))) return { authorized: false, titles: [] };
+  const access = Object.entries(config.access).filter(([, id]) => isRoleId(id) && held.has(id)).map(([key]) => key);
+  if (!access.length) return { authorized: false, titles: [], access: [] };
   const titles = [];
   for (const [department, ranks] of Object.entries(config.departments)) {
     const rank = RANK_ORDER.find(r => isRoleId(ranks[r]) && held.has(ranks[r]));
     if (rank) titles.push({ department, rank, label: PREFIX[rank] + (config.names[department] ?? titleCase(department)) });
   }
-  return { authorized: true, titles };
+  return { authorized: true, titles, access };
 }
 
 /** "A", "A and B", "A, B and C". */

@@ -17,7 +17,7 @@ export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAA
 
 export const STAFF = 'https://staff.devlounge.cc';
 
-export async function setup({ staffConfig } = {}) {
+export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'lounge-'));
   execFileSync('node', ['scripts/build.mjs'], { cwd: root, env: { ...process.env, OUT_DIR: join(dir, 'dist') }, stdio: 'ignore' });
   const url = `file:${join(dir, 'db.sqlite')}`;
@@ -73,6 +73,7 @@ export async function setup({ staffConfig } = {}) {
     DISCORD_APP_ID: APP, DISCORD_BOT_TOKEN: 'bot-secret', DISCORD_CLIENT_SECRET: 'oauth-secret', DISCORD_GUILD_ID: GUILD,
     TURSO_DATABASE_URL: url, SITE_URL: SITE, STAFF_URL: STAFF, MANAGEMENT_USER_IDS: USERS.boss[0],
     ASSETS: { fetch: async req => new Response(readFileSync(join(dir, 'dist', new URL(req.url).pathname === '/app-shell' ? 'app-shell.html' : 'index.html'))) },
+    ...extraEnv,
   };
   const app = createApp({ createClient: () => client, fetcher, now: () => clock, sleep: async () => {}, ...(staffConfig && { staffConfig }) });
   const pending = [];
