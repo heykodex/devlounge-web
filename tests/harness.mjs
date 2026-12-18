@@ -27,13 +27,19 @@ export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
   const discord = {
     calls: [], dms: [], replies: [], channel: [], closedDms: new Set(), failures: new Map(), oauthUser: null,
     members: new Map(Object.entries({ owner: [], boss: [], mod: [ROLES.mod], senior: [ROLES.senior], troll: [], other: [] }).map(([k, roles]) => [USERS[k][0], roles])),
-    timeouts: new Map(), bans: new Set(), files: new Map(), profiles: new Map(),
+    timeouts: new Map(), bans: new Set(), files: new Map(), profiles: new Map(), botCalls: [], botReply: () => Response.json({ ok: true, modlogId: 'a'.repeat(32), dm: true }),
     did: (method, pattern) => discord.calls.filter(c => c.method === method && pattern.test(c.path)),
   };
   const reply = (body, status = 200) => status === 204 ? new Response(null, { status }) : Response.json(body, { status });
 
   async function fetcher(input, init = {}) {
     const target = new URL(input), method = init.method ?? 'GET';
+    if (target.hostname === 'bot.test') { // LoungeBot's staff API, as the dashboard sees it
+      const body = String(init.body ?? ''), headers = init.headers ?? {};
+      const call = { path: target.pathname, body: JSON.parse(body), timestamp: headers['x-staff-timestamp'], signature: headers['x-staff-signature'], raw: body };
+      discord.botCalls.push(call);
+      return discord.botReply(call);
+    }
     if (target.hostname === 'cdn.discordapp.com') {
       const file = discord.files.get(target.pathname);
       return file ? new Response(file) : new Response('gone', { status: 404 });

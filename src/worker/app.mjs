@@ -21,6 +21,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
+      botApiUrl: env.BOT_API_URL, staffApiSecret: env.STAFF_API_SECRET,
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });

@@ -4,12 +4,14 @@ import { renderMarkdown } from './markdown.mjs';
 import { DEPARTMENTS } from './staff-permissions.mjs';
 import { touchActivity, unreadCount } from './staff-data.mjs';
 import { layout } from './staff-ui.mjs';
-import { FLASH, view, done, forbidden, missing, UserError } from './staff-kit.mjs';
+import { FLASH, PAGE_HEADERS, view, done, forbidden, missing, UserError } from './staff-kit.mjs';
+export { PAGE_HEADERS };
 import { routes as taskRoutes } from './staff-tasks.mjs';
 import { routes as documentRoutes } from './staff-documents.mjs';
 import { routes as notificationRoutes } from './staff-notifications.mjs';
+import { routes as moderatorRoutes } from './staff-moderator.mjs';
 
-export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes];
+export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes];
 export const registerRoutes = more => ROUTES.push(...more);
 
 export const knownPath = path => ROUTES.some(r => r[0] === 'GET' && matcher(r[1]).test(path));
@@ -17,10 +19,6 @@ const compile = pattern => new RegExp(`^${pattern.replace(/:(\w+)/g, '(?<$1>[^/]
 const compiled = new Map();
 const matcher = pattern => compiled.get(pattern) ?? compiled.set(pattern, compile(pattern)).get(pattern);
 
-export const PAGE_HEADERS = {
-  'x-robots-tag': 'noindex, nofollow, noarchive', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'strict-transport-security': 'max-age=31536000',
-};
 const csp = markdown => `default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data: https://cdn.discordapp.com${markdown ? ' https:' : ''}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
 
 /** Pull out the person's one-time message, if any. */

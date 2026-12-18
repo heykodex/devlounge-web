@@ -2,6 +2,10 @@
 import { cookie, redirect } from './auth.mjs';
 import { UserError } from './util.mjs';
 
+export const PAGE_HEADERS = {
+  'x-robots-tag': 'noindex, nofollow, noarchive', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
+  'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'strict-transport-security': 'max-age=31536000',
+};
 export const FLASH = '__Host-staff_flash';
 export { UserError };
 
