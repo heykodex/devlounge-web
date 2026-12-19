@@ -26,7 +26,7 @@ async function list(c) {
 }
 
 const editor = (c, b) => view(b ? 'Edit post' : 'Write a post', 'blog', `<p class="hint"><a href="/event/blog">← Blog</a></p><h2>${b ? 'Edit your post' : 'Write a post'}</h2>
-  <form class="stack" method="post" action="${b ? `/event/blog/${b.id}/edit` : '/event/blog/new'}">${csrfField(c)}
+  <form class="stack wide" method="post" action="${b ? `/event/blog/${b.id}/edit` : '/event/blog/new'}">${csrfField(c)}
   <label>Title<input type="text" name="title" maxlength="120" required value="${esc(b?.title ?? '')}"></label>
   <label>Cover image <small>Optional. A link starting with https://</small><input type="url" name="cover_url" value="${esc(b?.cover_url ?? '')}"></label>
   <div class="editor"><label>Content <small>Markdown: headings, bold, italic, lists, links, images, quotes and code</small>

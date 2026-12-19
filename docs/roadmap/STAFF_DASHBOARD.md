@@ -1,3 +1,5 @@
+> **Status (19 December 2026):** built on the `staff-dashboard` branch. Everything below is implemented except what is marked as a placeholder in the README (Documents, Appeals). This file is the original brief, kept for reference.
+
 <!-- Saved 2026-12-17 for a later build. Nothing in this file is implemented yet. -->
 # Roadmap: full staff dashboard (spec as given, plus Documents addition)
 

@@ -41,6 +41,17 @@ Worker → **Settings → Variables and Secrets**. Add these as **Secrets**:
 | `TURSO_AUTH_TOKEN` | From step 1 |
 | `MANAGEMENT_USER_IDS` | Your Discord user ID (comma-separate several) |
 
+For the staff dashboard's moderation Commands, also add:
+
+| Name | Value |
+| --- | --- |
+| `BOT_API_URL` | LoungeBot's address, for example `https://loungebot.<your-workers-subdomain>.workers.dev` |
+| `STAFF_API_SECRET` | A long random string. Set the same value on LoungeBot |
+
+Optional: `STAFF_WELCOME_HOURS` (hours away before the "Welcome Back" screen shows again, default 4.5). Without the two settings above everything else works, and the Commands page says what's missing.
+
+**Updating an existing deployment to the dashboard:** run `npm run db:migrate` (it applies `0003_staff_dashboard.sql`) **before** the new code goes live, otherwise the dashboard pages fail. The migration only adds tables.
+
 `SITE_URL` is a plain variable set in `wrangler.jsonc`. It must be exactly the address people visit, without a trailing slash.
 
 ## 6. Check it

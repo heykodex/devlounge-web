@@ -42,7 +42,25 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 
 ## Staff portal
 
-`staff.<domain>` is a minimal Discord-login portal. It reads the visitor's roles from Discord on every visit, so promotions show up straight away and losing every access role ends the session. If Discord is unreachable it asks the visitor to retry and never falls back to old role data. It needs a hostname of its own, so it goes live once you attach a custom domain. Role IDs go in `config/staff-roles.ts` and `config/department-roles.ts`. The full dashboard (tasks, moderator and event-team tools) is specified in [docs/roadmap/STAFF_DASHBOARD.md](docs/roadmap/STAFF_DASHBOARD.md) and is not built yet.
+`staff.<domain>` is the staff dashboard. Everyone signs in with Discord, and their roles are read from Discord on every request, so promotions show up straight away and losing every access role ends the session. If Discord is unreachable it asks the visitor to retry and never falls back to old role data. Role IDs go in `config/staff-roles.ts` and `config/department-roles.ts`; what each rank may do goes in `config/staff-permissions.ts`, which holds no role IDs.
+
+What's in it (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/roadmap/STAFF_DASHBOARD.md)):
+
+| Area | Pages |
+| --- | --- |
+| Everyone | Assigned Tasks (counts, task window, details, Mark done), Documents (placeholder), notifications |
+| Moderator | Commands (warn, mute, ban, note, edit, edit note, timeline, run by LoungeBot), Modlogs (search, member history, staff view with timeline), Appeals (placeholder), Assign Tasks |
+| Event Team | Event Calendar, Events (propose, approve, schedule, assign, conclude), QOTDs, Winner Log, Blog (Markdown, review, public `/blogs`), Assign Tasks, Approval |
+
+How it is built:
+
+- `staff-permissions.mjs` answers every "may this person…?" question; `staff-app.mjs` is the one router, which re-checks roles, permissions and the CSRF token for every request. Pages are server-rendered; the one script (`staff.js`) only remembers collapsed categories, closes the mobile menu and drives the Markdown preview.
+- Actions and their audit rows are written together. The audit log, winner payment history and event winners cannot be updated or deleted, even directly in the database.
+- Moderation actions are not duplicated here: the dashboard calls LoungeBot's signed `/internal/staff-action`, so the slash commands and the dashboard share one set of rules and one database.
+- **Documents** is a placeholder. Documents will be written in a separate management site (`manage.devlounge.cc`) and this portal will only display what's published there. `loadDocuments` in `staff-documents.mjs` is the one place to connect it.
+- The "Welcome Back" screen is decided on the server from the time since the person's last page view (`STAFF_WELCOME_HOURS`, default 4.5), not from the login session.
+
+Assumptions you can change in `config/staff-permissions.ts`: Department Heads, Equity and Administrators can open every department's pages (read-only unless another rule gives them more); only Administrators see winner payment details or mark winners paid; Senior and above can assign tasks and approve.
 
 ## Before you launch
 
@@ -55,6 +73,7 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 
 - The tests run the real code against a real libSQL database in Node, with Discord simulated. It has **not** been run in the Workers runtime against Turso, or against live Discord.
 - The deployed Worker has not been tested on Cloudflare yet.
+- The dashboard has been tested end to end in Node with Discord and LoungeBot simulated, and checked visually in a browser. Live Discord and the LoungeBot link have not been exercised.
 
 ## Known limits
 
