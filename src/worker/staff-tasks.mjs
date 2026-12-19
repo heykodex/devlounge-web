@@ -1,8 +1,7 @@
 /** Assigned Tasks, task details, and assigning tasks to department staff. */
 import { esc } from './web.mjs';
-import { resolveStaff } from './staff-identity.mjs';
-import { DEPARTMENTS, rankIn, canAssign, isAdmin, principalFrom } from './staff-permissions.mjs';
-import { auditStmt, notifyStmt, lastId, withId, directory } from './staff-data.mjs';
+import { DEPARTMENTS, rankIn, canAssign, isAdmin } from './staff-permissions.mjs';
+import { auditStmt, notifyStmt, lastId, withId, directory, memberOf } from './staff-data.mjs';
 import { view, done, forbidden, missing, text, date, dateToTs, intParam, UserError } from './staff-kit.mjs';
 import { empty, pill, when, day, csrfField, confirm } from './staff-ui.mjs';
 
@@ -117,11 +116,8 @@ function assignAction(dept) {
     const dueDay = date(c.form, 'due', 'Deadline', { optional: true }), due = dueDay ? dateToTs(dueDay) : null;
     if (due && due < now) throw new UserError('The deadline can’t be in the past.');
     // The person must belong to this department right now, according to Discord.
-    const member = await ctx.discord.getMember(ctx.config.guildId, assignee);
-    const identity = member && resolveStaff(member.roles ?? [], ctx.staff);
-    const target = identity?.authorized ? principalFrom(identity, { id: assignee }) : null;
-    if (!target || rankIn(target, dept) < 1) throw new UserError(`That person isn’t in the ${DEPT_NAME(dept)} department.`);
-    const name = (await ctx.db.one('SELECT name FROM staff_activity WHERE user_id=?', [assignee]))?.name ?? member.user?.global_name ?? member.user?.username ?? assignee;
+    const name = await memberOf(ctx, assignee, dept);
+    if (!name) throw new UserError(`That person isn’t in the ${DEPT_NAME(dept)} department.`);
     const T = lastId('staff_tasks');
     await ctx.db.batch([
       ['INSERT INTO staff_tasks (title, description, department, due_at, created_by, created_by_name, created_by_senior, created_at, updated_at) VALUES (?,?,?,?,?,?,1,?,?)', [title, description, dept, due, p.id, p.name, now, now]],

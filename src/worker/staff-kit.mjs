@@ -35,7 +35,8 @@ export function url(form, key, label, { optional = false, pattern } = {}) {
   if (!v && optional) return '';
   let u;
   try { u = new URL(v); } catch { throw new UserError(`${label} must be a full link starting with https://.`); }
-  if (u.protocol !== 'https:' || (pattern && !pattern.test(u.href))) throw new UserError(`${label} must be a valid link${pattern ? ' of the right kind' : ''}.`);
+  if (u.protocol !== 'https:') throw new UserError(`${label} must be a full link starting with https://.`);
+  if (pattern && !pattern.test(u.href)) throw new UserError(`${label} must be a valid link of the right kind.`);
   return u.href;
 }
 export const intParam = v => (/^\d{1,12}$/.test(v ?? '') ? Number(v) : null);

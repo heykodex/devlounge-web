@@ -52,6 +52,10 @@ export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
     if (path === '/oauth2/token/revoke') return reply({});
     if (path === '/oauth2/token') return reply({ access_token: 'at' });
     if (path === '/users/@me') return reply(discord.oauthUser);
+    if ((m = path.match(/^\/users\/(\d{5,25})$/))) { // a user who may not be in the server
+      const profile = discord.profiles.get(m[1]);
+      return profile ? reply({ id: m[1], ...profile }) : reply({ code: 10013 }, 404);
+    }
     if ((m = path.match(/^\/guilds\/\d+\/members\/(\d+)$/))) {
       if (!discord.members.has(m[1])) return reply({ code: 10007 }, 404);
       if (method === 'PATCH') discord.timeouts.set(m[1], body.communication_disabled_until);

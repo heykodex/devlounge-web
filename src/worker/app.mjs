@@ -6,6 +6,7 @@ import * as web from './web.mjs';
 import { housekeeping } from './housekeeping.mjs';
 import { sha256 } from './util.mjs';
 import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
+import { blogIndex, blogPost } from './blogs.mjs';
 import { defaultStaffConfig } from './staff-identity.mjs';
 import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
@@ -61,6 +62,8 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     }
     if (path === '/history') return web.historyPage(ctx, request, url);
     if (path === '/api/me/history') return web.historyApi(ctx, request, url);
+    if (path === '/blogs' || path === '/blogs/') return blogIndex(ctx);
+    if (path.startsWith('/blogs/')) return blogPost(ctx, path.slice(7));
     const match = path.match(/^\/modlogs\/([^/]+)(?:\/evidence\/([^/]+))?$/);
     if (match) return match[2] ? web.evidenceFile(ctx, request, match[1], match[2]) : web.modlogPage(ctx, request, match[1]);
     // Everything else under these prefixes, including the bare /modlogs index, does not exist.
@@ -87,7 +90,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
         }
       }
-      if (!/^\/(auth|api|modlogs|history|signup|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
+      if (!/^\/(auth|api|modlogs|blogs|history|signup|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
       const ctx = context(env, url.origin);
       if (ctx.missing) {
         console.error('Not configured:', ctx.missing.join(', '));

@@ -1,5 +1,6 @@
 /** Shared plumbing for every dashboard feature: audit entries, notifications, the staff directory. */
-import { DEPARTMENTS, rankIn } from './staff-permissions.mjs';
+import { DEPARTMENTS, rankIn, principalFrom } from './staff-permissions.mjs';
+import { resolveStaff } from './staff-identity.mjs';
 
 /** A value is bound as a parameter, unless it is { sql } (an expression, used for ids created earlier in the same batch). */
 const bind = x => (x && typeof x === 'object' && 'sql' in x ? [x.sql, []] : ['?', [x]]);
@@ -42,3 +43,14 @@ export async function directory(ctx, department) {
   const rows = await ctx.db.all('SELECT user_id, name, avatar, departments FROM staff_activity ORDER BY name COLLATE NOCASE', []);
   return rows.filter(r => { try { return JSON.parse(r.departments).includes(department); } catch { return false; } });
 }
+
+/** Is this person in this department right now, according to Discord? Returns their display name, or null. */
+export async function memberOf(ctx, userId, dept) {
+  if (!/^\d{17,20}$/.test(userId ?? '')) return null;
+  const member = await ctx.discord.getMember(ctx.config.guildId, userId);
+  const identity = member && resolveStaff(member.roles ?? [], ctx.staff);
+  if (!identity?.authorized || rankIn(principalFrom(identity, { id: userId }), dept) < 1) return null;
+  return (await ctx.db.one('SELECT name FROM staff_activity WHERE user_id=?', [userId]))?.name ?? member.user?.global_name ?? member.user?.username ?? userId;
+}
+
+export const today = ctx => new Date(ctx.now() * 1000).toISOString().slice(0, 10);

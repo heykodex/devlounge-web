@@ -279,3 +279,11 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
   .js .reveal:not(.in),.js .f-team:not(.in) li{opacity:1;transform:none;translate:none}
   .js .draw{stroke-dashoffset:0}
 }
+.blog-list{list-style:none;display:grid;gap:1rem;margin-top:1.5rem}
+.blog-list a{display:flex;gap:1rem;align-items:center;padding:1rem;border:1px solid #1e2634;border-radius:8px;background:#0d1118;color:#fff;text-decoration:none;transition:border-color .15s,transform .15s}
+.blog-list a:hover{border-color:var(--blue);transform:translateY(-2px)}
+.blog-list img{width:7rem;height:4.6rem;object-fit:cover;border-radius:6px;flex:none}
+.blog-list strong{display:block;font-size:1.15rem;line-height:1.25}.blog-list small{color:var(--muted)}
+.post .byline{color:var(--muted);margin-bottom:1.5rem}.post .cover{width:100%;border-radius:8px;margin-bottom:1.8rem}
+.post .prose{line-height:1.7}.post .prose>*+*{margin-top:1rem}.post .prose h2,.post .prose h3,.post .prose h4{margin-top:2rem}.post .prose img{max-width:100%;border-radius:8px}
+.post .prose blockquote{border-left:3px solid var(--blue);padding-left:1rem;color:#c3cbd9}.post .prose pre{background:#0a0e15;padding:1rem;border-radius:8px;overflow-x:auto}.post .prose code{background:#131a27;padding:.1rem .35rem;border-radius:4px}.post .prose pre code{background:none;padding:0}.post .prose a{color:var(--sky)}.post .prose ul,.post .prose ol{padding-left:1.4rem}

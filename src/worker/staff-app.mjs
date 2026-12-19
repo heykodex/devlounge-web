@@ -10,8 +10,13 @@ import { routes as taskRoutes } from './staff-tasks.mjs';
 import { routes as documentRoutes } from './staff-documents.mjs';
 import { routes as notificationRoutes } from './staff-notifications.mjs';
 import { routes as moderatorRoutes } from './staff-moderator.mjs';
+import { routes as eventRoutes } from './staff-event.mjs';
+import { routes as qotdRoutes } from './staff-qotd.mjs';
+import { routes as winnerRoutes } from './staff-winners.mjs';
+import { routes as blogRoutes } from './staff-blog.mjs';
+import { routes as approvalRoutes } from './staff-approval.mjs';
 
-export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes];
+export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes];
 export const registerRoutes = more => ROUTES.push(...more);
 
 export const knownPath = path => ROUTES.some(r => r[0] === 'GET' && matcher(r[1]).test(path));
