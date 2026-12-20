@@ -104,12 +104,12 @@ export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
   };
   const cookiePairs = res => res.headers.getSetCookie().map(c => c.split(';')[0]);
 
-  async function signIn(key, { cookie } = {}) {
+  async function signIn(key, { cookie, ip } = {}) {
     discord.oauthUser = user(key);
     const start = await request('/auth/discord', { cookie });
     const state = new URL(start.headers.get('location')).searchParams.get('state');
     const jar = [...cookiePairs(start), cookie].filter(Boolean).join('; ');
-    const done = await request(`/auth/callback?code=abc&state=${state}`, { cookie: jar });
+    const done = await request(`/auth/callback?code=abc&state=${state}`, { cookie: jar, headers: ip ? { 'cf-connecting-ip': ip } : {} });
     return { res: done, state, jar, cookie: cookiePairs(done).filter(c => !c.endsWith('=')).join('; ') };
   }
 

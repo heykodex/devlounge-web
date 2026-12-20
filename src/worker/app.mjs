@@ -7,6 +7,7 @@ import { housekeeping } from './housekeeping.mjs';
 import { sha256 } from './util.mjs';
 import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
 import { blogIndex, blogPost } from './blogs.mjs';
+import * as verify from './verify.mjs';
 import { defaultStaffConfig } from './staff-identity.mjs';
 import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
@@ -22,7 +23,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
-      botApiUrl: env.BOT_API_URL, staffApiSecret: env.STAFF_API_SECRET,
+      botApiUrl: env.BOT_API_URL, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
@@ -46,6 +47,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const path = url.pathname.replace(/(.)\/$/, '$1');
     const get = request.method === 'GET' || request.method === 'HEAD';
     if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
+    if (path === '/spin' && request.method === 'POST') return verify.spinAction(ctx, request);
     if (!get) return new Response('Method not allowed', { status: 405 });
 
     const bucket = path.startsWith('/auth/') ? 'auth' : path.startsWith('/api/') ? 'api' : path.startsWith('/modlogs') ? 'modlogs' : null;
@@ -60,6 +62,12 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
         return web.message(ctx, 400, 'Sign-in didn’t finish', e.message, '<a class="btn" href="/signup">Try again</a>');
       }
     }
+    if (path === '/connections') return verify.connectionsPage(ctx, request);
+    if (path === '/spin') return verify.spinPage(ctx, request, url);
+    if (path === '/inventory') return verify.inventoryPage(ctx, request);
+    if (path === '/adminlogs') return verify.adminLogs(ctx, request);
+    const item = path.match(/^\/inventory\/([a-f0-9]{32})$/);
+    if (item) return verify.itemPage(ctx, request, item[1]);
     if (path === '/history') return web.historyPage(ctx, request, url);
     if (path === '/api/me/history') return web.historyApi(ctx, request, url);
     if (path === '/blogs' || path === '/blogs/') return blogIndex(ctx);
@@ -73,6 +81,10 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
   return {
     async fetch(request, env, execution) {
       const url = new URL(request.url);
+      if (env.SITE_URL && `verify.${new URL(env.SITE_URL).hostname}` === url.hostname) {
+        const ctx = context(env, url.origin);
+        return ctx.missing ? new Response('Not set up yet.', { status: 503 }) : verify.verifyLanding(ctx);
+      }
       if (staffOrigin(env) === url.origin) {
         const read = request.method === 'GET' || request.method === 'HEAD';
         if (read && STATIC.has(url.pathname)) return env.ASSETS.fetch(request);
@@ -90,7 +102,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
         }
       }
-      if (!/^\/(auth|api|modlogs|blogs|history|signup|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
+      if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
       const ctx = context(env, url.origin);
       if (ctx.missing) {
         console.error('Not configured:', ctx.missing.join(', '));

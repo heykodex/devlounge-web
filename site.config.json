@@ -1,6 +1,7 @@
 {
   "discordInvite": "[DISCORD_INVITE_URL]",
   "siteUrl": "https://devlounge.cc",
-  "marketplaceUrl": "https://marketplace.devlounge.cc",
-  "shopUrl": "https://shop.devlounge.cc"
+  "marketplaceUrl": "/marketplace.html",
+  "shopUrl": "/shop.html",
+  "verifyUrl": "https://verify.devlounge.cc"
 }

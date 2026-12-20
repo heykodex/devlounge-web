@@ -44,7 +44,15 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 
 `staff.<domain>` is the staff dashboard. Everyone signs in with Discord, and their roles are read from Discord on every request, so promotions show up straight away and losing every access role ends the session. If Discord is unreachable it asks the visitor to retry and never falls back to old role data. Role IDs go in `config/staff-roles.ts` and `config/department-roles.ts`; what each rank may do goes in `config/staff-permissions.ts`, which holds no role IDs.
 
-What's in it (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/roadmap/STAFF_DASHBOARD.md)):
+### Verification, alts and the launch spin
+
+- `verify.<domain>` is a small landing page with a Start verification button. Sign-in itself always happens on the main site, because the session cookie belongs to it. After login the member lands on `/connections`, where Roblox linking shows as "Coming soon" and goes nowhere.
+- On every sign-in the address Cloudflare saw is compared with the saved ones. The first account on an address keeps it. Another account arriving from the same address is recorded as that account's **alt** and its own address is never stored. Staff see links with `/view alts` in Discord (Discord IDs only, never addresses). Addresses and the event log are on `/adminlogs`, a plain HTML page for Administrators, checked against Discord on every request.
+- The first 100 real accounts to sign in get one spin (50% BrikAI 500 credits, 30% VigiMod 5-day Pro trial, 15% BrikAI 1,500 credits, 4% 50 Robux, 1% 200 Robux), drawn on the server. Prizes go to `/inventory`, where each says to contact Kodex on Discord. Nothing is paid out automatically.
+- Marketplace and Shop are "Coming soon" pages that say plainly they're under work and not promises.
+- Shared addresses (family, school, mobile carriers) can wrongly flag two real people as alts, so treat `/view alts` as a lead, not proof.
+
+What's in the dashboard (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/roadmap/STAFF_DASHBOARD.md)):
 
 | Area | Pages |
 | --- | --- |

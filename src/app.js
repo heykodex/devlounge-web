@@ -6,6 +6,9 @@
   document.documentElement.classList.add('js');
   if (/(^|; )dl_in=1/.test(document.cookie)) $$('[data-account]').forEach(a => { a.textContent = 'My history'; a.href = '/history'; });
 
+  // Ask visitors who aren't signed in to start verification
+  if (!/(^|; )dl_in=1/.test(document.cookie)) $$('[data-verify]').forEach(a => { a.hidden = false; });
+
   // Mobile menu
   const nav = $('.nav'), burger = $('.burger');
   const setMenu = open => { nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); };
