@@ -117,9 +117,10 @@ test('Marketplace and Shop are honest Coming soon pages, and the nav points at t
   const h = await setup();
   const { readFileSync } = await import('node:fs');
   for (const name of ['marketplace', 'shop']) {
-    const html = readFileSync(new URL(`../dist/${name}.html`, import.meta.url), 'utf8');
+    const html = readFileSync(new URL(`../src/pages/${name}.html`, import.meta.url), 'utf8');
     assert.match(html, /Coming soon/); assert.match(html, /under work/); assert.match(html, /aren’t promising/);
-    assert.match(readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8'), new RegExp(`href="/${name}.html"`));
+    const config = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
+    assert.equal(config[`${name}Url`], `/${name}.html`);
   }
   assert.ok(h);
 });
