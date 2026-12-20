@@ -1,4 +1,5 @@
 /** The dashboard: one router, one permission check, one CSRF check, for every page. */
+import { fromOwnSite } from './util.mjs';
 import { cookies, cookie } from './auth.mjs';
 import { renderMarkdown } from './markdown.mjs';
 import { DEPARTMENTS } from './staff-permissions.mjs';
@@ -59,8 +60,7 @@ export async function dashboard(ctx, request, url, who) {
   if (can && !can(p, params)) return withCookies(await render(ctx, who, forbidden(), url, request, headers, false, c));
 
   if (method === 'POST') {
-    const origin = request.headers.get('origin');
-    if (origin && origin !== ctx.config.staffUrl) return withCookies(new Response('Forbidden', { status: 403, headers }));
+    if (!fromOwnSite(request, ctx.config.staffUrl)) return withCookies(new Response('Forbidden', { status: 403, headers }));
     try { c.form = await request.formData(); } catch { return withCookies(new Response('Bad request', { status: 400, headers })); }
     if (c.form.get('csrf') !== who.csrf) return withCookies(new Response('Forbidden', { status: 403, headers }));
   }

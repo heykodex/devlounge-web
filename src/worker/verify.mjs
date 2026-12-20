@@ -1,5 +1,5 @@
 /** Verification: alt detection, the launch spin, inventory, connections and the admin logs. */
-import { randomId } from './util.mjs';
+import { randomId, fromOwnSite } from './util.mjs';
 import { currentSession, cookies } from './auth.mjs';
 import { page, message, esc, stamp, SECURITY_HEADERS, notFound } from './web.mjs';
 import { resolveStaff } from './staff-identity.mjs';
@@ -92,8 +92,7 @@ export async function spinAction(ctx, request) {
   const reject = (text) => new Response(text, { status: 403, headers: { ...SECURITY_HEADERS, 'content-type': 'text/plain; charset=utf-8' } });
   const s = await currentSession(ctx, request);
   if (!s) return reject('Sign in again, then try the spin. Your session has expired or was not found.');
-  const origin = request.headers.get('origin');
-  if (origin && origin !== new URL(request.url).origin) return reject(`This request came from another site (${origin}). Open the spin from devlounge.cc.`);
+  if (!fromOwnSite(request, new URL(request.url).origin)) return reject(`This request came from another site (${request.headers.get('origin')}). Open the spin from devlounge.cc.`);
   const form = await request.formData().catch(() => null);
   if (form?.get('csrf') !== s.csrf_token) return reject('This page is out of date. Reload it and press Spin again.');
   const prize = drawPrize(), id = randomId(), now = ctx.now();

@@ -14,3 +14,14 @@ export const parseModlogId = input => {
   return id;
 };
 export const modlogUrl = (config, id) => `${config.siteUrl}/modlogs/${id}`;
+
+/**
+ * Is this form post from our own site? A browser sends `Origin: null` when the page was reached through a redirect from
+ * another site (such as Discord's login), so that is accepted only when the browser also says the request is same-origin.
+ * The CSRF token and the SameSite cookie still have to match as well.
+ */
+export function fromOwnSite(request, expectedOrigin) {
+  const origin = request.headers.get('origin');
+  if (!origin || origin === expectedOrigin) return true;
+  return origin === 'null' && request.headers.get('sec-fetch-site') === 'same-origin';
+}

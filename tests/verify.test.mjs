@@ -144,3 +144,16 @@ test('a refused spin says why', async () => {
   assert.match(await (await h.request('/spin', { method: 'POST', cookie, headers: { origin: 'https://evil.example', 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf }) })).text(), /another site/);
   assert.match(await (await h.request('/spin', { method: 'POST', cookie, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf: 'nope' }) })).text(), /out of date/);
 });
+
+test('a spin after a redirect from Discord (Origin: null) works, but a real cross-site post does not', async () => {
+  const h = await setup();
+  const { cookie } = await h.signIn('other', { ip: '10.0.0.1' });
+  const csrf = (await (await h.request('/spin', { cookie })).text()).match(/name="csrf" value="([a-f0-9]+)"/)[1];
+  const post = headers => h.request('/spin', { method: 'POST', cookie, headers: { 'content-type': 'application/x-www-form-urlencoded', ...headers }, body: new URLSearchParams({ csrf }) });
+  assert.equal((await post({ origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' })).status, 403);
+  assert.equal((await post({ origin: 'null' })).status, 403); // null with no same-origin proof is refused
+  assert.equal((await post({ origin: 'null', 'sec-fetch-site': 'cross-site' })).status, 403);
+  const ok = await post({ origin: 'null', 'sec-fetch-site': 'same-origin' });
+  assert.equal(ok.status, 303);
+  assert.match(ok.headers.get('location'), /\/spin\?won=/);
+});

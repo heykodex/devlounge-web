@@ -1,5 +1,5 @@
 /** staff.devlounge.cc: Discord login, live role checks, and the welcome page. Nothing else. */
-import { randomId, sha256 } from './util.mjs';
+import { randomId, sha256, fromOwnSite } from './util.mjs';
 import { cookies, cookie, redirect, upsertUser } from './auth.mjs';
 import { esc, avatarUrl } from './web.mjs';
 import { resolveStaff, hasAccessRoles, joinNatural } from './staff-identity.mjs';
@@ -171,8 +171,7 @@ async function callback(ctx, request, url) {
 }
 
 async function logout(ctx, request) {
-  const origin = request.headers.get('origin');
-  if (origin && origin !== ctx.config.staffUrl) return new Response('Forbidden', { status: 403, headers: HEADERS });
+  if (!fromOwnSite(request, ctx.config.staffUrl)) return new Response('Forbidden', { status: 403, headers: HEADERS });
   const token = cookies(request)[STAFF_COOKIE];
   if (/^[a-f0-9]{64}$/.test(token ?? '')) {
     const hash = await sha256(token);
