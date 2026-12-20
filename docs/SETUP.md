@@ -41,6 +41,19 @@ Worker → **Settings → Variables and Secrets**. Add these as **Secrets**:
 | `TURSO_AUTH_TOKEN` | From step 1 |
 | `MANAGEMENT_USER_IDS` | Your Discord user ID (comma-separate several) |
 
+For the staff dashboard's moderation Commands, also add:
+
+| Name | Value |
+| --- | --- |
+| `BOT_API_URL` | LoungeBot's address, for example `https://loungebot.<your-workers-subdomain>.workers.dev` |
+| `STAFF_API_SECRET` | A long random string. Set the same value on LoungeBot |
+
+Set `VERIFIED_ROLE_ID` to the ID of your **Community Verified** role: real accounts get it when they sign in (alts don't). LoungeBot's role must sit above it with Manage Roles. Optional: `KODEX_DISCORD_ID` (your Discord user ID, which turns "Contact Kodex on Discord" on a prize into a direct link; without it the page just tells the member to message you), and `STAFF_WELCOME_HOURS` (hours away before the "Welcome Back" screen shows again, default 4.5). Without the two settings above everything else works, and the Commands page says what's missing.
+
+**Verification site:** add `verify.devlounge.cc` as a third custom domain on the `devlounge-web` Worker (Settings, Domains and Routes). Then run `/verifymessage` in Discord, in the channel where people should verify. Migration `0004_verification.sql` must be applied first (`npm run db:migrate`). Re-register the bot's commands after deploying LoungeBot, because `/verifymessage` and `/view alts` are new.
+
+**Updating an existing deployment to the dashboard:** run `npm run db:migrate` (it applies `0003_staff_dashboard.sql`) **before** the new code goes live, otherwise the dashboard pages fail. The migration only adds tables.
+
 `SITE_URL` is a plain variable set in `wrangler.jsonc`. It must be exactly the address people visit, without a trailing slash.
 
 ## 6. Check it

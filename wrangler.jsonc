@@ -14,9 +14,9 @@
   // Clears expired sign-in rows once an hour.
   "triggers": { "crons": ["0 * * * *"] },
   // Public values. Secrets are added in the Cloudflare dashboard (or `npx wrangler secret put NAME`) and never committed.
-  // SITE_URL must be the exact address people visit, without a trailing slash. Change it when you get a custom domain.
+  // SITE_URL must be the exact address people visit, without a trailing slash. It is the custom domain now.
   // STAFF_URL is optional: the staff portal needs its own hostname. Once you have a domain it defaults to staff.<your domain>.
-  "vars": { "SITE_URL": "https://devlounge-web.shahmeerjav.workers.dev" },
+  "vars": { "SITE_URL": "https://devlounge.cc" },
   "keep_vars": true,
   "observability": { "enabled": true, "logs": { "invocation_logs": false } }
 }

@@ -6,10 +6,13 @@ import * as web from './web.mjs';
 import { housekeeping } from './housekeeping.mjs';
 import { sha256 } from './util.mjs';
 import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
+import { blogIndex, blogPost } from './blogs.mjs';
+import * as verify from './verify.mjs';
 import { defaultStaffConfig } from './staff-identity.mjs';
+import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
 const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET', 'DISCORD_GUILD_ID', 'TURSO_DATABASE_URL', 'SITE_URL'];
-const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 60 }; // requests per minute per address
+const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 30 }; // requests per minute per address
 
 export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig }) {
   function context(env, origin) {
@@ -20,6 +23,8 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
+      botApiUrl: env.BOT_API_URL, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
+      welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
     return {
@@ -42,6 +47,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const path = url.pathname.replace(/(.)\/$/, '$1');
     const get = request.method === 'GET' || request.method === 'HEAD';
     if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
+    if (path === '/spin' && request.method === 'POST') return verify.spinAction(ctx, request);
     if (!get) return new Response('Method not allowed', { status: 405 });
 
     const bucket = path.startsWith('/auth/') ? 'auth' : path.startsWith('/api/') ? 'api' : path.startsWith('/modlogs') ? 'modlogs' : null;
@@ -56,8 +62,16 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
         return web.message(ctx, 400, 'Sign-in didn’t finish', e.message, '<a class="btn" href="/signup">Try again</a>');
       }
     }
+    if (path === '/connections') return verify.connectionsPage(ctx, request);
+    if (path === '/spin') return verify.spinPage(ctx, request, url);
+    if (path === '/inventory') return verify.inventoryPage(ctx, request);
+    if (path === '/adminlogs') return verify.adminLogs(ctx, request);
+    const item = path.match(/^\/inventory\/([a-f0-9]{32})$/);
+    if (item) return verify.itemPage(ctx, request, item[1]);
     if (path === '/history') return web.historyPage(ctx, request, url);
     if (path === '/api/me/history') return web.historyApi(ctx, request, url);
+    if (path === '/blogs' || path === '/blogs/') return blogIndex(ctx);
+    if (path.startsWith('/blogs/')) return blogPost(ctx, path.slice(7));
     const match = path.match(/^\/modlogs\/([^/]+)(?:\/evidence\/([^/]+))?$/);
     if (match) return match[2] ? web.evidenceFile(ctx, request, match[1], match[2]) : web.modlogPage(ctx, request, match[1]);
     // Everything else under these prefixes, including the bare /modlogs index, does not exist.
@@ -67,6 +81,12 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
   return {
     async fetch(request, env, execution) {
       const url = new URL(request.url);
+      if (env.SITE_URL && `verify.${new URL(env.SITE_URL).hostname}` === url.hostname) {
+        if (url.pathname === '/styles.css' || url.pathname.startsWith('/assets/')) return env.ASSETS.fetch(request);
+        if (url.pathname !== '/') return new Response('Not found', { status: 404 });
+        const ctx = context(env, url.origin);
+        return ctx.missing ? new Response('Not set up yet.', { status: 503 }) : verify.verifyLanding(ctx);
+      }
       if (staffOrigin(env) === url.origin) {
         const read = request.method === 'GET' || request.method === 'HEAD';
         if (read && STATIC.has(url.pathname)) return env.ASSETS.fetch(request);
@@ -76,7 +96,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('The staff portal isn’t set up yet.', { status: 503, headers: web.SECURITY_HEADERS });
         }
         try {
-          if (await limited(ctx, request, url.pathname.startsWith('/auth/') ? 'auth' : 'staff'))
+          if (await limited(ctx, request, url.pathname.startsWith('/auth/') ? 'auth' : request.method === 'POST' ? 'staffWrite' : 'staff'))
             return new Response('Too many requests. Try again in a minute.', { status: 429, headers: { ...web.SECURITY_HEADERS, 'retry-after': '60' } });
           return await handleStaff(ctx, request, url);
         } catch (e) {
@@ -84,7 +104,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
         }
       }
-      if (!/^\/(auth|api|modlogs|history|signup|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
+      if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
       const ctx = context(env, url.origin);
       if (ctx.missing) {
         console.error('Not configured:', ctx.missing.join(', '));

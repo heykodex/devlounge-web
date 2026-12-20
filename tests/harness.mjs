@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createApp } from '../src/worker/app.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
-export const GUILD = '900000000000000001', APP = '900000000000000002', SITE = 'https://devlounge.gg';
+export const GUILD = '900000000000000001', APP = '900000000000000002', SITE = 'https://devlounge.cc';
 export const USERS = {
   owner: ['100000000000000001', 'owner'], boss: ['100000000000000002', 'boss'], mod: ['100000000000000003', 'mira'],
   senior: ['100000000000000004', 'sam'], troll: ['100000000000000005', 'troll'], other: ['100000000000000006', 'other'],
@@ -15,9 +15,9 @@ export const USERS = {
 export const ROLES = { mod: '800000000000000001', senior: '800000000000000002' };
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
-export const STAFF = 'https://staff.devlounge.gg';
+export const STAFF = 'https://staff.devlounge.cc';
 
-export async function setup({ staffConfig } = {}) {
+export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'lounge-'));
   execFileSync('node', ['scripts/build.mjs'], { cwd: root, env: { ...process.env, OUT_DIR: join(dir, 'dist') }, stdio: 'ignore' });
   const url = `file:${join(dir, 'db.sqlite')}`;
@@ -27,13 +27,19 @@ export async function setup({ staffConfig } = {}) {
   const discord = {
     calls: [], dms: [], replies: [], channel: [], closedDms: new Set(), failures: new Map(), oauthUser: null,
     members: new Map(Object.entries({ owner: [], boss: [], mod: [ROLES.mod], senior: [ROLES.senior], troll: [], other: [] }).map(([k, roles]) => [USERS[k][0], roles])),
-    timeouts: new Map(), bans: new Set(), files: new Map(), profiles: new Map(),
+    timeouts: new Map(), bans: new Set(), files: new Map(), profiles: new Map(), botCalls: [], botReply: () => Response.json({ ok: true, modlogId: 'a'.repeat(32), dm: true }),
     did: (method, pattern) => discord.calls.filter(c => c.method === method && pattern.test(c.path)),
   };
   const reply = (body, status = 200) => status === 204 ? new Response(null, { status }) : Response.json(body, { status });
 
   async function fetcher(input, init = {}) {
     const target = new URL(input), method = init.method ?? 'GET';
+    if (target.hostname === 'bot.test') { // LoungeBot's staff API, as the dashboard sees it
+      const body = String(init.body ?? ''), headers = init.headers ?? {};
+      const call = { path: target.pathname, body: JSON.parse(body), timestamp: headers['x-staff-timestamp'], signature: headers['x-staff-signature'], raw: body };
+      discord.botCalls.push(call);
+      return discord.botReply(call);
+    }
     if (target.hostname === 'cdn.discordapp.com') {
       const file = discord.files.get(target.pathname);
       return file ? new Response(file) : new Response('gone', { status: 404 });
@@ -43,9 +49,14 @@ export async function setup({ staffConfig } = {}) {
     discord.calls.push({ method, path, body });
     for (const [key, failure] of discord.failures) if (`${method} ${path}`.startsWith(key)) return reply({ code: failure.code, message: 'nope', retry_after: failure.retry }, failure.status);
     let m;
+    if ((m = path.match(/^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/)) && method === 'PUT') return reply({}, 204);
     if (path === '/oauth2/token/revoke') return reply({});
     if (path === '/oauth2/token') return reply({ access_token: 'at' });
     if (path === '/users/@me') return reply(discord.oauthUser);
+    if ((m = path.match(/^\/users\/(\d{5,25})$/))) { // a user who may not be in the server
+      const profile = discord.profiles.get(m[1]);
+      return profile ? reply({ id: m[1], ...profile }) : reply({ code: 10013 }, 404);
+    }
     if ((m = path.match(/^\/guilds\/\d+\/members\/(\d+)$/))) {
       if (!discord.members.has(m[1])) return reply({ code: 10007 }, 404);
       if (method === 'PATCH') discord.timeouts.set(m[1], body.communication_disabled_until);
@@ -73,6 +84,7 @@ export async function setup({ staffConfig } = {}) {
     DISCORD_APP_ID: APP, DISCORD_BOT_TOKEN: 'bot-secret', DISCORD_CLIENT_SECRET: 'oauth-secret', DISCORD_GUILD_ID: GUILD,
     TURSO_DATABASE_URL: url, SITE_URL: SITE, STAFF_URL: STAFF, MANAGEMENT_USER_IDS: USERS.boss[0],
     ASSETS: { fetch: async req => new Response(readFileSync(join(dir, 'dist', new URL(req.url).pathname === '/app-shell' ? 'app-shell.html' : 'index.html'))) },
+    ...extraEnv,
   };
   const app = createApp({ createClient: () => client, fetcher, now: () => clock, sleep: async () => {}, ...(staffConfig && { staffConfig }) });
   const pending = [];
@@ -93,12 +105,12 @@ export async function setup({ staffConfig } = {}) {
   };
   const cookiePairs = res => res.headers.getSetCookie().map(c => c.split(';')[0]);
 
-  async function signIn(key, { cookie } = {}) {
+  async function signIn(key, { cookie, ip } = {}) {
     discord.oauthUser = user(key);
     const start = await request('/auth/discord', { cookie });
     const state = new URL(start.headers.get('location')).searchParams.get('state');
     const jar = [...cookiePairs(start), cookie].filter(Boolean).join('; ');
-    const done = await request(`/auth/callback?code=abc&state=${state}`, { cookie: jar });
+    const done = await request(`/auth/callback?code=abc&state=${state}`, { cookie: jar, headers: ip ? { 'cf-connecting-ip': ip } : {} });
     return { res: done, state, jar, cookie: cookiePairs(done).filter(c => !c.endsWith('=')).join('; ') };
   }
 

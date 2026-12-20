@@ -45,8 +45,8 @@ test('every link goes somewhere real', () => {
 test('invite, marketplace and shop links are wired', () => {
   const all = hrefs(read('index.html'));
   assert.ok(all.filter(h => h === invite).length >= 5);
-  assert.ok(all.includes('https://marketplace.devlounge.gg'));
-  assert.ok(all.includes('https://shop.devlounge.gg'));
+  assert.ok(all.includes('/marketplace.html'));
+  assert.ok(all.includes('/shop.html'));
 });
 
 test('public pages expose no staff or management links', () => {

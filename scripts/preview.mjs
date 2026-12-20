@@ -12,6 +12,6 @@ let html = read('index.html')
   .replace('</body>', () => `<script>${read('app.js')}</script>\n</body>`)
   .replace(/href="\/#/g, 'href="#')
   .replace(/href="\/"/g, 'href="#main"')
-  .replace(/href="\/(privacy|terms)\.html"/g, 'href="https://devlounge.gg/$1.html"');
+  .replace(/href="\/(privacy|terms)\.html"/g, 'href="https://devlounge.cc/$1.html"');
 writeFileSync(new URL('../devlounge-preview.html', import.meta.url), inline(html));
 console.log('Wrote devlounge-preview.html');

@@ -1,0 +1,69 @@
+/**
+ * Every "may this person…?" question in the dashboard is answered here, from roles that were read live
+ * from Discord for this request. Nothing in this file knows a role ID.
+ */
+import { GLOBAL_VIEW_ROLES, ADMINISTRATOR_DEPARTMENT_MIN_RANK, ASSIGN_TASKS_MIN_RANK, APPROVE_MIN_RANK, MODERATION_RANKS } from '../../config/staff-permissions.ts';
+
+export const RANK_VALUE = { TRIAL: 1, BASE: 2, SENIOR: 3, HEAD: 4 };
+/** Dashboard department keys, the Discord department they come from, and what staff see. */
+export const DEPARTMENTS = {
+  moderator: { role: 'MODERATOR', name: 'Moderator' },
+  event: { role: 'EVENT_ORGANIZER', name: 'Event Team' },
+};
+
+/** What the rest of the code works with: who, plus a rank per department. */
+export function principalFrom(identity, { id, name, avatar }, settings = {}) {
+  const ranks = {};
+  for (const t of identity.titles) ranks[t.department] = RANK_VALUE[t.rank];
+  return {
+    id, name, avatar, access: new Set(identity.access ?? []), ranks,
+    managementIds: settings.managementIds ?? [],
+    globalView: settings.globalView ?? GLOBAL_VIEW_ROLES,
+    adminMin: RANK_VALUE[settings.adminMin ?? ADMINISTRATOR_DEPARTMENT_MIN_RANK],
+    assignMin: RANK_VALUE[settings.assignMin ?? ASSIGN_TASKS_MIN_RANK],
+    approveMin: RANK_VALUE[settings.approveMin ?? APPROVE_MIN_RANK],
+    moderationRanks: settings.moderationRanks ?? MODERATION_RANKS,
+  };
+}
+
+export const rankIn = (p, dept) => p.ranks[DEPARTMENTS[dept].role] ?? 0;
+export const isAdmin = p => p.access.has('ADMINISTRATOR') || (p.ranks.ADMINISTRATOR ?? 0) >= p.adminMin;
+const hasGlobalView = p => p.globalView.some(k => p.access.has(k)) || isAdmin(p);
+
+/** Pages of a department: members, and people with a global view role. */
+export const canView = (p, dept) => rankIn(p, dept) >= 1 || hasGlobalView(p);
+export const canAssign = (p, dept) => rankIn(p, dept) >= p.assignMin || isAdmin(p);
+export const canApprove = (p, dept = 'event') => rankIn(p, dept) >= p.approveMin || isAdmin(p);
+/** Doing the department's own work (proposing, drafting, logging), as opposed to viewing it. */
+export const canWork = (p, dept) => rankIn(p, dept) >= 1 || isAdmin(p);
+export const canSeePayments = p => isAdmin(p);
+
+/** The bot rank to act as for dashboard moderation commands, or null for view-only. */
+export function moderationRank(p) {
+  if (p.managementIds.includes(p.id)) return 'management';
+  const rank = rankIn(p, 'moderator');
+  const name = Object.keys(RANK_VALUE).find(k => RANK_VALUE[k] === rank);
+  return name ? p.moderationRanks[name] ?? null : null;
+}
+
+/** What goes in the sidebar, already filtered to what this person may open. */
+export function navFor(p) {
+  const sections = [{ id: 'staff', title: 'DevLounge Staff', items: [
+    { id: 'tasks', label: 'Assigned Tasks', href: '/' }, { id: 'documents', label: 'Documents', href: '/documents' }] }];
+  const mod = [
+    { id: 'commands', label: 'Commands', href: '/mod/commands' }, { id: 'modlogs', label: 'Modlogs', href: '/mod/modlogs' },
+    { id: 'appeals', label: 'Appeals', href: '/mod/appeals' },
+    canAssign(p, 'moderator') && { id: 'assign-moderator', label: 'Assign Tasks', href: '/mod/assign' }].filter(Boolean);
+  const ev = [
+    { id: 'calendar', label: 'Event Calendar', href: '/event/calendar' }, { id: 'events', label: 'Events', href: '/event/events' },
+    { id: 'qotds', label: 'QOTDs', href: '/event/qotds' }, { id: 'winners', label: 'Winner Log', href: '/event/winners' },
+    { id: 'blog', label: 'Blog', href: '/event/blog' },
+    canAssign(p, 'event') && { id: 'assign-event', label: 'Assign Tasks', href: '/event/assign' },
+    canApprove(p, 'event') && { id: 'approval', label: 'Approval', href: '/event/approval' }].filter(Boolean);
+  if (canView(p, 'moderator')) sections.push({ id: 'moderator', title: DEPARTMENTS.moderator.name, items: mod });
+  if (canView(p, 'event')) sections.push({ id: 'event', title: DEPARTMENTS.event.name, items: ev });
+  return sections;
+}
+
+/** Departments whose tasks this person can assign, for the task form. */
+export const assignableDepartments = p => Object.keys(DEPARTMENTS).filter(d => canAssign(p, d));

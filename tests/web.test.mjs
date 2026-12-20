@@ -135,7 +135,7 @@ test('rate limits and unconfigured deployments', async () => {
   let last;
   for (let i = 0; i < 16; i++) last = await t.request('/auth/discord');
   assert.equal(last.status, 429);
-  const res = await t.app.fetch(new Request('https://devlounge.gg/history'), { ASSETS: t.env.ASSETS }, t.execution);
+  const res = await t.app.fetch(new Request('https://devlounge.cc/history'), { ASSETS: t.env.ASSETS }, t.execution);
   assert.equal(res.status, 503);
-  assert.equal((await t.app.fetch(new Request('https://devlounge.gg/'), { ASSETS: t.env.ASSETS }, t.execution)).status, 200);
+  assert.equal((await t.app.fetch(new Request('https://devlounge.cc/'), { ASSETS: t.env.ASSETS }, t.execution)).status, 200);
 });

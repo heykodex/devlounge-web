@@ -35,11 +35,11 @@ async function world() {
     const done = await h.request(`${STAFF}/auth/callback?code=abc&state=${state}`, { cookie: [...pairs(start), jar].filter(Boolean).join('; ') });
     return { start, state, done, cookie: live(pairs(done)) };
   }
-  const home = async cookie => { const res = await h.request(`${STAFF}/`, { cookie }); return { res, text: visible(await res.text()) }; };
+  const home = async cookie => { const res = await h.request(`${STAFF}/`, { cookie }); const html = await res.text(); return { res, text: visible(html), who: html.match(/class="me">.*?<small>(.*?)<\/small>/s)?.[1] }; };
   return { h, roles, login, home };
 }
 
-// The ten scenarios from the brief. `expect` is what the page must say after "You're logged in as".
+// The ten scenarios from the brief. `expect` is the title line shown under the person's name in the sidebar.
 const SCENARIOS = {
   A: ['A Senior Moderator only', [STAFF_ROLE, d('MODERATOR', 'SENIOR')], 'Senior Moderator'],
   B: ['Base and Senior Moderator', [STAFF_ROLE, d('MODERATOR', 'BASE'), d('MODERATOR', 'SENIOR')], 'Senior Moderator'],
@@ -52,27 +52,26 @@ for (const [key, [name, held, expect]] of Object.entries(SCENARIOS)) {
     const { roles, login, home } = await world();
     roles(...held);
     const { cookie } = await login();
-    const { res, text } = await home(cookie);
+    const { res, text, who } = await home(cookie);
     assert.equal(res.status, 200);
-    assert.ok(text.includes(`Welcome, Kodex!`), text);
-    assert.ok(text.includes(`You're logged in as ${expect}.`), text);
+    assert.ok(text.includes(`Welcome Back, Kodex!`), text);
+    assert.equal(who, expect);
   });
 }
 
 test('titles follow the config order, not the order roles were granted', async () => {
   const { roles, login, home } = await world();
   roles(d('CO_FOUNDER', 'BASE'), d('SCAM_ASSISTANCE', 'BASE'), STAFF_ROLE, d('MODERATOR', 'TRIAL'), d('ADMINISTRATOR', 'HEAD'));
-  assert.ok((await home((await login()).cookie)).text.includes("logged in as Trial Moderator, Scam Assistance, Head Administrator and Co-founder."));
+  assert.equal((await home((await login()).cookie)).who, 'Trial Moderator, Scam Assistance, Head Administrator and Co-founder');
 });
 
 test('scenario F: access role but no department is allowed, with no invented title', async () => {
   const { roles, login, home } = await world();
   roles(STAFF_ROLE);
-  const { res, text } = await home((await login()).cookie);
+  const { res, text, who } = await home((await login()).cookie);
   assert.equal(res.status, 200);
-  assert.ok(text.includes("You're logged in as DevLounge staff."));
-  assert.ok(text.includes('No department or rank is assigned'));
-  assert.ok(!/Moderator|Event Team|Marketplace|Scam|Co-founder/.test(text));
+  assert.equal(who, 'DevLounge staff');
+  assert.ok(!/Moderator|Event Team|Marketplace|Scam|Co-founder/.test(text), 'no department pages, no invented title');
 });
 
 test('scenario G: department roles without an access role are denied and told nothing about why', async () => {
@@ -101,9 +100,9 @@ test('scenario H: a promotion shows up on the next visit without logging in agai
   const { roles, login, home, h } = await world();
   roles(STAFF_ROLE, d('MODERATOR', 'BASE'));
   const { cookie } = await login();
-  assert.ok((await home(cookie)).text.includes('logged in as Moderator.'));
+  assert.equal((await home(cookie)).who, 'Moderator');
   roles(STAFF_ROLE, d('MODERATOR', 'SENIOR'), d('MARKETPLACE_STAFF', 'TRIAL'));
-  assert.ok((await home(cookie)).text.includes('logged in as Senior Moderator and Trial Marketplace Staff.'));
+  assert.equal((await home(cookie)).who, 'Senior Moderator and Trial Marketplace Staff');
   const stored = JSON.stringify(await h.query('SELECT * FROM staff_sessions'));
   assert.ok(!/Moderator|SENIOR|Trial/.test(stored), 'no rank or title is stored');
 });
@@ -134,7 +133,7 @@ test('scenario J: coming back days later with the saved cookie is enough, and ro
   h.advance(10 * 86400);
   const calls = h.discord.calls.length;
   const back = await home(cookie);
-  assert.ok(back.text.includes('logged in as Event Team.'));
+  assert.equal(back.who, 'Event Team');
   assert.ok(h.discord.calls.length > calls, 'Discord was asked again');
   assert.ok(h.discord.calls.slice(calls).some(c => c.method === 'GET' && c.path.endsWith(`/members/${ME}`)));
 });
@@ -229,11 +228,11 @@ test('username changes are picked up at login and display names come live from D
   const { cookie } = await login();
   h.discord.profiles.set(ME, { username: 'kodex', global_name: 'Kodex the Great', avatar: 'a1b2c3d4e5f6a7b8' });
   const { text } = await home(cookie);
-  assert.ok(text.includes('Welcome, Kodex the Great!'));
+  assert.ok(text.includes('Welcome Back, Kodex the Great!'));
   const page = await (await h.request(`${STAFF}/`, { cookie })).text();
   assert.ok(page.includes(`cdn.discordapp.com/avatars/${ME}/a1b2c3d4e5f6a7b8.png`));
   h.discord.profiles.set(ME, { username: 'kodex', global_name: null, avatar: null });
-  assert.ok((await home(cookie)).text.includes('Welcome, kodex!'), 'falls back to the username');
+  assert.ok((await home(cookie)).text.includes('kodex'), 'falls back to the username');
 });
 
 test('names are HTML-escaped', async () => {
@@ -349,13 +348,13 @@ test('a website session does not open the portal, and the portal does not expose
     const res = await h.request(`${STAFF}${path}`);
     assert.equal(res.status, 404, `${path} on the staff host`);
   }
-  assert.equal((await h.request(`${STAFF}/interactions`, { method: 'POST', body: '{}' })).status, 405);
+  assert.equal((await h.request(`${STAFF}/interactions`, { method: 'POST', body: '{}' })).status, 401, 'anonymous writes are refused');
   assert.notEqual((await h.request('/')).status, 404, 'main site still works');
 });
 
 test('only the portal assets are served on the staff host', async () => {
   const { h } = await world();
-  assert.equal((await h.request(`${STAFF}/staff.css`)).status, 200);
+  for (const f of ['/staff.css', '/staff-app.css', '/staff.js']) assert.equal((await h.request(`${STAFF}${f}`)).status, 200, f);
   assert.equal((await h.request(`${STAFF}/styles.css`)).status, 404);
   assert.equal((await h.request(`${STAFF}/sitemap.xml`)).status, 404);
 });
@@ -371,17 +370,22 @@ test('responses are private, uncacheable and locked down', async () => {
     assert.match(res.headers.get('content-security-policy'), /frame-ancestors 'none'/);
   }
   const page = await (await h.request(`${STAFF}/`, { cookie })).text();
-  assert.ok(!/<script/i.test(page), 'no JavaScript at all');
+  assert.deepEqual([...page.matchAll(/<script\b[^>]*>/gi)].map(m => m[0]), ['<script src="/staff.js" defer>'], 'one same-origin script, nothing inline');
+  assert.ok(!/\sstyle=|\son\w+=/i.test(page), 'no inline styles or handlers');
 });
 
-test('the homepage is minimal: no cards, stats, sidebars or navigation', async () => {
+test('the first page is the dashboard, and the welcome screen only plays when it is due', async () => {
   const { roles, login, h } = await world();
   roles(STAFF_ROLE, d('MODERATOR', 'BASE'));
-  const page = await (await h.request(`${STAFF}/`, { cookie: (await login()).cookie })).text();
-  assert.ok(!/<(nav|aside|table|ul|ol)\b/i.test(page));
-  assert.deepEqual([...page.matchAll(/<a\b/g)].length, 1, 'just the logo link');
-  assert.equal([...page.matchAll(/<button\b/g)].length, 1, 'just log out');
-  assert.ok(page.includes('assets/logo.webp'));
+  const { cookie } = await login();
+  const first = await (await h.request(`${STAFF}/`, { cookie })).text();
+  assert.ok(first.includes('class="welcome"') && first.includes('Welcome Back, Kodex!'));
+  assert.ok(first.includes('Assigned Tasks') && first.includes('Documents') && first.includes('assets/logo.webp'));
+  for (let i = 0; i < 3; i++) assert.ok(!(await (await h.request(`${STAFF}/`, { cookie })).text()).includes('class="welcome"'), 'a refresh does not replay it');
+  h.advance(4 * 3600);
+  assert.ok(!(await (await h.request(`${STAFF}/`, { cookie })).text()).includes('class="welcome"'), 'under the threshold');
+  h.advance(4.6 * 3600);
+  assert.ok((await (await h.request(`${STAFF}/`, { cookie })).text()).includes('class="welcome"'), 'after 4.5 hours away');
 });
 
 test('portal setup: placeholders grant nobody access and say so plainly', async () => {

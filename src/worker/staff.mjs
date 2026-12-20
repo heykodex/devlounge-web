@@ -1,8 +1,10 @@
-/** staff.devlounge.gg: Discord login, live role checks, and the welcome page. Nothing else. */
+/** staff.devlounge.cc: Discord login, live role checks, and the welcome page. Nothing else. */
 import { randomId, sha256 } from './util.mjs';
 import { cookies, cookie, redirect, upsertUser } from './auth.mjs';
 import { esc, avatarUrl } from './web.mjs';
 import { resolveStaff, hasAccessRoles, joinNatural } from './staff-identity.mjs';
+import { principalFrom } from './staff-permissions.mjs';
+import { dashboard, knownPath } from './staff-app.mjs';
 
 export const STAFF_COOKIE = '__Host-staff_session';
 const STATE_COOKIE = '__Host-staff_state';
@@ -11,7 +13,7 @@ const ABSOLUTE_TTL = 90 * 86400;  // and never more than 90 days in total
 const DAY = 86400;
 
 /** The only static files served on the staff host. */
-export const STATIC = new Set(['/staff.css', '/assets/logo.webp', '/assets/logo.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/assets/font.woff2']);
+export const STATIC = new Set(['/staff.css', '/staff-app.css', '/staff.js', '/assets/logo.webp', '/assets/logo.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/assets/font.woff2']);
 
 export function staffOrigin(env) {
   try {
@@ -64,16 +66,6 @@ const retryPage = (setCookies = []) => html('Try again', `<div>
 
 const notFoundPage = () => html('Not found', `<div><h1 class="rise">Nothing here.</h1><a class="btn rise d1" href="/">Go to the staff portal</a></div>`, { status: 404 });
 
-function welcomePage(view, titles, csrf, setCookies) {
-  const line = titles.length
-    ? `<p class="lede rise d2">You’re logged in as ${joinNatural(titles.map(t => `<strong>${esc(t.label)}</strong>`))}.</p>`
-    : `<p class="lede rise d2">You’re logged in as <strong>DevLounge staff</strong>.</p><p class="quiet rise d3">No department or rank is assigned to your account yet.</p>`;
-  const bar = `<header class="bar"><a href="/" aria-label="DevLounge staff portal">${logo(40, 35)}</a>
-    <form method="post" action="/auth/logout"><input type="hidden" name="csrf" value="${esc(csrf)}"><button class="ghost" type="submit">Log out</button></form></header>`;
-  return html('Welcome', `<div><img class="avatar rise" src="${esc(view.avatar)}" width="104" height="104" alt="">
-    <h1 class="rise d1">Welcome, ${esc(view.name)}!</h1>${line}</div>`, { bar, setCookies });
-}
-
 const json = (body, status = 200) => Response.json(body, { status, headers: HEADERS });
 
 /**
@@ -110,9 +102,11 @@ async function authorize(ctx, request) {
   }
   const user = member.user ?? {};
   const id = user.id ?? session.discord_id;
+  const view = { name: user.global_name || user.username || session.username, avatar: avatarUrl(id, 'avatar' in user ? user.avatar : session.avatar) };
   return {
-    state: 'ok', csrf: session.csrf_token, titles: identity.titles, setCookies,
-    view: { name: user.global_name || user.username || session.username, avatar: avatarUrl(id, 'avatar' in user ? user.avatar : session.avatar) },
+    state: 'ok', csrf: session.csrf_token, titles: identity.titles, setCookies, view,
+    titleLine: identity.titles.length ? joinNatural(identity.titles.map(t => t.label)) : 'DevLounge staff',
+    principal: principalFrom(identity, { id, ...view }, { managementIds: ctx.config.managementUserIds }),
   };
 }
 
@@ -198,24 +192,27 @@ export async function handleStaff(ctx, request, url) {
     ? res.text().then(t => new Response(t.replaceAll('__SITE__', esc(site)), res)) : res);
 
   if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
-  if (!get) return new Response('Method not allowed', { status: 405, headers: HEADERS });
-  if (path === '/auth/discord') return start(ctx);
-  if (path === '/auth/callback') return withSite(await callback(ctx, request, url));
+  if (path === '/auth/discord' && get) return start(ctx);
+  if (path === '/auth/callback' && get) return withSite(await callback(ctx, request, url));
+  if (!get && request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: HEADERS });
 
-  if (path === '/' || path === '/api/me') {
-    const who = await authorize(ctx, request);
-    const setCookies = who.setCookies ?? [];
-    if (path === '/api/me') {
-      const res = who.state === 'ok'
-        ? json({ name: who.view.name, avatar: who.view.avatar, titles: who.titles.map(t => t.label), summary: joinNatural(who.titles.map(t => t.label)) })
-        : json({ error: { anonymous: 'Log in first.', denied: 'No access.', unavailable: 'Discord is unavailable. Try again.' }[who.state] }, { anonymous: 401, denied: 403, unavailable: 503 }[who.state]);
-      setCookies.forEach(c => res.headers.append('set-cookie', c));
-      return res;
-    }
-    if (who.state === 'ok') return welcomePage(who.view, who.titles, who.csrf, setCookies);
-    if (who.state === 'unavailable') return retryPage();
-    if (who.state === 'denied') return withSite(noAccessPage(setCookies));
-    return loginPage(null, { setCookies });
+  const who = await authorize(ctx, request);
+  const setCookies = who.setCookies ?? [];
+  if (path === '/api/me' && get) {
+    const res = who.state === 'ok'
+      ? json({ name: who.view.name, avatar: who.view.avatar, titles: who.titles.map(t => t.label), summary: joinNatural(who.titles.map(t => t.label)) })
+      : json({ error: { anonymous: 'Log in first.', denied: 'No access.', unavailable: 'Discord is unavailable. Try again.' }[who.state] }, { anonymous: 401, denied: 403, unavailable: 503 }[who.state]);
+    setCookies.forEach(c => res.headers.append('set-cookie', c));
+    return res;
   }
-  return notFoundPage();
+  if (who.state === 'ok') return dashboard(ctx, request, url, who);
+  if (!get) { // a form or request from someone who is no longer logged in
+    const res = new Response(who.state === 'unavailable' ? 'Discord is unavailable. Try again.' : 'Log in again.', { status: who.state === 'unavailable' ? 503 : 401, headers: HEADERS });
+    setCookies.forEach(c => res.headers.append('set-cookie', c));
+    return res;
+  }
+  if (path !== '/' && !knownPath(path)) return notFoundPage(); // a link into the dashboard asks you to log in first
+  if (who.state === 'unavailable') return retryPage();
+  if (who.state === 'denied') return withSite(noAccessPage(setCookies));
+  return loginPage(null, { setCookies });
 }
