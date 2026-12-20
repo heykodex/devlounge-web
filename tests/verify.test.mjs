@@ -123,3 +123,14 @@ test('Marketplace and Shop are honest Coming soon pages, and the nav points at t
   }
   assert.ok(h);
 });
+
+test('real accounts get the Community Verified role; alts and role failures don’t block sign-in', async () => {
+  const h = await setup({ env: { VERIFIED_ROLE_ID: '600000000000000005' } });
+  await h.signIn('other', { ip: '10.9.9.1' });
+  await h.signIn('troll', { ip: '10.9.9.1' }); // alt
+  const puts = h.discord.did('PUT', /\/roles\//);
+  assert.equal(puts.length, 1);
+  assert.match(puts[0].path, new RegExp(`${USERS.other[0]}/roles/600000000000000005`));
+  h.discord.failures.set('PUT /guilds', { status: 403, code: 50013 });
+  assert.equal((await h.signIn('mod', { ip: '10.9.9.2' })).res.status, 303);
+});

@@ -82,6 +82,8 @@ export async function finishLogin(ctx, request, url) {
   ]);
   const { alt } = await recordLogin(ctx, me.id, request.headers.get('cf-connecting-ip'), now);
   if (!alt) await grantSpin(ctx, me.id, now);
+  // Real accounts get the Community Verified role. A failure here (not in the server, missing permission) never blocks sign-in.
+  if (!alt && ctx.config.verifiedRoleId) await ctx.discord.addRole(ctx.config.guildId, me.id, ctx.config.verifiedRoleId, 'Verified on devlounge.cc').catch(e => console.error('verified role failed', e.message));
   const spin = !alt && saved.return_to === '/connections' && await pendingSpin(ctx, me.id);
   return redirect(spin ? '/spin' : saved.return_to, [cookie(SESSION_COOKIE, token, SESSION_TTL), cookie(HINT_COOKIE, '1', SESSION_TTL, false), cookie(STATE_COOKIE, '', 0)]);
 }

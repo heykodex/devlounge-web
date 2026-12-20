@@ -23,7 +23,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
-      botApiUrl: env.BOT_API_URL, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
+      botApiUrl: env.BOT_API_URL, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
@@ -82,6 +82,8 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     async fetch(request, env, execution) {
       const url = new URL(request.url);
       if (env.SITE_URL && `verify.${new URL(env.SITE_URL).hostname}` === url.hostname) {
+        if (url.pathname === '/styles.css' || url.pathname.startsWith('/assets/')) return env.ASSETS.fetch(request);
+        if (url.pathname !== '/') return new Response('Not found', { status: 404 });
         const ctx = context(env, url.origin);
         return ctx.missing ? new Response('Not set up yet.', { status: 503 }) : verify.verifyLanding(ctx);
       }

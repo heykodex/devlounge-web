@@ -154,9 +154,9 @@ export async function adminLogs(ctx, request) {
 export function verifyLanding(ctx) {
   const start = `${ctx.config.siteUrl}/auth/discord?return=${encodeURIComponent('/connections')}`;
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verify | DevLounge</title>
-<link rel="icon" href="${ctx.config.siteUrl}/assets/favicon.png"><link rel="stylesheet" href="${ctx.config.siteUrl}/styles.css"></head>
-<body class="app"><main class="app-main wrap"><div class="center panel-msg"><img src="${ctx.config.siteUrl}/assets/logo.webp" width="54" height="47" alt="">
+<link rel="icon" href="/assets/favicon.png"><link rel="stylesheet" href="/styles.css"></head>
+<body class="app"><main class="app-main wrap"><div class="center panel-msg"><img src="/assets/logo.webp" width="54" height="47" alt="">
 <h1>Verify your account</h1><p>Sign in with Discord to confirm you’re a real member. We read your Discord ID, username and avatar, and the network address you sign in from, to spot duplicate accounts.</p>
 <a class="btn btn-lg" href="${esc(start)}">Start verification</a><p class="fine">By continuing you agree to the <a href="${ctx.config.siteUrl}/terms">Terms</a> and <a href="${ctx.config.siteUrl}/privacy">Privacy Policy</a>.</p></div></main></body></html>`,
-  { headers: { ...SECURITY_HEADERS, 'content-security-policy': `default-src 'none'; style-src ${ctx.config.siteUrl}; font-src ${ctx.config.siteUrl}; img-src ${ctx.config.siteUrl}; base-uri 'none'; frame-ancestors 'none'`, 'content-type': 'text/html; charset=utf-8' } });
+  { headers: { ...SECURITY_HEADERS, 'content-security-policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'", 'content-type': 'text/html; charset=utf-8' } });
 }

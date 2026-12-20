@@ -49,6 +49,7 @@ export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
     discord.calls.push({ method, path, body });
     for (const [key, failure] of discord.failures) if (`${method} ${path}`.startsWith(key)) return reply({ code: failure.code, message: 'nope', retry_after: failure.retry }, failure.status);
     let m;
+    if ((m = path.match(/^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/)) && method === 'PUT') return reply({}, 204);
     if (path === '/oauth2/token/revoke') return reply({});
     if (path === '/oauth2/token') return reply({ access_token: 'at' });
     if (path === '/users/@me') return reply(discord.oauthUser);
