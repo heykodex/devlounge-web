@@ -157,3 +157,15 @@ test('a spin after a redirect from Discord (Origin: null) works, but a real cros
   assert.equal(ok.status, 303);
   assert.match(ok.headers.get('location'), /\/spin\?won=/);
 });
+
+test('an account that is flagged as an alt after it got a spin can no longer use it', async () => {
+  const h = await setup();
+  const { cookie } = await h.signIn('troll', { ip: '10.4.4.1' }); // gets a spin slot
+  const csrf = (await (await h.request('/spin', { cookie })).text()).match(/name="csrf" value="([a-f0-9]+)"/)[1];
+  await h.client.execute({ sql: 'INSERT INTO alt_links VALUES (?,?,?)', args: [USERS.troll[0], USERS.other[0], 1] });
+  const spin = await (await h.request('/spin', { cookie })).text();
+  assert.match(spin, /No spin available/);
+  const res = await h.request('/spin', { method: 'POST', cookie, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf }) });
+  assert.match(res.headers.get('location'), /^\/spin$/); // refused: no prize, back to the spin page
+  assert.equal((await h.query('SELECT * FROM inventory')).length, 0);
+});

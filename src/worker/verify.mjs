@@ -55,7 +55,7 @@ export async function grantSpin(ctx, discordId, now) {
     `INSERT OR IGNORE INTO spin_slots (discord_id, slot, granted_at)
      SELECT ?, (SELECT COALESCE(MAX(slot),0)+1 FROM spin_slots), ? WHERE (SELECT COUNT(*) FROM spin_slots) < ?`, [discordId, now, SPIN_LIMIT]);
 }
-export const pendingSpin = (ctx, discordId) => ctx.db.one('SELECT slot FROM spin_slots WHERE discord_id=? AND spun_at IS NULL', [discordId]);
+export const pendingSpin = (ctx, discordId) => ctx.db.one('SELECT slot FROM spin_slots WHERE discord_id=? AND spun_at IS NULL AND NOT EXISTS (SELECT 1 FROM alt_links WHERE alt_discord_id=spin_slots.discord_id)', [discordId]);
 
 const needLogin = path => new Response(null, { status: 303, headers: { location: `/signup?return=${encodeURIComponent(path)}`, 'cache-control': 'no-store' } });
 const spinBanner = pending => pending ? '<p class="notice-bar"><b>You have a spin.</b> You were one of the first 100 members. <a href="/spin">Spin now</a></p>' : '';
@@ -98,7 +98,7 @@ export async function spinAction(ctx, request) {
   const prize = drawPrize(), id = randomId(), now = ctx.now();
   // The guarded UPDATE and the inventory row land together or not at all, so a double click can't win twice.
   await ctx.db.batch([
-    ['UPDATE spin_slots SET spun_at=?, prize=? WHERE discord_id=? AND spun_at IS NULL', [now, prize.key, s.discord_id]],
+    ['UPDATE spin_slots SET spun_at=?, prize=? WHERE discord_id=? AND spun_at IS NULL AND NOT EXISTS (SELECT 1 FROM alt_links WHERE alt_discord_id=spin_slots.discord_id)', [now, prize.key, s.discord_id]],
     ['INSERT INTO inventory (id, discord_id, prize, created_at) SELECT ?,?,?,? WHERE changes()=1', [id, s.discord_id, prize.key, now]],
     ['INSERT INTO admin_logs (kind, discord_id, detail, created_at) SELECT ?,?,?,? WHERE changes()=1', ['spin', s.discord_id, prize.name, now]],
   ]);
