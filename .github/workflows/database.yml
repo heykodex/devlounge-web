@@ -1,0 +1,20 @@
+name: Update database
+# Applies new migrations to your Turso database. Runs when migrations change on main, or by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths: ['migrations/**']
+  workflow_dispatch:
+concurrency: database
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node scripts/migrate.mjs
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
