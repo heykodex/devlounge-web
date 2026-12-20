@@ -135,3 +135,12 @@ test('real accounts get the Community Verified role; alts and role failures donâ
   h.discord.failures.set('PUT /guilds', { status: 403, code: 50013 });
   assert.equal((await h.signIn('mod', { ip: '10.9.9.2' })).res.status, 303);
 });
+
+test('a refused spin says why', async () => {
+  const h = await setup();
+  const { cookie } = await h.signIn('other', { ip: '10.0.0.1' });
+  const csrf = (await (await h.request('/spin', { cookie })).text()).match(/name="csrf" value="([a-f0-9]+)"/)[1];
+  assert.match(await (await h.request('/spin', { method: 'POST', body: new URLSearchParams({ csrf }) })).text(), /Sign in again/);
+  assert.match(await (await h.request('/spin', { method: 'POST', cookie, headers: { origin: 'https://evil.example', 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf }) })).text(), /another site/);
+  assert.match(await (await h.request('/spin', { method: 'POST', cookie, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf: 'nope' }) })).text(), /out of date/);
+});

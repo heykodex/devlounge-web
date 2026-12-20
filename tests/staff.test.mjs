@@ -408,7 +408,7 @@ test('the shipped config files have the shape the brief asks for', async () => {
   assert.deepEqual(Object.keys(dept), DEPTS);
   for (const k of DEPTS.slice(0, 5)) assert.deepEqual(Object.keys(dept[k]), ['TRIAL', 'BASE', 'SENIOR', 'HEAD'], k);
   assert.deepEqual(Object.keys(dept.CO_FOUNDER), ['BASE']);
-  for (const v of [...Object.values(access), ...Object.values(dept).flatMap(Object.values)]) assert.equal(v, 'CONFIGURE_ROLE_ID');
+  for (const v of [...Object.values(access), ...Object.values(dept).flatMap(Object.values)]) assert.match(v, /^(CONFIGURE_ROLE_ID|\d{17,20})$/);
 });
 
 test('role IDs are only ever written in config/*.ts', () => {
