@@ -38,6 +38,14 @@ export const canApprove = (p, dept = 'event') => rankIn(p, dept) >= p.approveMin
 export const canWork = (p, dept) => rankIn(p, dept) >= 1 || isAdmin(p);
 export const canSeePayments = p => isAdmin(p);
 
+/**
+ * Appeals. Moderators (Trial and up) work unclaimed tickets and their own claimed ones. Senior and Head Moderators,
+ * Administrators and management see and manage every ticket, claimed or not. Global-view roles without a moderator
+ * rank get no access: appeals hold members' private messages.
+ */
+export const appealsFull = p => p.managementIds.includes(p.id) || isAdmin(p) || rankIn(p, 'moderator') >= RANK_VALUE.SENIOR;
+export const appealsAccess = p => appealsFull(p) || rankIn(p, 'moderator') >= 1;
+
 /** The bot rank to act as for dashboard moderation commands, or null for view-only. */
 export function moderationRank(p) {
   if (p.managementIds.includes(p.id)) return 'management';
@@ -52,7 +60,7 @@ export function navFor(p) {
     { id: 'tasks', label: 'Assigned Tasks', href: '/' }, { id: 'documents', label: 'Documents', href: '/documents' }] }];
   const mod = [
     { id: 'commands', label: 'Commands', href: '/mod/commands' }, { id: 'modlogs', label: 'Modlogs', href: '/mod/modlogs' },
-    { id: 'appeals', label: 'Appeals', href: '/mod/appeals' },
+    ...(appealsAccess(p) ? [{ id: 'appeals-ban', label: 'Ban Appeals', href: '/mod/appeals/ban' }, { id: 'appeals-mute', label: 'Mute Appeals', href: '/mod/appeals/mute' }, { id: 'appeals-warn', label: 'Warning Appeals', href: '/mod/appeals/warn' }] : []),
     canAssign(p, 'moderator') && { id: 'assign-moderator', label: 'Assign Tasks', href: '/mod/assign' }].filter(Boolean);
   const ev = [
     { id: 'calendar', label: 'Event Calendar', href: '/event/calendar' }, { id: 'events', label: 'Events', href: '/event/events' },

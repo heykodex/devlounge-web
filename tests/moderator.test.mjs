@@ -150,14 +150,14 @@ test('the staff modlog page shows everything, with a timeline in order', async (
   assert.equal(flashOf(await tris.get('/mod/timeline?id=zzz')), 'That isn’t a modlog ID. Paste the ID or the modlog link.');
 });
 
-test('Appeals is an honest placeholder', async () => {
+test('Appeals has three real sections and no invented tickets', async () => {
   const { as } = await world(ENV);
   const tris = await as(1, 'Tris', ...TRIAL);
   for (const type of ['ban', 'mute', 'warn']) {
-    const p = await tris.get(`/mod/appeals?type=${type}`);
-    assert.ok(p.text.includes('Hmm... seems like you encountered a broken bridge.'));
-    assert.ok(p.text.includes("If you're this, this means you probably clicked on something that isn't built yet. This page might be coming soon!"));
+    const p = await tris.get(`/mod/appeals/${type}`);
+    assert.equal(p.status, 200);
+    assert.ok(p.text.includes('No ') && p.text.includes('appeals yet'));
     assert.ok(!p.html.includes('<table'), 'no invented appeals');
   }
-  assert.ok((await tris.get('/mod/appeals')).text.includes('Ban appeals') && (await tris.get('/mod/appeals')).text.includes('Warning appeals'));
+  assert.equal((await tris.get('/mod/appeals', { redirect: 'manual' })).status, 303);
 });
