@@ -1,7 +1,7 @@
 /** HTML for /cross-posting. Everything shown comes from the network API; nothing is estimated. No inline styles or scripts, to match the site's security policy. */
 import { avatarUrl, esc } from './web.mjs';
 import { GUIDES } from './network-docs.mjs';
-import { isDraft, policyHtml, policyTitle } from './network-policy.mjs';
+import { policyHtml, policyTitle } from './network-policy.mjs';
 
 const BASE = '/cross-posting', DAY = 86400000;
 export const VIOLATIONS = {
@@ -107,7 +107,7 @@ export function landing(n) {
     <section class="n-intro"><h1>Post once. Reach every community in the network.</h1>
       <p>DevLounge Network shares marketplace listings between Roblox development servers. A listing posted in one server appears in the others that choose to receive it, with the creator’s name and a link back to the original.</p>
       <div class="n-actions">${join}${link('/docs', 'Read the guides', 'n-btn is-quiet')}</div>
-      <p class="n-dim">The rules for listings and partner servers are in the ${link('/policy', 'Marketplace Policy')}${isDraft ? ', which is still a draft' : ''}.</p>
+      <p class="n-dim">The rules for listings and partner servers are in the ${link('/policy', 'Marketplace Policy')}.</p>
       ${p?.communities ? `<p class="n-dim">${num(p.communities)} ${p.communities === 1 ? 'community is' : 'communities are'} live now.</p>` : ''}
       ${n.configured ? '' : '<p class="n-flash is-plain">The dashboard isn’t connected yet, so joining isn’t open. You can read how it works in the guides.</p>'}</section>
     ${news(p?.announcements)}
@@ -155,7 +155,7 @@ export async function apply(n) {
     ${form(n, 'apply', { policy: open.policy.version }, `
       ${panel('2. Choose the server', `${servers.length ? `<fieldset class="n-pick"><legend>Servers you own with the bot</legend>${servers.map((s, i) => `<label class="n-check"><input type="radio" name="guild" value="${esc(s.id)}"${i ? '' : ' checked'}><span class="n-server">${icon(s.id, s.icon, s.name)}${esc(s.name)}</span></label>`).join('')}</fieldset>` : '<p class="n-dim">No server you own has the bot yet.</p>'}
         ${input('otherGuild', servers.length ? 'Or enter a server ID' : 'Server ID', { hint: 'For servers you manage but don’t own. In Discord, turn on Developer Mode, right-click the server and choose Copy Server ID.', attrs: `inputmode="numeric" pattern="\\d{15,21}" maxlength="21"${servers.length ? '' : ' required'}` })}`)}
-      ${panel('3. Read the Marketplace Standard', `<div class="n-policy" tabindex="0">${esc(open.policy.body)}</div><p class="n-dim">This is the short version. The ${link('/policy', 'Marketplace Policy')} says more${isDraft ? '. It is still a draft' : ''}.</p>${check('agree', 'I agree to this for my community', false, `Version ${open.policy.version}`, 'required')}`)}
+      ${panel('3. Read the Marketplace Standard', `<div class="n-policy" tabindex="0">${esc(open.policy.body)}</div><p class="n-dim">This is the short version. The ${link('/policy', 'Marketplace Policy')} says more.</p>${check('agree', 'I agree to this for my community', false, `Version ${open.policy.version}`, 'required')}`)}
       ${panel('4. Tell us about your community', `${area('message', 'What is it about, and how active is its marketplace? (optional)', { attrs: 'maxlength="1000" rows="4"' })}${button('Send application')}`)}`, 'n-stack')}` };
 }
 
