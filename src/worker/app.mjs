@@ -8,7 +8,7 @@ import { sha256 } from './util.mjs';
 import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
 import { blogIndex, blogPost } from './blogs.mjs';
 import * as verify from './verify.mjs';
-import { handleNetwork, networkConfig } from './network.mjs';
+import { handleNetwork, isVideo, networkConfig, video } from './network.mjs';
 import { defaultStaffConfig } from './staff-identity.mjs';
 import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
@@ -110,6 +110,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
         }
       }
+      if (isVideo(url.pathname)) return video(request, env.ASSETS);
       if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|cross-posting|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
       const ctx = context(env, url.origin);
       if (ctx.missing) {
