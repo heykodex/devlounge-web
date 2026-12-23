@@ -96,7 +96,7 @@
 .n-prose{max-width:44rem;min-width:0}.app-main .net .n-prose h2{font-size:1.2rem;margin:1.8rem 0 .5rem}.app-main .net .n-prose>h2:first-child{margin-top:0}.n-prose p,.n-prose ul,.n-prose ol,.n-prose pre{margin-bottom:.9rem;color:#c8d1e0}.n-prose ul,.n-prose ol{padding-left:1.3rem}.n-prose li{margin-bottom:.3rem}
 .n-prose pre{padding:.9rem 1rem;border:1px solid var(--hair);border-radius:6px;background:#0a0e15;overflow-x:auto;font:600 .86rem/1.6 ui-monospace,Menlo,Consolas,monospace}.n-prose .n-policy{max-height:none}
 
-.n-doc.is-single{grid-template-columns:minmax(0,1fr)}.n-prose table{margin-bottom:.9rem}
+.n-doc.is-single{grid-template-columns:minmax(0,1fr)}.n-prose table{margin-bottom:.9rem}.n-video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-bottom:.9rem;border:1px solid var(--hair);border-radius:6px;background:#0a0e15}
 
 @media(max-width:860px){
   .net{grid-template-columns:minmax(0,1fr);gap:1.2rem}

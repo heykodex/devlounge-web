@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
-import { ACTION_NAMES, networkConfig } from '../src/worker/network.mjs';
+import { ACTION_NAMES, networkConfig, video } from '../src/worker/network.mjs';
 import { GUIDES } from '../src/worker/network-docs.mjs';
 import { setup, SITE, USERS } from './harness.mjs';
 
@@ -135,4 +135,19 @@ test('listing cards: a toggle, the permissions that are missing, and a safe link
   const on = await page({ listing_cards: 1 }, ['Manage Messages'], 'https://discord.com/oauth2/authorize?x=1');
   assert.match(on.html, /#market \(Manage Messages\)/); assert.match(on.html, /Turn off listing cards/); assert.match(on.html, /Add the permissions/);
   assert.doesNotMatch((await page({ listing_cards: 1 }, ['Manage Messages'], 'javascript:alert(1)')).html, /javascript:alert/);
+});
+
+test('the video tutorial: the page may play it, and it loads in parts', async () => {
+  const s = await setup();
+  const page = await s.request('/cross-posting/docs/tutorial');
+  assert.match(page.headers.get('content-security-policy'), /media-src 'self'/);
+  assert.match(await page.text(), /<video[^>]*controls/);
+  assert.doesNotMatch((await s.request('/cross-posting/docs/channels')).headers.get('content-security-policy'), /media-src/);
+  const assets = { fetch: async () => new Response('0123456789', { headers: { 'content-type': 'video/mp4' } }) };
+  const get = async range => { const r = await video(new Request('https://devlounge.cc/assets/network-tutorial.mp4', { headers: range ? { range } : {} }), assets); return [r.status, r.headers.get('content-range'), await r.text()]; };
+  assert.deepEqual(await get(), [200, null, '0123456789']);
+  assert.deepEqual(await get('bytes=0-1'), [206, 'bytes 0-1/10', '01']);
+  assert.deepEqual(await get('bytes=7-'), [206, 'bytes 7-9/10', '789']);
+  assert.deepEqual(await get('bytes=-2'), [206, 'bytes 8-9/10', '89']);
+  assert.deepEqual(await get('bytes=20-'), [416, 'bytes */10', '']);
 });

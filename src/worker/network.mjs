@@ -6,7 +6,7 @@ import { cookie, cookies, currentSession, redirect } from './auth.mjs';
 import { fromOwnSite, UserError } from './util.mjs';
 import { signActorToken } from './network-token.mjs';
 import * as pages from './network-pages.mjs';
-import { GUIDES } from './network-docs.mjs';
+import { GUIDES, VIDEO } from './network-docs.mjs';
 import * as web from './web.mjs';
 
 const BASE = '/cross-posting', FLASH = '__Host-dl_net';
@@ -76,7 +76,10 @@ export async function handleNetwork(ctx, request, url, path) {
     if (sub === '/policy') return show(pages.policy());
     if (!guide) return show(pages.landing(n));
     const doc = GUIDES.find(g => g.slug === (guide[1] ?? GUIDES[0].slug));
-    return doc ? show(pages.guide(n, doc)) : problem(404, 'Nothing here', 'That guide doesn’t exist.');
+    if (!doc) return problem(404, 'Nothing here', 'That guide doesn’t exist.');
+    const res = await show(pages.guide(n, doc));
+    if (doc.body.includes('<video')) res.headers.set('content-security-policy', `${res.headers.get('content-security-policy')}; media-src 'self'`);
+    return res;
   }
   const route = ROUTES.map(([re, view]) => ({ match: sub.match(re), view })).find(r => r.match);
   if (!route) return problem(404, 'Nothing here', 'That page doesn’t exist.');
@@ -205,4 +208,22 @@ async function submit(ctx, request, session) {
     if (e instanceof NetworkError) return done(back, false, 'The network didn’t confirm that change. Check the page before trying again.');
     throw e;
   }
+}
+
+export const isVideo = path => path === VIDEO;
+/** The tutorial video. Safari only plays a video it can load in parts, so a part is cut out here if the static files answer with the whole file. */
+export async function video(request, assets) {
+  const res = await assets.fetch(request);
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') ?? '');
+  if (res.status !== 200 || request.method !== 'GET') return res;
+  const headers = new Headers(res.headers);
+  headers.set('accept-ranges', 'bytes');
+  if (!range || !(range[1] || range[2])) return new Response(res.body, { status: 200, headers });
+  const all = await res.arrayBuffer(); const size = all.byteLength;
+  const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  if (start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+  headers.set('content-range', `bytes ${start}-${end}/${size}`);
+  headers.set('content-length', String(end - start + 1));
+  return new Response(all.slice(start, end + 1), { status: 206, headers });
 }
