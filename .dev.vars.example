@@ -7,3 +7,6 @@ TURSO_DATABASE_URL=
 TURSO_AUTH_TOKEN=
 MANAGEMENT_USER_IDS=
 SITE_URL=http://localhost:8787
+# Optional: DevLounge Network, for /cross-posting. Without them only the introduction and guides are shown.
+NETWORK_API_URL=
+NETWORK_API_SECRET=
