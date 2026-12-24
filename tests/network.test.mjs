@@ -40,10 +40,11 @@ test('not connected: introduction and guides work, the dashboard says so', async
   assert(networkConfig({ ...ON, NETWORK_API_URL: 'http://127.0.0.1:8080' }));
 });
 
-test('the Marketplace Policy is public, complete and marked as a draft', async () => {
+test('the Marketplace Policy is public, complete and final', async () => {
   const s = await setup(), html = await (await s.request('/cross-posting/policy')).text();
   assert.match(html, /<h1>DevLounge Network Marketplace Policy<\/h1>/);
-  assert.match(html, /<strong>Draft, not in force yet\.<\/strong>/);
+  assert.match(html, /<p>Version 1\.0<\/p>/);
+  assert.doesNotMatch(html, /\bdraft\b/i);
   assert.equal(html.match(/<h2>\d\. /g).length, 9);
   assert.match(html, /<td><strong>Hiring<\/strong><\/td><td>Paid work/);
   assert.match(html, /<strong>Stolen work<\/strong><\/p>\s*<ul><li>Selling/);

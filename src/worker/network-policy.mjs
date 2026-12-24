@@ -7,7 +7,7 @@ import { renderMarkdown } from './markdown.mjs';
 
 export const POLICY = `# DevLounge Network Marketplace Policy
 
-**Draft, not in force yet.** Version 1.0
+Version 1.0
 
 DevLounge Network shares marketplace listings between Roblox development servers on Discord. You post once, and your listing can appear in other servers that take part.
 
@@ -38,7 +38,7 @@ Every listing needs:
 | **Assets for sale** | Models, scripts, maps, UI kits and other assets you have the right to sell |
 | **Collaboration** | Finding teammates or partners for a project |
 
-Keep your listing up to date, and take it down when it's filled or sold. Listings end after 30 days. Don't post the same listing again while it's still up.
+Keep your listing up to date, and take it down when it's filled or sold. Listings end after 15 days. Don't post the same listing again while it's still up.
 
 ## 2. What isn't allowed
 
@@ -149,5 +149,4 @@ const render = md => md.split(/\n{2,}/).map(part => (part.startsWith('|') ? tabl
 
 const [, title, body] = POLICY.match(/^# (.+)\n([^]*)$/);
 export const policyTitle = title;
-export const isDraft = /^\*\*Draft/m.test(POLICY);
 export const policyHtml = `<div class="n-doc is-single"><article class="n-prose">${render(body.trim())}</article></div>`;
