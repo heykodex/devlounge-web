@@ -40,6 +40,10 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 
 `migrations/` is identical in both repositories and each migration is applied once, whichever repository runs `npm run db:migrate`. When you add a migration, copy it to the other repository. `src/worker/util.mjs`, `db.mjs`, `duration.mjs`, `discord.mjs` and `permissions.mjs` are also kept identical to the bot's copies.
 
+## Cross-posting
+
+`/cross-posting` is the dashboard for DevLounge Network, which shares marketplace listings between communities. The network is a separate project with its own bot, database and API. This site signs the visitor's Discord ID on the server and shows what the API returns, and the API decides every permission. `network.mjs` holds routing and actions, `network-pages.mjs` the pages, `network-docs.mjs` the guides, `network-policy.mjs` the Marketplace Policy (still a draft) and `src/network.css` the styles. Nothing here links to it yet: add a menu link when it is ready to open.
+
 ## Staff portal
 
 `staff.<domain>` is the staff dashboard. Everyone signs in with Discord, and their roles are read from Discord on every request, so promotions show up straight away and losing every access role ends the session. If Discord is unreachable it asks the visitor to retry and never falls back to old role data. Role IDs go in `config/staff-roles.ts` and `config/department-roles.ts`; what each rank may do goes in `config/staff-permissions.ts`, which holds no role IDs.
