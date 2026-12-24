@@ -16,7 +16,7 @@ test('the sidebar shows exactly the pages each person may open', async () => {
     for (const n of not) assert.ok(!h.includes(n), `${c.name} should not see ${n}`);
   };
   await sees(await as(1, 'Nobody', BASE), ['/', '/documents'], ['/mod/commands', '/event/events', '/mod/assign']);
-  await sees(await as(2, 'Tris', ...TRIAL_MOD), ['/documents', '/mod/commands', '/mod/modlogs', '/mod/appeals'], ['/mod/assign', '/event/events']);
+  await sees(await as(2, 'Tris', ...TRIAL_MOD), ['/documents', '/mod/commands', '/mod/modlogs', '/mod/appeals/ban', '/mod/appeals/mute', '/mod/appeals/warn'], ['/mod/assign', '/event/events']);
   await sees(await as(3, 'Sam', ...SENIOR_MOD), ['/mod/assign', '/mod/commands'], ['/event/calendar']);
   await sees(await as(4, 'Evie', ...TRIAL_EVENT), ['/event/calendar', '/event/events', '/event/qotds', '/event/winners', '/event/blog'], ['/event/assign', '/event/approval', '/mod/commands']);
   await sees(await as(5, 'Senna', ...SENIOR_EVENT), ['/event/assign', '/event/approval'], ['/mod/assign']);

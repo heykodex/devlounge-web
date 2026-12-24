@@ -72,7 +72,7 @@ Open the site, then `/signup` and sign in with Discord. After LoungeBot has issu
 1. Add the domain to Cloudflare (change the nameservers at your registrar).
 2. Worker → **Settings → Domains & Routes → Add → Custom domain**: add `yourdomain` and `staff.yourdomain`.
 3. Change `SITE_URL` in `wrangler.jsonc` to `https://yourdomain` and push. Do the same in the `loungebot` repository, because modlog links in DMs use it.
-4. In the Developer Portal add the redirects `https://yourdomain/auth/callback` and `https://staff.yourdomain/auth/callback`.
+4. In the Developer Portal add the redirects `https://yourdomain/auth/callback` `https://staff.yourdomain/auth/callback` and `https://appeal.yourdomain/auth/callback`. Also add `appeal.yourdomain` as a custom domain on the `devlounge-web` Worker (the same way as `staff.` and `verify.`).
 5. Open `https://staff.yourdomain` and log in with Discord.
 
 If you want `STAFF_URL` to be something other than `staff.<your domain>`, add it as a variable.

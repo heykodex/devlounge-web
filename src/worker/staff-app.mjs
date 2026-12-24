@@ -1,4 +1,5 @@
 /** The dashboard: one router, one permission check, one CSRF check, for every page. */
+import { routes as appealRoutes } from './staff-appeals.mjs';
 import { fromOwnSite } from './util.mjs';
 import { cookies, cookie } from './auth.mjs';
 import { renderMarkdown } from './markdown.mjs';
@@ -17,7 +18,7 @@ import { routes as winnerRoutes } from './staff-winners.mjs';
 import { routes as blogRoutes } from './staff-blog.mjs';
 import { routes as approvalRoutes } from './staff-approval.mjs';
 
-export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes];
+export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes, ...appealRoutes];
 export const registerRoutes = more => ROUTES.push(...more);
 
 export const knownPath = path => ROUTES.some(r => r[0] === 'GET' && matcher(r[1]).test(path));

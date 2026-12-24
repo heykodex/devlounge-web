@@ -141,3 +141,21 @@ dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.5rem 
 .panel img{display:block;max-width:100%;max-height:20rem;object-fit:contain;margin:.4rem 0;border-radius:6px;background:#0a0e15}
 form.stack.wide{max-width:none}
 .bar-actions input[type=search]{width:auto;flex:1 1 16rem;max-width:32rem}
+
+/* Appeals */
+.tbl th{text-align:left;color:var(--dim);font-size:.78rem;padding:.6rem .9rem;border-bottom:1px solid var(--hair)}.tbl td{padding:.65rem .9rem;border-top:1px solid var(--hair);vertical-align:top}
+.filters{display:flex;gap:.6rem;flex-wrap:wrap;margin:0 0 1rem}.filters input[type=search]{flex:1;min-width:12rem}.filters select{width:auto}
+.pager{display:flex;gap:.8rem;align-items:center;margin-top:1rem}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.4rem 0 1rem}.toolbar form{margin:0}.inline{display:flex;gap:.4rem}.inline select{width:auto}
+.head{display:flex;align-items:center;gap:.8rem;margin-bottom:.4rem}.head h2{margin:0}
+.crumb{margin-bottom:.6rem;font-size:.88rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem 1rem}.facts .wide{grid-column:1/-1}.facts dt{color:var(--dim);font-size:.78rem;font-weight:700}.facts dd{margin:0}
+.prose{white-space:pre-wrap;overflow-wrap:anywhere}
+.thread{list-style:none;display:grid;gap:.6rem;margin:.4rem 0 1rem}
+.msg{max-width:85%;border:1px solid var(--hair);border-radius:10px;padding:.55rem .85rem;background:var(--panel)}
+.msg.user{justify-self:start}.msg.staff{justify-self:end;background:#0e2740;border-color:#16406b}
+.msg.system{justify-self:center;max-width:100%;background:transparent;border-style:dashed;color:var(--dim)}
+.msg .who{display:flex;justify-content:space-between;gap:1rem;font-size:.78rem;color:var(--dim);margin-bottom:.15rem}.msg .who b{color:#fff}.msg .body{white-space:pre-wrap;overflow-wrap:anywhere}
+.evidence{list-style:none;display:flex;gap:.7rem;flex-wrap:wrap}.evidence img{border:1px solid var(--hair);border-radius:6px;display:block}
+.check{display:flex;gap:.5rem;align-items:flex-start;font-weight:600}.check input{margin-top:.3rem;width:auto}
+.audit{list-style:none;display:grid;gap:.2rem;margin-top:.5rem;font-size:.88rem}details{margin:.8rem 0}summary{cursor:pointer;color:var(--dim);font-weight:700}

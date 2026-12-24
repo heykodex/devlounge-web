@@ -25,7 +25,7 @@ const hmac = async (secret, data) => {
 export const botConfigured = ctx => !!(ctx.config.botApiUrl && ctx.config.staffApiSecret);
 
 /** Runs a moderation action through LoungeBot, so the dashboard and the slash commands share one set of rules. */
-async function bot(c, payload) {
+export async function bot(c, payload) {
   const { ctx } = c, rank = moderationRank(c.p);
   if (!rank) throw new UserError('Your role can view moderation but not issue it.');
   if (!botConfigured(ctx)) throw new UserError('The dashboard isn’t connected to LoungeBot yet. An administrator needs to set BOT_API_URL and STAFF_API_SECRET.');
@@ -239,17 +239,6 @@ async function evidenceFile(c) {
   return new Response(new Uint8Array(item.data), { headers: { ...PAGE_HEADERS, 'content-security-policy': "default-src 'none'; sandbox", 'content-type': item.mime_type, 'content-disposition': `inline; filename="${item.filename.replace(/[^\w .-]/g, '_')}"`, 'cross-origin-resource-policy': 'same-origin' } });
 }
 
-// --- Appeals ------------------------------------------------------------------------------------------------
-async function appeals(c) {
-  const types = [['ban', 'Ban appeals'], ['mute', 'Mute appeals'], ['warn', 'Warning appeals']];
-  const type = types.find(([k]) => k === c.url.searchParams.get('type'))?.[0] ?? 'ban';
-  const body = `<h2>Appeals</h2><p class="sub">Appeals from members, sorted by what they’re appealing.</p>
-  <nav class="tabs" aria-label="Appeal type">${types.map(([k, l]) => `<a href="/mod/appeals?type=${k}"${k === type ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
-  <div class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M5 17V9m14 8V9M5 9c3 5 11 5 14 0"/></svg><h3>Hmm... seems like you encountered a broken bridge.</h3>
-  <p>If you’re this, this means you probably clicked on something that isn’t built yet. This page might be coming soon!</p></div>`;
-  return view('Appeals', 'appeals', body);
-}
-
 const canMod = p => canView(p, 'moderator');
 const canIssue = p => !!moderationRank(p);
 export const routes = [
@@ -262,5 +251,4 @@ export const routes = [
   ['GET', '/mod/modlogs', { can: canMod }, modlogs],
   ['GET', '/modlogs/:id', { can: canMod }, modlog],
   ['GET', '/modlogs/:id/evidence/:eid', { can: canMod }, evidenceFile],
-  ['GET', '/mod/appeals', { can: canMod }, appeals],
 ];

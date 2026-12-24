@@ -56,6 +56,16 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 - Marketplace and Shop are "Coming soon" pages that say plainly they're under work and not promises.
 - Shared addresses (family, school, mobile carriers) can wrongly flag two real people as alts, so treat `/view alts` as a lead, not proof.
 
+### Appeals portal
+
+- `appeal.<domain>` is where members appeal their own warnings, mutes and bans. They sign in with Discord (its own session and redirect `https://appeal.<domain>/auth/callback`), pick an eligible record, explain, and can attach up to 5 links and 3 images (checked by content, stored in the database, never as Discord links). Each moderation action can be appealed **once**; a Senior Moderator can reopen a closed ticket.
+- Tickets point at `moderation_records`; nothing is copied. Members see only their own tickets (someone else's ticket is a 404), reply while it's open, and can't edit or delete messages. Moderators appear to members as "DevLounge Moderation".
+- Staff: Moderator > Ban / Mute / Warning Appeals, with status filters, sorting and search. **A claimed ticket is private to its assignee and to Senior/Head Moderators, Administrators and management**, enforced in the SQL of every list and on every page, file and form; refused attempts are written to the audit trail. Ordinary moderators claim a ticket before messaging, deciding or closing; Seniors can act without claiming and can reassign and reopen.
+- A decision is Accepted or Rejected (a rejection needs an explanation). Accepting can lift the original action, but only for someone with a moderation rank, with an explicit confirmation box, through LoungeBot's existing `edit` + `revoke`, so the original record stays and is marked lifted. Nothing is lifted automatically.
+- Members get a portal notification and a Discord DM with a link (the DM never contains the message text). Failed DMs are retried hourly for a day; members with closed DMs still see the notification in the portal.
+- Messages, evidence, assignments, decisions and the audit trail are append-only (database triggers). The ticket page updates by polling every 8 seconds.
+- Optional variable `APPEALS_CHANNEL_ID` posts "new appeal" pings (no appeal text) to a staff channel. `APPEAL_URL` overrides the default host.
+
 What's in the dashboard (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/roadmap/STAFF_DASHBOARD.md)):
 
 | Area | Pages |
