@@ -59,6 +59,15 @@ For DevLounge Network at `/cross-posting`, also add:
 
 Without both, `/cross-posting` shows the introduction and guides and says the dashboard isn't connected. No migration is needed.
 
+## Marketplace
+The Marketplace needs no new secrets, but it does need real IDs and one migration.
+
+1. **Migration:** run `npm run db:migrate` (applies `0006_marketplace.sql`) before the new code goes live.
+2. **`config/marketplace-roles.ts`:** replace each `CONFIGURE_ROLE_ID` (21 skill roles: seven skills, three tiers) and `CONFIGURE_CHANNEL_ID` (14 listing channels, `#lfd-…` and `#fh-…`, plus `#posting-logs`) with the real Discord IDs. Optionally set `MARKETPLACE_STAFF_CHANNEL_ID` to be pinged about new submissions and reports. Anything left as a placeholder is reported in the dashboard rather than failing silently: a skill without a role can't be granted, and a category without a channel can't be published.
+3. **Marketplace Staff roles:** fill the four `MARKETPLACE_STAFF` role IDs in `config/department-roles.ts`, and give those people one of the staff access roles so they can sign in at staff.devlounge.cc.
+4. **Permissions in Discord:** LoungeBot needs Send Messages and Embed Links in the 14 listing channels and `#posting-logs`, and Manage Roles with its role **above** the 21 skill roles. Nothing else is needed.
+5. **LoungeBot:** it must have the same `STAFF_API_SECRET` as this site (already needed for the dashboard). Run **Register Discord commands** so `/post`, `/apply` and `/status` appear. LoungeBot has no migration for this.
+
 **Verification site:** add `verify.devlounge.cc` as a third custom domain on the `devlounge-web` Worker (Settings, Domains and Routes). Then run `/verifymessage` in Discord, in the channel where people should verify. Migration `0004_verification.sql` must be applied first (`npm run db:migrate`). Re-register the bot's commands after deploying LoungeBot, because `/verifymessage` and `/view alts` are new.
 
 **Updating an existing deployment to the dashboard:** run `npm run db:migrate` (it applies `0003_staff_dashboard.sql`) **before** the new code goes live, otherwise the dashboard pages fail. The migration only adds tables.

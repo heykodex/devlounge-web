@@ -6,7 +6,7 @@
 .mk section{padding-block:0}
 .mk-nav{display:flex;flex-wrap:wrap;gap:.2rem 1.3rem;border-bottom:1px solid var(--hair);padding-bottom:.7rem}.mk-nav a{color:#b6c0d0;text-decoration:none;font-weight:800}.mk-nav a:hover{color:#fff}
 .mk-flash{padding:.7rem 1rem;border-radius:6px;border:1px solid var(--hair);background:var(--surface);font-weight:700}.mk-flash.is-ok{border-color:#1d5a44;color:var(--ok)}.mk-flash.is-err{border-color:#6d2637;color:var(--bad)}
-.mk-hero{display:grid;gap:.6rem;max-width:44rem}.mk-hero p{color:var(--dim)}
+.mk-hero{display:grid;gap:.6rem;max-width:54rem}.mk-hero p{color:var(--dim)}
 .mk-actions{display:flex;flex-wrap:wrap;gap:.6rem}
 .mk-btn{display:inline-block;padding:.52rem 1rem;border:1px solid transparent;border-radius:6px;background:var(--blue);color:#021322;font:800 .92rem/1.4 "Nunito Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;list-style:none}
 .mk-btn:hover{background:#3ab0ff}.mk-btn.is-quiet{background:#141b27;border-color:#2a364b;color:#e2e8f2}.mk-btn.is-quiet:hover{background:#1b2535}
