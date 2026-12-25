@@ -113,15 +113,14 @@ test('admin logs are plain HTML and for administrators only', async () => {
   assert.equal((html.match(/198\.51\.100\.7/g) ?? []).length, 1); // the alt's address was never kept, so it appears once
 });
 
-test('Marketplace and Shop are honest Coming soon pages, and the nav points at them', async () => {
+test('Shop is an honest Coming soon page, and the nav points at the live Marketplace', async () => {
   const h = await setup();
   const { readFileSync } = await import('node:fs');
-  for (const name of ['marketplace', 'shop']) {
-    const html = readFileSync(new URL(`../src/pages/${name}.html`, import.meta.url), 'utf8');
-    assert.match(html, /Coming soon/); assert.match(html, /under work/); assert.match(html, /aren’t promising/);
-    const config = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
-    assert.equal(config[`${name}Url`], `/${name}.html`);
-  }
+  const html = readFileSync(new URL('../src/pages/shop.html', import.meta.url), 'utf8');
+  assert.match(html, /Coming soon/); assert.match(html, /under work/); assert.match(html, /aren’t promising/);
+  const config = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
+  assert.equal(config.shopUrl, '/shop.html');
+  assert.equal(config.marketplaceUrl, '/marketplace');
   assert.ok(h);
 });
 

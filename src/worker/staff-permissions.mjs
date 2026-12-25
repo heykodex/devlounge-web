@@ -2,6 +2,7 @@
  * Every "may this person…?" question in the dashboard is answered here, from roles that were read live
  * from Discord for this request. Nothing in this file knows a role ID.
  */
+import { PERMISSIONS as MARKET_PERMISSIONS } from '../../config/marketplace-roles.ts';
 import { GLOBAL_VIEW_ROLES, ADMINISTRATOR_DEPARTMENT_MIN_RANK, ASSIGN_TASKS_MIN_RANK, APPROVE_MIN_RANK, MODERATION_RANKS } from '../../config/staff-permissions.ts';
 
 export const RANK_VALUE = { TRIAL: 1, BASE: 2, SENIOR: 3, HEAD: 4 };
@@ -70,6 +71,13 @@ export function navFor(p) {
     canApprove(p, 'event') && { id: 'approval', label: 'Approval', href: '/event/approval' }].filter(Boolean);
   if (canView(p, 'moderator')) sections.push({ id: 'moderator', title: DEPARTMENTS.moderator.name, items: mod });
   if (canView(p, 'event')) sections.push({ id: 'event', title: DEPARTMENTS.event.name, items: ev });
+  const mrank = p.ranks.MARKETPLACE_STAFF ?? 0, top = isAdmin(p) || p.managementIds.includes(p.id), mperm = MARKET_PERMISSIONS[['', 'TRIAL', 'BASE', 'SENIOR', 'HEAD'][mrank]];
+  if (top || mperm) {
+    const history = top || mperm.history;
+    sections.push({ id: 'marketplace', title: 'Marketplace', items: [
+      { id: 'm-lfd', label: 'LFD Posts', href: '/market/lfd' }, { id: 'm-fh', label: 'FH Posts', href: '/market/fh' }, { id: 'm-skills', label: 'Skill Applications', href: '/market/skills' },
+      ...(history ? [{ id: 'm-history', label: 'Review History', href: '/market/history' }, { id: 'm-reports', label: 'Reports', href: '/market/reports' }] : [])] });
+  }
   return sections;
 }
 

@@ -17,8 +17,8 @@ export const visible = html => html.replace(/<head>[\s\S]*?<\/head>/, '').replac
 const pairs = res => res.headers.getSetCookie().map(c => c.split(';')[0]);
 const live = cookies => cookies.filter(c => !c.endsWith('=')).join('; ');
 
-export async function world(env = {}) {
-  const h = await setup({ staffConfig: config, env });
+export async function world(env = {}, extra = {}) {
+  const h = await setup({ staffConfig: config, env, ...extra });
   const people = new Map();
   /** Sign in as someone with these Discord roles. Returns a client that acts as them. */
   async function as(n, name, ...roles) {
