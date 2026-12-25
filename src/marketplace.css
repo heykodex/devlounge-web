@@ -1,0 +1,50 @@
+/* /marketplace. Uses the colours and font from styles.css. */
+.app-main.mk-main{max-width:1180px;padding-block:6.6rem 4rem}
+.mk{--surface:#0d1118;--hair:#1b2332;--dim:#98a2b3;--ok:#35d49a;--warn:#ffb454;--bad:#ff8093;display:grid;gap:1.6rem;font-size:.97rem;line-height:1.55;color:#e8ecf4;color-scheme:dark}
+.mk h1{font-size:2rem;letter-spacing:-.02em;line-height:1.15}.mk h2{font-size:1.15rem;font-weight:800;line-height:1.3}.mk h3{font-size:1.02rem;font-weight:800;line-height:1.35}
+.mk small{display:block;color:var(--dim);font-size:.82rem;font-weight:600}
+.mk section{padding-block:0}
+.mk-nav{display:flex;flex-wrap:wrap;gap:.2rem 1.3rem;border-bottom:1px solid var(--hair);padding-bottom:.7rem}.mk-nav a{color:#b6c0d0;text-decoration:none;font-weight:800}.mk-nav a:hover{color:#fff}
+.mk-flash{padding:.7rem 1rem;border-radius:6px;border:1px solid var(--hair);background:var(--surface);font-weight:700}.mk-flash.is-ok{border-color:#1d5a44;color:var(--ok)}.mk-flash.is-err{border-color:#6d2637;color:var(--bad)}
+.mk-hero{display:grid;gap:.6rem;max-width:54rem}.mk-hero p{color:var(--dim)}
+.mk-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+.mk-btn{display:inline-block;padding:.52rem 1rem;border:1px solid transparent;border-radius:6px;background:var(--blue);color:#021322;font:800 .92rem/1.4 "Nunito Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;list-style:none}
+.mk-btn:hover{background:#3ab0ff}.mk-btn.is-quiet{background:#141b27;border-color:#2a364b;color:#e2e8f2}.mk-btn.is-quiet:hover{background:#1b2535}
+.mk-btn.is-danger{background:#2b1118;border-color:#6d2637;color:#ffb3bf}
+summary.mk-btn::-webkit-details-marker{display:none}
+.mk-kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+.mk-kinds a{display:block;padding:1.1rem 1.25rem;background:var(--surface);border:1px solid var(--hair);border-left:3px solid var(--blue);border-radius:8px;color:inherit;text-decoration:none}
+.mk-kinds a:hover{border-color:#2d4263;border-left-color:var(--sky)}.mk-kinds p{color:var(--dim);margin-top:.3rem}
+.mk-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.8rem;align-items:end;padding:1rem;background:var(--surface);border:1px solid var(--hair);border-radius:8px}
+.mk label{display:grid;gap:.3rem;font-weight:700}
+.mk input,.mk select,.mk textarea{width:100%;padding:.55rem .7rem;background:#0a0e15;border:1px solid #2a364b;border-radius:6px;color:#fff;font:600 .95rem/1.4 "Nunito Sans",system-ui,sans-serif}
+.mk input[type=file]{padding:.45rem}.mk input[type=radio]{width:auto}
+.mk textarea{resize:vertical}
+.mk-count{color:var(--dim)}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem}
+.mk-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+.mk-thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0a0e15}
+.mk-card-body{display:grid;gap:.45rem;padding:1rem 1.1rem;align-content:start}.mk-card h3 a{color:#fff;text-decoration:none}.mk-card h3 a:hover{color:var(--sky)}
+.mk-snip{color:var(--dim)}.mk-price{font-weight:900}.mk-price span{color:var(--dim);font-weight:700;font-size:.85rem}.mk-by{color:var(--dim);font-size:.85rem}
+.mk-tags,.mk-skills{display:flex;flex-wrap:wrap;gap:.35rem}
+.mk-pill{display:inline-block;padding:.05rem .5rem;border-radius:4px;font-size:.78rem;font-weight:800;background:#1a2231;color:#c8d1e0}
+.mk-pill.is-ok{background:#0e3326;color:var(--ok)}.mk-pill.is-warn{background:#382a10;color:var(--warn)}.mk-pill.is-bad{background:#3b161e;color:var(--bad)}.mk-pill.is-blue{background:#0a2c4c;color:var(--sky)}
+.mk-pager{display:flex;justify-content:space-between;align-items:center;color:var(--dim)}
+.mk-empty{padding:2rem;text-align:center;background:var(--surface);border:1px dashed #2a364b;border-radius:8px}.mk-empty p{color:var(--dim);margin:.4rem 0 .8rem}
+.mk-info{padding:1.1rem 1.25rem;background:var(--surface);border:1px solid var(--hair);border-radius:8px;display:grid;gap:.5rem}.mk-info p,.mk-fine{color:var(--dim)}
+.mk-steps{padding-left:1.2rem;display:grid;gap:.4rem}
+.mk-listing{display:grid;gap:.8rem}.mk-cols{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:1.6rem}
+.mk-body{white-space:pre-wrap;overflow-wrap:anywhere;margin-block:.8rem}
+.mk-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.6rem}.mk-gallery img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px;border:1px solid var(--hair)}
+.mk-links{padding-left:1.1rem}.mk-links li{margin:.2rem 0}
+.mk-side{display:grid;gap:1rem;align-content:start;padding:1.1rem 1.25rem;background:var(--surface);border:1px solid var(--hair);border-radius:8px}
+.mk-facts>div{display:grid;gap:.15rem;padding:.5rem 0;border-top:1px solid var(--hair)}.mk-facts>div:first-child{border-top:0}.mk-facts dt{color:var(--dim);font-size:.85rem}.mk-facts dd{font-weight:800;overflow-wrap:anywhere}
+.mk-report>form{display:grid;gap:.7rem;margin-top:.7rem}
+.mk-form{display:grid;gap:1.1rem;max-width:42rem}.mk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.9rem}
+.mk-form fieldset{border:1px solid var(--hair);border-radius:8px;padding:1rem;display:grid;gap:.9rem}.mk-form legend{font-weight:800;padding-inline:.4rem}
+.mk-choice{display:flex;align-items:center;gap:.6rem;font-weight:700}
+.mk-scroll{overflow-x:auto}.mk table{width:100%;border-collapse:collapse;font-size:.92rem}.mk th,.mk td{padding:.6rem .8rem;text-align:left;vertical-align:top;border-top:1px solid var(--hair)}.mk th{color:var(--dim);font-size:.82rem;white-space:nowrap}
+.mk td b{display:block}.mk-reason{color:var(--bad)!important}
+.mk-tiers td,.mk-tiers th[scope=row]{white-space:nowrap}
+.mk-notices{list-style:none;display:grid;gap:.6rem}.mk-notices li{padding:.7rem 1rem;background:var(--surface);border:1px solid var(--hair);border-radius:6px}.mk-notices li.is-new{border-left:3px solid var(--blue)}.mk-notices p{color:var(--dim)}
+@media(max-width:760px){.mk-cols{grid-template-columns:1fr}.mk h1{font-size:1.6rem}}

@@ -42,6 +42,8 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 
 ## Cross-posting
 
+The Marketplace (`/marketplace`) lets members post Looking For Developers and For Hire listings and apply for skill roles; Marketplace Staff review them in the staff dashboard under **Marketplace** (`/market/...`). `marketplace.mjs` is the public site, `marketplace-data.mjs` the shared rules (validation, queue positions, Discord publishing, skill roles, evidence deletion), `staff-marketplace.mjs` the review pages, `marketplace-api.mjs` the signed endpoint LoungeBot calls, and `config/marketplace-roles.ts` the one place for skill roles, listing channels and `#posting-logs`. Queue positions are counted, never stored. Setup is in `docs/SETUP.md`.
+
 `/cross-posting` is the dashboard for DevLounge Network, which shares marketplace listings between communities. The network is a separate project with its own bot, database and API. This site signs the visitor's Discord ID on the server and shows what the API returns, and the API decides every permission. `network.mjs` holds routing and actions, `network-pages.mjs` the pages, `network-docs.mjs` the guides, `network-policy.mjs` the Marketplace Policy (still a draft) and `src/network.css` the styles. Nothing here links to it yet: add a menu link when it is ready to open.
 
 ## Staff portal

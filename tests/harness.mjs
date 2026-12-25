@@ -17,7 +17,7 @@ export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAA
 
 export const STAFF = 'https://staff.devlounge.cc';
 
-export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
+export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'lounge-'));
   execFileSync('node', ['scripts/build.mjs'], { cwd: root, env: { ...process.env, OUT_DIR: join(dir, 'dist') }, stdio: 'ignore' });
   const url = `file:${join(dir, 'db.sqlite')}`;
@@ -25,7 +25,7 @@ export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
   for (const file of readdirSync(join(root, 'migrations')).sort()) await client.executeMultiple(readFileSync(join(root, 'migrations', file), 'utf8'));
 
   const discord = {
-    calls: [], dms: [], replies: [], channel: [], closedDms: new Set(), failures: new Map(), oauthUser: null,
+    calls: [], dms: [], replies: [], channel: [], posts: [], closedDms: new Set(), failures: new Map(), oauthUser: null,
     members: new Map(Object.entries({ owner: [], boss: [], mod: [ROLES.mod], senior: [ROLES.senior], troll: [], other: [] }).map(([k, roles]) => [USERS[k][0], roles])),
     timeouts: new Map(), bans: new Set(), files: new Map(), profiles: new Map(), botCalls: [], botReply: () => Response.json({ ok: true, modlogId: 'a'.repeat(32), dm: true }),
     network: () => Response.json({ error: { code: 'internal', message: 'no stub' } }, { status: 500 }),
@@ -51,7 +51,7 @@ export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
     discord.calls.push({ method, path, body });
     for (const [key, failure] of discord.failures) if (`${method} ${path}`.startsWith(key)) return reply({ code: failure.code, message: 'nope', retry_after: failure.retry }, failure.status);
     let m;
-    if ((m = path.match(/^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/)) && method === 'PUT') return reply({}, 204);
+    if ((m = path.match(/^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/)) && method === 'PUT') { const roles = discord.members.get(m[1]); if (roles && !roles.includes(m[2])) roles.push(m[2]); return reply({}, 204); }
     if (path === '/oauth2/token/revoke') return reply({});
     if (path === '/oauth2/token') return reply({ access_token: 'at' });
     if (path === '/users/@me') return reply(discord.oauthUser);
@@ -76,7 +76,14 @@ export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
       discord.dms.push({ to: m[1], ...body });
       return reply({ id: '1' });
     }
-    if (path.startsWith('/channels/')) { discord.channel.push(body); return reply({ id: '1' }); }
+    if (path.startsWith('/channels/')) {
+      discord.channel.push(body);
+      const edit = path.match(/^\/channels\/(\d+)\/messages\/(\d+)$/);
+      if (edit) { discord.posts.push({ channel: edit[1], id: edit[2], method, body }); return reply({ id: edit[2] }); }
+      const id = String(1000 + discord.posts.length);
+      discord.posts.push({ channel: path.split('/')[2], id, method, body });
+      return reply({ id });
+    }
     if (path.startsWith('/webhooks/')) { discord.replies.push(body); return reply({}); }
     throw new Error(`Unhandled Discord call: ${method} ${path}`);
   }
@@ -88,7 +95,7 @@ export async function setup({ staffConfig, env: extraEnv = {} } = {}) {
     ASSETS: { fetch: async req => new Response(readFileSync(join(dir, 'dist', new URL(req.url).pathname === '/app-shell' ? 'app-shell.html' : 'index.html'))) },
     ...extraEnv,
   };
-  const app = createApp({ createClient: () => client, fetcher, now: () => clock, sleep: async () => {}, ...(staffConfig && { staffConfig }) });
+  const app = createApp({ createClient: () => client, fetcher, now: () => clock, sleep: async () => {}, ...(staffConfig && { staffConfig }), ...(marketplaceConfig && { marketplaceConfig }) });
   const pending = [];
   const execution = { waitUntil: p => pending.push(p) };
   const settle = async () => { while (pending.length) await pending.shift(); };

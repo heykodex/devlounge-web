@@ -9,14 +9,17 @@ import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
 import { blogIndex, blogPost } from './blogs.mjs';
 import * as verify from './verify.mjs';
 import { handleAppeals, appealOrigin, APPEAL_STATIC } from './appeals-portal.mjs';
+import { handleMarketplace } from './marketplace.mjs';
+import { marketConfig } from './marketplace-data.mjs';
+import { handleMarketApi } from './marketplace-api.mjs';
 import { handleNetwork, isVideo, networkConfig, video } from './network.mjs';
 import { defaultStaffConfig } from './staff-identity.mjs';
 import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
 const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET', 'DISCORD_GUILD_ID', 'TURSO_DATABASE_URL', 'SITE_URL'];
-const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 30, network: 120, networkWrite: 40, appeal: 90, appealWrite: 20 }; // requests per minute per address
+const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 30, network: 120, networkWrite: 40, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20 }; // requests per minute per address
 
-export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig }) {
+export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig, marketplaceConfig }) {
   function context(env, origin) {
     const missing = REQUIRED.filter(k => !env[k]);
     if (missing.length) return { missing };
@@ -31,7 +34,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
     return {
-      config, discord, db, fetch: fetcher, now, staff: staffConfig,
+      config, discord, db, fetch: fetcher, now, staff: staffConfig, market: marketConfig(marketplaceConfig),
       shell: async () => (await env.ASSETS.fetch(new Request(`${origin}/app-shell`))).text(),
     };
   }
@@ -54,6 +57,11 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     if (/^\/cross-posting(\/|$)/.test(path)) {
       if (await limited(ctx, request, get ? 'network' : 'networkWrite')) return web.message(ctx, 429, 'Slow down', 'Too many requests. Try again in a minute.');
       return handleNetwork(ctx, request, url, path);
+    }
+    if (path === '/internal/marketplace' && request.method === 'POST') return handleMarketApi(ctx, request);
+    if (/^\/marketplace(\/|$)/.test(path)) {
+      if (await limited(ctx, request, get ? 'market' : 'marketWrite')) return web.message(ctx, 429, 'Slow down', 'Too many requests. Try again in a minute.');
+      return handleMarketplace(ctx, request, url, path);
     }
     if (!get) return new Response('Method not allowed', { status: 405 });
 
@@ -129,7 +137,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
         }
       }
       if (isVideo(url.pathname)) return video(request, env.ASSETS);
-      if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|cross-posting|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
+      if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|cross-posting|marketplace|internal|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
       const ctx = context(env, url.origin);
       if (ctx.missing) {
         console.error('Not configured:', ctx.missing.join(', '));

@@ -34,7 +34,7 @@ test('no unfilled placeholders or template tags', () => {
 
 test('every link goes somewhere real', () => {
   for (const p of pages) for (const href of hrefs(read(p))) {
-    if (href.startsWith('https://') || href === '/signup') continue; // /signup is rendered by the Worker
+    if (href.startsWith('https://') || href === '/signup' || href === '/marketplace') continue; // rendered by the Worker
     const [path, hash] = href.split('#');
     const target = path === '' ? p : path === '/' ? 'index.html' : path.slice(1);
     assert.ok(existsSync(join(out, target)), `${p}: ${href}`);
@@ -45,7 +45,7 @@ test('every link goes somewhere real', () => {
 test('invite, marketplace and shop links are wired', () => {
   const all = hrefs(read('index.html'));
   assert.ok(all.filter(h => h === invite).length >= 5);
-  assert.ok(all.includes('/marketplace.html'));
+  assert.ok(all.includes('/marketplace'));
   assert.ok(all.includes('/shop.html'));
 });
 
