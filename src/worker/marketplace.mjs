@@ -46,7 +46,7 @@ const extLink = (u, label) => `<a href="${esc(safeUrl(u))}" target="_blank" rel=
 const SORTS = { new: ['Newest first', 'p.reviewed_at DESC, p.id'], old: ['Oldest first', 'p.reviewed_at ASC, p.id'], high: ['Highest pay', 'p.amount_hundredths DESC, p.id'], low: ['Lowest pay', 'p.amount_hundredths ASC, p.id'] };
 
 function card(p, thumb) {
-  const skills = JSON.parse(p.skills_json || '[]');
+  const skills = JSON.parse(p.skills_json || '[]'), badges = JSON.parse(p.badges_json || '[]');
   return `<article class="mk-card">
     ${thumb ? `<a class="mk-thumb" href="${BASE}/p/${p.id}" tabindex="-1" aria-hidden="true"><img src="${BASE}/media/${thumb}" alt="" loading="lazy" width="480" height="270"></a>` : ''}
     <div class="mk-card-body">
@@ -54,7 +54,7 @@ function card(p, thumb) {
       <h3><a href="${BASE}/p/${p.id}">${esc(p.title)}</a></h3>
       <p class="mk-snip">${esc(p.description.length > 160 ? `${p.description.slice(0, 159)}…` : p.description)}</p>
       <p class="mk-price">${esc(money(p.amount_hundredths, p.payment_method))} <span>${esc(PAY_TYPES[p.payment_type][0].split(':')[0])}</span></p>
-      ${skills.length ? `<p class="mk-skills">${skills.map(s => pill(s, 'blue')).join('')}</p>` : ''}
+      ${badges.length || skills.length ? `<p class="mk-skills">${badges.map(b => pill(b, 'ok')).join('')}${skills.map(s => pill(s, 'blue')).join('')}</p>` : ''}
       <p class="mk-by">${esc(p.user_username)} · ${esc(day(p.reviewed_at))}</p>
     </div></article>`;
 }
@@ -83,7 +83,7 @@ async function browse(ctx, request, url, session) {
   const sql = where.join(' AND ');
   const [count, rows] = await Promise.all([
     ctx.db.one(`SELECT COUNT(*) n FROM marketplace_posts p WHERE ${sql}`, args),
-    ctx.db.all(`SELECT p.id, p.type, p.category, p.user_username, p.title, p.description, p.amount_hundredths, p.payment_method, p.payment_type, p.skills_json, p.reviewed_at,
+    ctx.db.all(`SELECT p.id, p.type, p.category, p.user_username, p.title, p.description, p.amount_hundredths, p.payment_method, p.payment_type, p.skills_json, p.badges_json, p.reviewed_at,
       (SELECT m.id FROM marketplace_post_media m WHERE m.post_id=p.id AND m.kind='image' ORDER BY m.created_at, m.id LIMIT 1) thumb
       FROM marketplace_posts p WHERE ${sql} ORDER BY ${SORTS[sort][1]} LIMIT ? OFFSET ?`, [...args, PAGE, (page - 1) * PAGE]),
   ]);
@@ -124,7 +124,7 @@ async function listing(ctx, request, session, id) {
   const p = await ctx.db.one("SELECT * FROM marketplace_posts WHERE id=? AND status='approved'", [id]);
   if (!p) return web.notFound(ctx);
   const media = await ctx.db.all('SELECT id, kind, url FROM marketplace_post_media WHERE post_id=? ORDER BY created_at, id', [id]);
-  const pics = media.filter(m => m.kind === 'image'), refs = media.filter(m => m.kind === 'link'), skills = JSON.parse(p.skills_json || '[]'), fh = p.type === 'FH';
+  const pics = media.filter(m => m.kind === 'image'), refs = media.filter(m => m.kind === 'link'), skills = JSON.parse(p.skills_json || '[]'), badges = JSON.parse(p.badges_json || '[]'), fh = p.type === 'FH';
   const body = `
     <article class="mk-listing">
       <p class="mk-tags">${pill(TYPES[p.type].name, fh ? 'blue' : 'ok')}${pill(categoryLabel(p.category))}</p>
@@ -142,6 +142,7 @@ async function listing(ctx, request, session, id) {
             <div><dt>Payment method</dt><dd>${esc(METHODS[p.payment_method])}</dd></div>
             <div><dt>Payment type</dt><dd>${esc(PAY_TYPES[p.payment_type][0])}</dd></div>
             <div><dt>Category</dt><dd>${esc(categoryLabel(p.category))}</dd></div>
+            ${badges.length ? `<div><dt>Badges</dt><dd>${badges.map(b => pill(b, 'ok')).join(' ')}</dd></div>` : ''}
             ${skills.length ? `<div><dt>Verified skills</dt><dd>${skills.map(s => pill(s, 'blue')).join(' ')}</dd></div>` : ''}
             <div><dt>Contact on Discord</dt><dd>${esc(p.user_username)}</dd></div>
           </dl>
@@ -247,7 +248,7 @@ async function submitListing(ctx, request, session, type) {
     const category = oneOf(form, 'category', CATEGORY, 'category'), method = oneOf(form, 'method', METHODS, 'payment method'), payType = oneOf(form, 'pay', PAY_TYPES, 'payment type');
     const amount = parseAmount(form.get('amount'), method), refs = links(form, 'links', LIMITS.links), pics = await images(form, 'images', LIMITS.images);
     if (type === 'FH' && !pics.length) throw new UserError('Add at least one image of your past work.');
-    const { member, tiers } = await verifiedSkills(ctx, session.discord_id);
+    const { member, tiers, badges } = await verifiedSkills(ctx, session.discord_id);
     if (!member) throw new UserError('Join the DevLounge Discord server before posting. Your listing is posted there too.');
     const now = ctx.now();
     const [recent, waiting] = await Promise.all([
@@ -260,8 +261,8 @@ async function submitListing(ctx, request, session, type) {
     const skills = type === 'FH' ? skillList(tiers) : [];
     try {
       await ctx.db.batch([
-        [`INSERT INTO marketplace_posts (id, type, category, user_discord_id, user_username, title, description, amount_hundredths, payment_method, payment_type, skills_json, dedupe_hash, status, created_at, updated_at)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'queued',?,?)`, [id, type, category, session.discord_id, session.username, title, description, amount, method, payType, JSON.stringify(skills), hash, now, now]],
+        [`INSERT INTO marketplace_posts (id, type, category, user_discord_id, user_username, title, description, amount_hundredths, payment_method, payment_type, skills_json, badges_json, dedupe_hash, status, created_at, updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'queued',?,?)`, [id, type, category, session.discord_id, session.username, title, description, amount, method, payType, JSON.stringify(skills), JSON.stringify(type === 'FH' ? badges : []), hash, now, now]],
         ...mediaStmts('marketplace_post_media', 'post_id', id, refs, pics, now),
         audit(id, 'user', { id: session.discord_id, name: session.username }, 'post.submitted', { type, category }, now),
       ]);

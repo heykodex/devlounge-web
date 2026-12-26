@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SKILLS, TIERS, PERMISSIONS } from '../config/marketplace-roles.ts';
+import { SKILLS, TIERS, PERMISSIONS, BADGE_ROLES } from '../config/marketplace-roles.ts';
 import { world, d, BASE, R, visible } from './dash-harness.mjs';
 import { USERS, PNG, SITE, STAFF } from './harness.mjs';
 import { signMarketBody } from '../src/worker/marketplace-api.mjs';
@@ -10,7 +10,9 @@ const SLUGS = SKILLS.map(s => s.slug), KEYS = ['STARTER', 'EVOLVING', 'MASTER'];
 const roleOf = (slug, tier) => `60000000000${SLUGS.indexOf(slug)}${tier}00`.padEnd(18, '0');
 const chanOf = (type, slug) => `5${type === 'LFD' ? 1 : 2}000000000${SLUGS.indexOf(slug)}0000`.padEnd(18, '0');
 const LOGS = '910000000000000001', STAFF_CH = '910000000000000002';
+const TRUSTED = '920000000000000001', FAMOUS = '920000000000000002';
 const mconf = () => ({
+  BADGE_ROLES: { TRUSTED_DEVELOPER: { role: TRUSTED, label: 'Trusted Developer' }, FAMOUS_DEVELOPER: { role: FAMOUS, label: 'Contributed to 5M+ Visits' } },
   SKILLS, TIERS, PERMISSIONS, POSTING_LOGS_CHANNEL_ID: LOGS, MARKETPLACE_STAFF_CHANNEL_ID: STAFF_CH,
   SKILL_ROLES: Object.fromEntries(SLUGS.map(s => [s, Object.fromEntries(KEYS.map((k, i) => [k, roleOf(s, i + 1)]))])),
   LISTING_CHANNELS: Object.fromEntries(['LFD', 'FH'].map(t => [t, Object.fromEntries(SLUGS.map(s => [s, chanOf(t, s)]))])),
@@ -294,5 +296,33 @@ test('config/marketplace-roles.ts is complete: every skill, tier and channel is 
     for (const t of ['LFD', 'FH']) assert.ok(ok(cfg.LISTING_CHANNELS[t][s.slug]), `${t} ${s.slug}`);
   }
   assert.ok(ok(cfg.POSTING_LOGS_CHANNEL_ID));
+  assert.equal(cfg.BADGE_ROLES.TRUSTED_DEVELOPER.label, 'Trusted Developer'); assert.equal(cfg.BADGE_ROLES.FAMOUS_DEVELOPER.label, 'Contributed to 5M+ Visits');
+  for (const b of Object.values(cfg.BADGE_ROLES)) assert.ok(ok(b.role));
   for (const r of ['TRIAL', 'BASE', 'SENIOR', 'HEAD']) assert.ok(cfg.PERMISSIONS[r]);
+});
+
+test('Trusted Developer and 5M+ Visits badges show on FH listings (site and Discord) and never on LFD', async () => {
+  const t = await boot();
+  t.h.discord.members.get(USERS.other[0]).push(TRUSTED, FAMOUS);
+  const p = await t.member('other');
+  const f = idOf(await p.post('/marketplace/new/fh', fh(), { images: PNG })), l = idOf(await p.post('/marketplace/new/lfd', lfd()));
+  const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE'));
+  await mod.post(`/market/fh/${f}/approve`); await mod.post(`/market/lfd/${l}/approve`);
+  const fhPost = t.h.discord.posts.find(x => x.channel === chanOf('FH', 'scripter')), lfdPost = t.h.discord.posts.find(x => x.channel === chanOf('LFD', 'scripter'));
+  assert.deepEqual(fhPost.body.embeds[0].fields.find(x => x.name === 'Badges').value, 'Trusted Developer\nContributed to 5M+ Visits');
+  assert.ok(!JSON.stringify(lfdPost.body).includes('Badges'));
+  const page = await (await t.h.request(`/marketplace/p/${f}`)).text();
+  assert.match(page, /Trusted Developer/); assert.match(page, /Contributed to 5M\+ Visits/);
+  assert.match(await (await t.h.request('/marketplace')).text(), /Contributed to 5M\+ Visits/);
+  assert.ok(!(await (await t.h.request(`/marketplace/p/${l}`)).text()).includes('Trusted Developer'));
+});
+
+test('a badge earned after submitting is picked up when the listing is published, and nobody can type one', async () => {
+  const t = await boot(), p = await t.member('other');
+  const id = idOf(await p.post('/marketplace/new/fh', { ...fh(), badges: 'Trusted Developer' }, { images: PNG }));
+  assert.equal((await t.h.query('SELECT badges_json FROM marketplace_posts WHERE id=?', [id]))[0].badges_json, '[]');
+  t.h.discord.members.get(USERS.other[0]).push(FAMOUS);
+  const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE'));
+  await mod.post(`/market/fh/${id}/approve`);
+  assert.equal((await t.h.query('SELECT badges_json FROM marketplace_posts WHERE id=?', [id]))[0].badges_json, '["Contributed to 5M+ Visits"]');
 });

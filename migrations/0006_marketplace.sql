@@ -13,6 +13,7 @@ CREATE TABLE marketplace_posts (
   payment_method TEXT NOT NULL CHECK (payment_method IN ('robux','paypal','cashapp','bank')),
   payment_type TEXT NOT NULL CHECK (payment_type IN ('upfront','after','partial','hourly')),
   skills_json TEXT NOT NULL DEFAULT '[]',                 -- verified skill roles (FH), read from Discord
+  badges_json TEXT NOT NULL DEFAULT '[]',                 -- badge labels (FH): Trusted Developer, 5M+ Visits
   dedupe_hash TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','reviewing','approved','rejected','removed')),
   reviewer_id TEXT, reviewer_name TEXT, reviewed_at INTEGER, reject_reason TEXT,   -- internal only, never shown publicly

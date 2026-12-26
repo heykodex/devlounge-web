@@ -40,6 +40,15 @@ const channels = () => ({
   "ugc-maker": "CONFIGURE_CHANNEL_ID",
 });
 
+/**
+ * Badges shown on every For Hire listing by someone who holds the role. Checked when the listing is submitted and again when
+ * it is published. `label` is exactly what is shown.
+ */
+export const BADGE_ROLES = {
+  TRUSTED_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Trusted Developer" },
+  FAMOUS_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Contributed to 5M+ Visits" },
+} as const;
+
 /** Where approved listings are posted: #lfd-scripter, #fh-ui, and so on. */
 export const LISTING_CHANNELS = { LFD: channels(), FH: channels() } as const;
 

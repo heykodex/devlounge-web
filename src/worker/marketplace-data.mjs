@@ -8,7 +8,7 @@ import { directory } from './staff-data.mjs';
 // --- Configuration ----------------------------------------------------------------------------------------------
 const numeric = v => (/^\d{5,25}$/.test(String(v ?? '')) ? String(v) : null);
 /** The config file, read once into lookups that return null for anything not filled in yet. */
-export function marketConfig(source = { SKILLS, TIERS, SKILL_ROLES, LISTING_CHANNELS, POSTING_LOGS_CHANNEL_ID, MARKETPLACE_STAFF_CHANNEL_ID, PERMISSIONS }) {
+export function marketConfig(source = { SKILLS, TIERS, SKILL_ROLES, LISTING_CHANNELS, POSTING_LOGS_CHANNEL_ID, MARKETPLACE_STAFF_CHANNEL_ID, PERMISSIONS, BADGE_ROLES }) {
   const roleToSkill = new Map();
   for (const s of source.SKILLS) source.TIERS.forEach((_, i) => { const id = numeric(source.SKILL_ROLES[s.slug]?.[['STARTER', 'EVOLVING', 'MASTER'][i]]); if (id) roleToSkill.set(id, { skill: s.slug, tier: i + 1 }); });
   return {
@@ -17,6 +17,7 @@ export function marketConfig(source = { SKILLS, TIERS, SKILL_ROLES, LISTING_CHAN
     channelId: (type, category) => numeric(source.LISTING_CHANNELS[type]?.[category]),
     logsChannel: numeric(source.POSTING_LOGS_CHANNEL_ID), staffChannel: numeric(source.MARKETPLACE_STAFF_CHANNEL_ID),
     roleToSkill,
+    badges: Object.values(source.BADGE_ROLES ?? {}).map(b => ({ role: numeric(b.role), label: b.label })).filter(b => b.role),
   };
 }
 export const CATEGORY = Object.fromEntries(SKILLS.map(s => [s.slug, s]));
@@ -173,10 +174,11 @@ export async function pingStaff(ctx, text) {
 /** Skill roles this member actually has, matched against the configured role IDs. Nothing the user types is trusted. */
 export async function verifiedSkills(ctx, discordId) {
   const member = await ctx.discord.getMember(ctx.config.guildId, discordId);
-  if (!member) return { member: null, tiers: {} };
+  if (!member) return { member: null, tiers: {}, badges: [] };
   const tiers = {};
   for (const roleId of member.roles ?? []) { const hit = ctx.market.roleToSkill.get(roleId); if (hit && (tiers[hit.skill] ?? 0) < hit.tier) tiers[hit.skill] = hit.tier; }
-  return { member, tiers };
+  const badges = ctx.market.badges.filter(b => (member.roles ?? []).includes(b.role)).map(b => b.label);
+  return { member, tiers, badges };
 }
 export const skillList = tiers => Object.entries(tiers).map(([skill, tier]) => skillLabel(skill, tier));
 /** The highest tier someone holds in a skill: their live Discord roles, plus anything a staff approval already granted. */
@@ -196,13 +198,14 @@ export const listingUrl = (ctx, id) => `${ctx.config.siteUrl}/marketplace/p/${id
 /** The listing card. It never includes who approved it. */
 export function listingMessage(ctx, post, media, { removed = false } = {}) {
   const url = listingUrl(ctx, post.id), pics = media.filter(m => m.kind === 'image').slice(0, 4), refs = media.filter(m => m.kind === 'link').map(m => m.url);
-  const fh = post.type === 'FH', skills = JSON.parse(post.skills_json || '[]');
+  const fh = post.type === 'FH', skills = JSON.parse(post.skills_json || '[]'), badges = JSON.parse(post.badges_json || '[]');
   if (removed) return { embeds: [{ title: trim(post.title, 200), description: 'This listing was removed.', color: 0x3a4250, footer: { text: `Post ID: ${post.id} • Removed` } }], components: [], allowed_mentions: { parse: [] } };
   const fields = [
     { name: 'Payment', value: money(post.amount_hundredths, post.payment_method), inline: true },
     { name: 'Payment Method', value: METHODS[post.payment_method], inline: true },
     { name: 'Payment Type', value: PAY_TYPES[post.payment_type][0], inline: true },
     { name: 'Category', value: categoryLabel(post.category), inline: true },
+    ...(fh && badges.length ? [{ name: 'Badges', value: trim(badges.join('\n'), 1000), inline: true }] : []),
     ...(fh && skills.length ? [{ name: 'Verified Skills', value: trim(skills.join('\n'), 1000), inline: true }] : []),
     ...(refs.length ? [{ name: fh ? 'Past Work' : 'References', value: trim(linkLines(refs), 1000) }] : []),
     { name: 'Contact', value: `<@${post.user_discord_id}> (${post.user_username})` },
@@ -239,6 +242,11 @@ export async function publishPost(ctx, id) {
   const claimed = await ctx.db.exec("UPDATE marketplace_post_publications SET state='publishing', channel_id=?, attempts=attempts+1, updated_at=? WHERE post_id=? AND state IN ('pending','failed')", [channel, now, id]).catch(() => null);
   if (!claimed || Number(claimed.rowsAffected) !== 1) return { ok: true, already: true };
   try {
+    // Badges follow the person: read their roles again now, so a badge earned since they submitted shows up.
+    if (post.type === 'FH') {
+      const { badges } = await verifiedSkills(ctx, post.user_discord_id).catch(() => ({ badges: null }));
+      if (badges) { post.badges_json = JSON.stringify(badges); await ctx.db.exec('UPDATE marketplace_posts SET badges_json=? WHERE id=?', [post.badges_json, id]); }
+    }
     const media = await ctx.db.all('SELECT id, kind, url FROM marketplace_post_media WHERE post_id=? ORDER BY created_at, id', [id]);
     const message = await ctx.discord.send(channel, listingMessage(ctx, post, media));
     await ctx.db.exec("UPDATE marketplace_post_publications SET state='published', message_id=?, error=NULL, published_at=?, updated_at=? WHERE post_id=?", [message.id, ctx.now(), ctx.now(), id]);
