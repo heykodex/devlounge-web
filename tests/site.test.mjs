@@ -23,9 +23,11 @@ test('homepage has every required headline', () => {
 });
 
 test('all eight features are present in order', () => {
-  const names = [...read('index.html').matchAll(/<span class="num">(\d\d)<\/span><h3>(.*?)<\/h3>/g)].map(m => `${m[1]} ${m[2]}`);
-  assert.deepEqual(names, ['01 Developer Matchmaking', '02 Hiring Marketplace', '03 DevLounge Shop', '04 Developer Portfolios',
-    '05 Team Recruitment', '06 Community Events', '07 Developer Showcase', '08 Trust &amp; Safety']);
+  const html = read('index.html'), start = html.indexOf('id="features"'), end = html.indexOf('class="market"');
+  const names = [...html.slice(start, end).matchAll(/<article class="f [^"]*">.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
+  assert.deepEqual(names, ['Developer Matchmaking', 'Hiring Marketplace', 'DevLounge Shop', 'Developer Portfolios',
+    'Team Recruitment', 'Community Events', 'Developer Showcase', 'Trust &amp; Safety']);
+  assert.doesNotMatch(html, /class="num"|hero-kicker/); // no eyebrows or numbering above headings
 });
 
 test('no unfilled placeholders or template tags', () => {
