@@ -357,7 +357,7 @@ async function skillPage(ctx, request, session, path) {
     <section class="mk-info"><h2>How it works</h2>
       <ol class="mk-steps"><li>Apply for the next tier in a skill. You start at ${TIERS[0]}, then ${TIERS[1]}, then ${TIERS[2]}. Tiers can’t be skipped.</li>
       <li>Send ${LIMITS.examples[0]} to ${LIMITS.examples[1]} examples of your own work, say whether you used generative AI, and prove the work is yours.</li>
-      <li>Staff review it. If approved, LoungeBot gives you the Discord role and sends you a message.</li></ol>
+      <li>Staff review it. If approved, the DevLounge bot gives you the Discord role and sends you a message.</li></ol>
       <p>Your examples and proof of ownership are only seen by reviewing staff. Once the decision is recorded in the staff log, the uploaded files are deleted.</p></section>
     <section><h2>Roles</h2><div class="mk-scroll" tabindex="0">${tierGrid}</div></section>`;
   if (!session) return show(ctx, request, null, 'Skill roles', `${intro}<p><a class="mk-btn" href="/signup?return=${encodeURIComponent(path)}">Sign in with Discord to apply</a></p>`);

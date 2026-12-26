@@ -5,7 +5,7 @@ No domain needed to start. The site gets a free `workers.dev` address. Everythin
 You need a Cloudflare account, a Turso account, a Discord server you manage and Node 22.18 or newer on your computer (once, to create the tables).
 
 ## 1. Database
-Skip this if you already did it for LoungeBot. The two projects share one database.
+Skip this if you already did it for the DevLounge bot. The two projects share one database.
 
 ```sh
 turso db create devlounge
@@ -16,7 +16,7 @@ TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... npm run db:migrate
 ```
 
 ## 2. Discord application
-Use the same application as LoungeBot. In the [Developer Portal](https://discord.com/developers/applications) open **OAuth2**:
+Use the same application as the DevLounge bot. In the [Developer Portal](https://discord.com/developers/applications) open **OAuth2**:
 - Copy the **Client Secret**.
 - Add the redirect `https://devlounge-web.<your-workers-subdomain>.workers.dev/auth/callback`.
 
@@ -45,12 +45,12 @@ For the staff dashboard's moderation Commands, also add:
 
 | Name | Value |
 | --- | --- |
-| `BOT_API_URL` | LoungeBot's address, for example `https://loungebot.<your-workers-subdomain>.workers.dev` |
+| `BOT_API_URL` | The DevLounge bot's address, for example `https://loungebot.<your-workers-subdomain>.workers.dev` |
 | `KLIPY_API_KEY` | Optional. A key from partner.klipy.com for the GIF search in the staff chats. Without it, people can still paste GIF links |
-| `DONATION_KEY` | Optional. A long random string. The Roblox donation game sends it with each donation, and Clover posts them in the channel set in `config/donations.ts`. Save the same value in the game's secrets store as `DonationKey`, for the domain `devlounge.cc` |
-| `STAFF_API_SECRET` | A long random string. Set the same value on LoungeBot |
+| `DONATION_KEY` | Optional. A long random string. The Roblox donation game sends it with each donation, and the DevLounge bot posts them in the channel set in `config/donations.ts`. Save the same value in the game's secrets store as `DonationKey`, for the domain `devlounge.cc` |
+| `STAFF_API_SECRET` | A long random string. Set the same value on the DevLounge bot |
 
-Set `VERIFIED_ROLE_ID` to the ID of your **Community Verified** role: real accounts get it when they sign in (alts don't). LoungeBot's role must sit above it with Manage Roles. Optional: `KODEX_DISCORD_ID` (your Discord user ID, which turns "Contact Kodex on Discord" on a prize into a direct link; without it the page just tells the member to message you), and `STAFF_WELCOME_HOURS` (hours away before the "Welcome Back" screen shows again, default 4.5). Without the two settings above everything else works, and the Commands page says what's missing.
+Set `VERIFIED_ROLE_ID` to the ID of your **Community Verified** role: real accounts get it when they sign in (alts don't). The DevLounge bot's role must sit above it with Manage Roles. Optional: `KODEX_DISCORD_ID` (your Discord user ID, which turns "Contact Kodex on Discord" on a prize into a direct link; without it the page just tells the member to message you), and `STAFF_WELCOME_HOURS` (hours away before the "Welcome Back" screen shows again, default 4.5). Without the two settings above everything else works, and the Commands page says what's missing.
 
 ## Marketplace
 The Marketplace needs no new secrets, but it does need real IDs and one migration.
@@ -58,17 +58,17 @@ The Marketplace needs no new secrets, but it does need real IDs and one migratio
 1. **Migration:** run `npm run db:migrate` (applies `0006_marketplace.sql`) before the new code goes live.
 2. **`config/marketplace-roles.ts`:** replace each `CONFIGURE_ROLE_ID` (21 skill roles: seven skills, three tiers) and `CONFIGURE_CHANNEL_ID` (14 listing channels, `#lfd-…` and `#fh-…`, plus `#posting-logs`) with the real Discord IDs. Set the two badge roles in `BADGE_ROLES` (Trusted Developer, and Famous Developer which shows “Contributed to 5M+ Visits”). Optionally set `MARKETPLACE_STAFF_CHANNEL_ID` to be pinged about new submissions and reports. Anything left as a placeholder is reported in the dashboard rather than failing silently: a skill without a role can't be granted, and a category without a channel can't be published.
 3. **Marketplace Staff roles:** fill the four `MARKETPLACE_STAFF` role IDs in `config/department-roles.ts`, and give those people one of the staff access roles so they can sign in at staff.devlounge.cc.
-4. **Permissions in Discord:** LoungeBot needs Send Messages and Embed Links in the 14 listing channels and `#posting-logs`, and Manage Roles with its role **above** the 21 skill roles. Nothing else is needed.
-5. **LoungeBot:** it must have the same `STAFF_API_SECRET` as this site (already needed for the dashboard). Run **Register Discord commands** so `/post`, `/apply` and `/status` appear. LoungeBot has no migration for this.
+4. **Permissions in Discord:** the DevLounge bot needs Send Messages and Embed Links in the 14 listing channels and `#posting-logs`, and Manage Roles with its role **above** the 21 skill roles. Nothing else is needed.
+5. **The DevLounge bot:** it must have the same `STAFF_API_SECRET` as this site (already needed for the dashboard). Run **Register Discord commands** so `/post`, `/apply` and `/status` appear. The DevLounge bot has no migration for this.
 
-**Verification site:** add `verify.devlounge.cc` as a third custom domain on the `devlounge-web` Worker (Settings, Domains and Routes). Then run `/verifymessage` in Discord, in the channel where people should verify. Migration `0004_verification.sql` must be applied first (`npm run db:migrate`). Re-register the bot's commands after deploying LoungeBot, because `/verifymessage` and `/view alts` are new.
+**Verification site:** add `verify.devlounge.cc` as a third custom domain on the `devlounge-web` Worker (Settings, Domains and Routes). Then run `/verifymessage` in Discord, in the channel where people should verify. Migration `0004_verification.sql` must be applied first (`npm run db:migrate`). Re-register the bot's commands after deploying the DevLounge bot, because `/verifymessage` and `/view alts` are new.
 
 **Updating an existing deployment to the dashboard:** run `npm run db:migrate` (it applies `0003_staff_dashboard.sql`) **before** the new code goes live, otherwise the dashboard pages fail. The migration only adds tables.
 
 `SITE_URL` is a plain variable set in `wrangler.jsonc`. It must be exactly the address people visit, without a trailing slash.
 
 ## 6. Check it
-Open the site, then `/signup` and sign in with Discord. After LoungeBot has issued a warning to that account, `/history` lists it and the link in the DM opens the modlog.
+Open the site, then `/signup` and sign in with Discord. After the DevLounge bot has issued a warning to that account, `/history` lists it and the link in the DM opens the modlog.
 
 ## 7. When you buy a domain
 1. Add the domain to Cloudflare (change the nameservers at your registrar).

@@ -1,5 +1,5 @@
 /**
- * Donations from the Roblox game. The game's server calls this once a donation is saved, and Clover posts it in Discord.
+ * Donations from the Roblox game. The game's server calls this once a donation is saved, and the DevLounge bot posts it in Discord.
  * The game proves itself with DONATION_KEY, which is a secret here and in the game's secrets store, never in a script.
  */
 import { sha256 } from './util.mjs';

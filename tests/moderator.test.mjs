@@ -26,7 +26,7 @@ test('Commands: the forms, and who gets them', async () => {
   assert.ok((await unconnected.get('/mod/commands')).text.includes('BOT_API_URL'), 'says exactly what to configure');
 });
 
-test('a warning is sent to LoungeBot, signed, with the right rank and evidence', async () => {
+test('a warning is sent to the DevLounge bot, signed, with the right rank and evidence', async () => {
   const { as, h } = await world(ENV);
   const sam = await as(1, 'Sam', ...SENIOR);
   const f = form({ user: TROLL, reason: 'Spamming invites', evidence_links: 'https://example.com/a\n\nhttps://example.com/b ' });
@@ -67,9 +67,9 @@ test('the bot’s refusals and outages are explained, and nothing is recorded as
   h.discord.botReply = () => Response.json({ ok: false, error: 'You can’t warn yourself.' }, { status: 422 });
   assert.equal(flashOf(await warn()), 'You can’t warn yourself.');
   h.discord.botReply = () => new Response('nope', { status: 401 });
-  assert.equal(flashOf(await warn()), 'LoungeBot didn’t accept that request. Nothing was changed.');
+  assert.equal(flashOf(await warn()), 'The DevLounge bot didn’t accept that request. Nothing was changed.');
   h.discord.botReply = () => { throw new Error('connection refused'); };
-  assert.equal(flashOf(await warn()), 'LoungeBot couldn’t be reached. Nothing was changed. Try again in a moment.');
+  assert.equal(flashOf(await warn()), 'The DevLounge bot couldn’t be reached. Nothing was changed. Try again in a moment.');
   assert.equal((await h.query('SELECT COUNT(*) n FROM staff_audit_logs'))[0].n, 0);
   const off = await (await world()).as(1, 'Sam', ...SENIOR);
   assert.match(flashOf(await off.post('/mod/commands/warn', form({ user: TROLL, reason: 'r' }))), /BOT_API_URL and STAFF_API_SECRET/);

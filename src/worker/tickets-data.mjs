@@ -1,4 +1,4 @@
-/** Support tickets: categories, and what the member pages, the staff inbox and Clover share. */
+/** Support tickets: categories, and what the member pages, the staff inbox and the DevLounge bot share. */
 import { randomId, sha256, UserError } from './util.mjs';
 import { text, images } from './marketplace-data.mjs';
 import { notifyStmt } from './staff-data.mjs';
@@ -9,7 +9,7 @@ const long = (id, label, hint, extra = {}) => ({ id, label, hint, long: true, si
 const optional = { optional: true };
 
 /**
- * What each kind of ticket asks for. The first answer is the ticket's title in lists. Clover shows the same questions in Discord
+ * What each kind of ticket asks for. The first answer is the ticket's title in lists. The DevLounge bot shows the same questions in Discord
  * (src/tickets.mjs in loungebot), where a form holds five questions at most and a label 45 characters. Change both together.
  */
 export const CATEGORIES = {

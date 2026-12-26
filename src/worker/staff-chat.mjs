@@ -53,7 +53,7 @@ async function load(c, id) {
     ctx.db.all(`SELECT m.*, a.avatar, q.author_name quote_name, COALESCE(NULLIF(q.body,''),'GIF') quote_body, q.color quote_color, q.author_id quote_id, b.avatar quote_avatar FROM (SELECT * FROM staff_chat_messages WHERE room=? ORDER BY id DESC LIMIT ?) m
       LEFT JOIN staff_activity a ON a.user_id=m.author_id LEFT JOIN staff_chat_messages q ON q.id=m.reply_to LEFT JOIN staff_activity b ON b.user_id=q.author_id ORDER BY m.id`, [id, SHOWN]),
     ctx.db.all(`SELECT * FROM staff_chat_reactions WHERE message_id IN (SELECT id FROM staff_chat_messages WHERE room=? ORDER BY id DESC LIMIT ?) ORDER BY rowid`, [id, SHOWN]),
-    // Seen here, so the bell doesn't keep it and Clover doesn't DM about it.
+    // Seen here, so the bell doesn't keep it and the DevLounge bot doesn't DM about it.
     ctx.db.exec("UPDATE staff_notifications SET read_at=? WHERE user_id=? AND read_at IS NULL AND kind IN ('chat','chat-dm') AND link LIKE ?", [ctx.now(), c.p.id, `${path(id)}#%`]),
   ]);
   const of = new Map();

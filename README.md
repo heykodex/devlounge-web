@@ -9,7 +9,7 @@ The moderation bot that creates the records lives in [`heykodex/loungebot`](http
 | `/` | Landing page, privacy policy and terms |
 | `/signup`, `/history` | Sign in with Discord and see your own warnings, mutes and bans |
 | `/modlogs/<id>` | A private modlog, readable by anyone holding its random link. Staff see notes and edit history too |
-| `/tickets` | Private chat with staff. Members open one here or with Clover in Discord; staff answer in the staff portal under Support |
+| `/tickets` | Private chat with staff. Members open one here or with the DevLounge bot in Discord; staff answer in the staff portal under Support |
 | `/scams` | Scam awareness: common scams, what to do, videos and official guides |
 | `staff.<your domain>` | Staff portal: Discord login, live department and rank. See [docs/SETUP.md](docs/SETUP.md) |
 
@@ -44,11 +44,11 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 
 ## Marketplace
 
-The Marketplace (`/marketplace`) lets members post Looking For Developers and For Hire listings and apply for skill roles; Marketplace Staff review them in the staff dashboard under **Marketplace** (`/market/...`). `marketplace.mjs` is the public site, `marketplace-data.mjs` the shared rules (validation, queue positions, Discord publishing, skill roles, evidence deletion), `staff-marketplace.mjs` the review pages, `marketplace-api.mjs` the signed endpoint LoungeBot calls, and `config/marketplace-roles.ts` the one place for skill roles, listing channels and `#posting-logs`. Queue positions are counted, never stored. Setup is in `docs/SETUP.md`.
+The Marketplace (`/marketplace`) lets members post Looking For Developers and For Hire listings and apply for skill roles; Marketplace Staff review them in the staff dashboard under **Marketplace** (`/market/...`). `marketplace.mjs` is the public site, `marketplace-data.mjs` the shared rules (validation, queue positions, Discord publishing, skill roles, evidence deletion), `staff-marketplace.mjs` the review pages, `marketplace-api.mjs` the signed endpoint the DevLounge bot calls, and `config/marketplace-roles.ts` the one place for skill roles, listing channels and `#posting-logs`. Queue positions are counted, never stored. Setup is in `docs/SETUP.md`.
 
 Portfolios and matchmaking (`/portfolios`) are in `portfolios.mjs`, and `staff-portfolios.mjs` is where Marketplace Staff check projects (`/market/portfolios`). A portfolio is public once one of its projects is approved. `fit()` decides who matches and why.
 
-The rules at `/marketplace/rules` are in `market-rules.mjs`. LoungeBot's `/panel` market rules message has a short version, so change them together. Old `/cross-posting` links lead there.
+The rules at `/marketplace/rules` are in `market-rules.mjs`. The DevLounge bot's `/panel` market rules message has a short version, so change them together. Old `/cross-posting` links lead there.
 
 ## Staff portal
 
@@ -67,10 +67,10 @@ The rules at `/marketplace/rules` are in `market-rules.mjs`. LoungeBot's `/panel
 - `appeal.<domain>` is where members appeal their own warnings, mutes and bans. They sign in with Discord (its own session and redirect `https://appeal.<domain>/auth/callback`), pick an eligible record, explain, and can attach up to 5 links and 3 images (checked by content, stored in the database, never as Discord links). Each moderation action can be appealed **once**; a Senior Moderator can reopen a closed ticket.
 - Tickets point at `moderation_records`; nothing is copied. Members see only their own tickets (someone else's ticket is a 404), reply while it's open, and can't edit or delete messages. Moderators appear to members as "DevLounge Moderation".
 - Staff: Moderator > Ban / Mute / Warning Appeals, with status filters, sorting and search. **A claimed ticket is private to its assignee and to Senior/Head Moderators, Administrators and management**, enforced in the SQL of every list and on every page, file and form; refused attempts are written to the audit trail. Ordinary moderators claim a ticket before messaging, deciding or closing; Seniors can act without claiming and can reassign and reopen.
-- A decision is Accepted or Rejected (a rejection needs an explanation). Accepting can lift the original action, but only for someone with a moderation rank, with an explicit confirmation box, through LoungeBot's existing `edit` + `revoke`, so the original record stays and is marked lifted. Nothing is lifted automatically.
+- A decision is Accepted or Rejected (a rejection needs an explanation). Accepting can lift the original action, but only for someone with a moderation rank, with an explicit confirmation box, through the DevLounge bot's existing `edit` + `revoke`, so the original record stays and is marked lifted. Nothing is lifted automatically.
 - Members get a portal notification and a Discord DM with a link (the DM never contains the message text). Failed DMs are retried hourly for a day; members with closed DMs still see the notification in the portal.
 - Messages, evidence, assignments, decisions and the audit trail are append-only (database triggers). The ticket page updates by polling every 8 seconds.
-- Tickets: who handles each kind is `TICKET_TEAMS` in `src/worker/staff-permissions.mjs`; the questions are in `src/worker/tickets-data.mjs` (Clover shows the same ones). Optional variable `TICKETS_CHANNEL_ID` posts "new ticket" to a private staff channel, without what it says.
+- Tickets: who handles each kind is `TICKET_TEAMS` in `src/worker/staff-permissions.mjs`; the questions are in `src/worker/tickets-data.mjs` (the DevLounge bot shows the same ones). Optional variable `TICKETS_CHANNEL_ID` posts "new ticket" to a private staff channel, without what it says.
 - Optional variable `APPEALS_CHANNEL_ID` posts "new appeal" pings (no appeal text) to a staff channel. `APPEAL_URL` overrides the default host.
 
 What's in the dashboard (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/roadmap/STAFF_DASHBOARD.md)):
@@ -78,14 +78,14 @@ What's in the dashboard (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/
 | Area | Pages |
 | --- | --- |
 | Everyone | Assigned Tasks (counts, task window, details, Mark done), Documents (placeholder), notifications |
-| Moderator | Commands (warn, mute, ban, note, edit, edit note, timeline, run by LoungeBot), Modlogs (search, member history, staff view with timeline), Appeals (placeholder), Assign Tasks |
+| Moderator | Commands (warn, mute, ban, note, edit, edit note, timeline, run by the DevLounge bot), Modlogs (search, member history, staff view with timeline), Appeals (placeholder), Assign Tasks |
 | Event Team | Event Calendar, Events (propose, approve, schedule, assign, conclude), QOTDs, Winner Log, Blog (Markdown, review, public `/blogs`), Assign Tasks, Approval |
 
 How it is built:
 
 - `staff-permissions.mjs` answers every "may this person…?" question; `staff-app.mjs` is the one router, which re-checks roles, permissions and the CSRF token for every request. Pages are server-rendered; the one script (`staff.js`) only remembers collapsed categories, closes the mobile menu and drives the Markdown preview.
 - Actions and their audit rows are written together. The audit log, winner payment history and event winners cannot be updated or deleted, even directly in the database.
-- Moderation actions are not duplicated here: the dashboard calls LoungeBot's signed `/internal/staff-action`, so the slash commands and the dashboard share one set of rules and one database.
+- Moderation actions are not duplicated here: the dashboard calls the DevLounge bot's signed `/internal/staff-action`, so the slash commands and the dashboard share one set of rules and one database.
 - **Documents** is a placeholder. Documents will be written in a separate management site (`manage.devlounge.cc`) and this portal will only display what's published there. `loadDocuments` in `staff-documents.mjs` is the one place to connect it.
 - The "Welcome Back" screen is decided on the server from the time since the person's last page view (`STAFF_WELCOME_HOURS`, default 4.5), not from the login session.
 
@@ -102,7 +102,7 @@ Assumptions you can change in `config/staff-permissions.ts`: Department Heads, E
 
 - The tests run the real code against a real libSQL database in Node, with Discord simulated. It has **not** been run in the Workers runtime against Turso, or against live Discord.
 - The deployed Worker has not been tested on Cloudflare yet.
-- The dashboard has been tested end to end in Node with Discord and LoungeBot simulated, and checked visually in a browser. Live Discord and the LoungeBot link have not been exercised.
+- The dashboard has been tested end to end in Node with Discord and the DevLounge bot simulated, and checked visually in a browser. Live Discord and the DevLounge bot link have not been exercised.
 
 ## Known limits
 

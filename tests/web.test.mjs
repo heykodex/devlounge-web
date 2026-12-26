@@ -1,4 +1,4 @@
-// Modlog pages, sign-in and member history. Records are seeded the way LoungeBot writes them.
+// Modlog pages, sign-in and member history. Records are seeded the way the DevLounge bot writes them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, USERS, ROLES, PNG } from './harness.mjs';
@@ -46,7 +46,7 @@ test('a modlog opens from its link, hides staff-only data, and staff see everyth
 test('record states: expired, permanent, failed and pending records, and removed evidence', async () => {
   const t = await setup();
   const mute = await t.seed({ action: 'mute', duration: 3600, issuedAt: t.now() - 7200 });
-  assert.match(await (await t.request(`/modlogs/${mute.id}`)).text(), /tag-expired/, 'shown as expired even before LoungeBot’s job runs');
+  assert.match(await (await t.request(`/modlogs/${mute.id}`)).text(), /tag-expired/, 'shown as expired even before the DevLounge bot’s job runs');
   const ban = await t.seed({ action: 'ban', target: 'other' });
   assert.match(await (await t.request(`/modlogs/${ban.id}`)).text(), /Permanent/);
   for (const status of ['failed', 'pending']) {

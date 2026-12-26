@@ -21,7 +21,7 @@ export const hasAccessRoles = config => Object.values(config.access).some(isRole
 /**
  * `roleIds` come from Discord, fetched server-side. Departments are resolved independently,
  * each to its single highest rank, and listed in config order. The Department Head role makes someone the head of every
- * team they are in, unless they are only a trial there. `teams` are the ones set with Clover's /staff command: that is how
+ * team they are in, unless they are only a trial there. `teams` are the ones set with the DevLounge bot's /staff command: that is how
  * full members join Support.
  */
 export function resolveStaff(roleIds, config = defaultStaffConfig, teams = []) {

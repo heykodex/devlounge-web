@@ -202,7 +202,7 @@ async function showSkill(c) {
   const actions = [];
   if (open && !blocked) {
     if (app.status === 'queued') actions.push(`<form method="post" action="${base}/review" class="inline">${csrfField(c)}<button class="btn sm ghost">Start review</button></form>`);
-    actions.push(confirm(c, { id: 'approve', open: 'Approve', title: `Approve ${skillLabel(app.skill, app.tier)}?`, text: 'LoungeBot gives them the Discord role and sends them a message. The decision is posted to the staff log and their uploaded files are then deleted.', action: `${base}/approve`, confirmLabel: 'Approve and assign role' }));
+    actions.push(confirm(c, { id: 'approve', open: 'Approve', title: `Approve ${skillLabel(app.skill, app.tier)}?`, text: 'The DevLounge bot gives them the Discord role and sends them a message. The decision is posted to the staff log and their uploaded files are then deleted.', action: `${base}/approve`, confirmLabel: 'Approve and assign role' }));
     actions.push(confirm(c, { id: 'reject', open: 'Reject', title: 'Reject this application?', text: 'They’re told why, and can apply again.', action: `${base}/reject`, confirmLabel: 'Reject application', danger: true, button: 'btn sm danger', fields: '<label>Reason<textarea name="reason" required minlength="5" maxlength="1000" rows="4"></textarea></label>' }));
   }
   if (app.status === 'reviewing' && !mine && a.all) actions.push(`<form method="post" action="${base}/review" class="inline">${csrfField(c)}<button class="btn sm ghost">Take over review</button></form>`);

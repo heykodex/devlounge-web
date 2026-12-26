@@ -237,15 +237,15 @@ test('closing keeps the conversation, blocks replies, and only a senior can reop
   assert.ok(w.h.discord.dms.some(m => m.embeds[0].title.includes('reopened')));
 });
 
-test('deciding: rejection needs a reason; lifting needs rank, confirmation and LoungeBot; nothing happens silently', async () => {
+test('deciding: rejection needs a reason; lifting needs rank, confirmation and the DevLounge bot; nothing happens silently', async () => {
   const w = await scene();
   const [tris, ada] = await staffAs(w, ['Tris', ...TRIAL], ['Ada', ...ADMIN]);
   const { id, troll, rec } = w, path = `/mod/appeals/t/${id}`;
   await tris.post(`${path}/claim`);
   assert.equal(flashOf(await tris.post(`${path}/decide`, { decision: 'rejected' })), 'An explanation is required.');
-  assert.equal(flashOf(await tris.post(`${path}/decide`, { decision: 'accepted', outcome: 'removed', explanation: 'Fair enough' })), 'Tick the confirmation box to let LoungeBot lift the action.');
-  assert.equal(w.h.discord.botCalls.length, 0, 'nothing was sent to LoungeBot');
-  // a refusal from LoungeBot records nothing
+  assert.equal(flashOf(await tris.post(`${path}/decide`, { decision: 'accepted', outcome: 'removed', explanation: 'Fair enough' })), 'Tick the confirmation box to let the DevLounge bot lift the action.');
+  assert.equal(w.h.discord.botCalls.length, 0, 'nothing was sent to the DevLounge bot');
+  // a refusal from the DevLounge bot records nothing
   w.h.discord.botReply = () => Response.json({ ok: false, error: 'You can only edit records you issued or ones from lower ranks.' }, { status: 422 });
   assert.equal(flashOf(await tris.post(`${path}/decide`, { decision: 'accepted', outcome: 'removed', confirm_lift: 'on', explanation: 'ok' })), 'You can only edit records you issued or ones from lower ranks.');
   assert.equal((await w.h.query('SELECT decision FROM appeal_tickets WHERE id=?', [id]))[0].decision, null);

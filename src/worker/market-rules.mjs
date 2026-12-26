@@ -1,4 +1,4 @@
-/** The Market Rules at /marketplace/rules. LoungeBot's /marketrules message has a short version of these: change them together. */
+/** The Market Rules at /marketplace/rules. The DevLounge bot's /marketrules message has a short version of these: change them together. */
 import { renderMarkdown } from './markdown.mjs';
 
 export const RULES = `These rules apply to everyone who posts or answers a listing on the DevLounge Marketplace, on this website and in our Discord server.

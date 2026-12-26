@@ -258,7 +258,7 @@ export async function publishPost(ctx, id) {
     await ctx.db.exec("UPDATE marketplace_post_publications SET state='published', channel_id=?, message_id=?, error=NULL, published_at=?, updated_at=? WHERE post_id=?", [where, message.id, ctx.now(), ctx.now(), id]);
     return { ok: true, messageId: message.id };
   } catch (e) {
-    const why = e?.code === 50013 || e?.code === 50001 ? 'LoungeBot can’t post in that channel. Check its permissions.' : e?.code === 40067 ? 'That forum needs a tag on every post. Turn that off in the forum’s settings.' : 'Discord couldn’t post the listing.';
+    const why = e?.code === 50013 || e?.code === 50001 ? 'The DevLounge bot can’t post in that channel. Check its permissions.' : e?.code === 40067 ? 'That forum needs a tag on every post. Turn that off in the forum’s settings.' : 'Discord couldn’t post the listing.';
     await ctx.db.exec("UPDATE marketplace_post_publications SET state='failed', error=?, updated_at=? WHERE post_id=?", [why, ctx.now(), id]);
     console.error('marketplace publish failed', id, e?.code ?? e?.message);
     return { ok: false, error: why };
@@ -302,7 +302,7 @@ export async function grantRole(ctx, app, actor) {
     const { tiers } = await heldTiers(ctx, app.user_discord_id).catch(() => ({ tiers: {} }));
     if (app.tier > 1 && (tiers[app.skill] ?? 0) < app.tier - 1) { state = 'failed'; error = `They need ${skillLabel(app.skill, app.tier - 1)} first.`; }
     else try { await ctx.discord.addRole(ctx.config.guildId, app.user_discord_id, role, `Skill application ${app.id} approved`); }
-    catch (e) { state = 'failed'; error = e?.code === 10007 ? 'They’re no longer in the server.' : e?.code === 50013 ? 'LoungeBot’s role is below that skill role, or it can’t manage roles.' : 'Discord couldn’t assign the role.'; console.error('skill role failed', app.id, e?.code ?? e?.message); }
+    catch (e) { state = 'failed'; error = e?.code === 10007 ? 'They’re no longer in the server.' : e?.code === 50013 ? 'The DevLounge bot’s role is below that skill role, or it can’t manage roles.' : 'Discord couldn’t assign the role.'; console.error('skill role failed', app.id, e?.code ?? e?.message); }
   }
   await ctx.db.batch([
     ['UPDATE skill_applications SET role_state=?, role_error=?, role_attempts=role_attempts+1, role_granted_at=?, updated_at=? WHERE id=?', [state, error, state === 'granted' ? now : null, now, app.id]],

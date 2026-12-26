@@ -1,4 +1,4 @@
-/** Announcements: a team's head writes one for the team or its trials, they get a notification, and Clover can post it in Discord with pings. */
+/** Announcements: a team's head writes one for the team or its trials, they get a notification, and the DevLounge bot can post it in Discord with pings. */
 import { esc } from './web.mjs';
 import { roomOf, canAnnounce, canReadRoom } from './staff-permissions.mjs';
 import { auditStmt, notifyStmt, directory } from './staff-data.mjs';
@@ -12,7 +12,7 @@ const GROUPS = { BASE: 'Staff', TRIAL: 'Trials', SENIOR: 'Seniors', TEAM: 'Every
 const isId = v => /^\d{17,20}$/.test(v ?? '');
 const path = room => `/team/${room}/announcements`;
 
-/** Who can be pinged: { BASE: { roles, users }, … }. The Support team's list comes from Clover's /staff command. */
+/** Who can be pinged: { BASE: { roles, users }, … }. The Support team's list comes from the DevLounge bot's /staff command. */
 async function targets(ctx, id) {
   const room = roomOf(id), out = {};
   if (!room.team) return isId(ctx.staff.access.INTERN) ? { INTERN: { roles: [ctx.staff.access.INTERN], users: [] } } : out;
@@ -49,7 +49,7 @@ async function page(c) {
       <label>Title<input type="text" name="title" maxlength="120" required></label>
       <label>Message<textarea name="body" maxlength="2000" required></textarea></label>
       ${pings}
-      ${people ? `<fieldset class="checks"><legend>Direct message</legend><label><input type="checkbox" name="dm" value="1"> DM them too</label><small>Clover messages the ${people === 1 ? 'one person' : `${people} people`} here who ${people === 1 ? 'has' : 'have'} opened the staff portal. Best for things they can’t miss.</small></fieldset>` : ''}
+      ${people ? `<fieldset class="checks"><legend>Direct message</legend><label><input type="checkbox" name="dm" value="1"> DM them too</label><small>The DevLounge bot messages the ${people === 1 ? 'one person' : `${people} people`} here who ${people === 1 ? 'has' : 'have'} opened the staff portal. Best for things they can’t miss.</small></fieldset>` : ''}
       <div><button class="btn sm" type="submit">Post announcement</button></div></form><h3 class="sub-h">Earlier announcements</h3>`;
   }
   const body = `${roomTabs(p, room, 'announcements')}<h2>${esc(name)} announcements</h2><p class="sub">${may ? `${roomOf(room).trial ? 'Trials' : 'Everyone on the team'} get${roomOf(room).trial ? '' : 's'} a notification.` : 'News from your Department Head.'}</p>
@@ -77,7 +77,7 @@ async function toDiscord(ctx, a) {
   }
 }
 const result = (room, ok) => (ok ? done(path(room), 'Announcement posted.')
-  : done(path(room), 'It’s saved here, but Clover couldn’t post it in Discord. Check that Clover can send messages in the channel, then press “Try Discord again”.', 'err'));
+  : done(path(room), 'It’s saved here, but the DevLounge bot couldn’t post it in Discord. Check that the DevLounge bot can send messages in the channel, then press “Try Discord again”.', 'err'));
 
 async function post(c) {
   const { ctx, p } = c, room = c.params.room, now = ctx.now();
