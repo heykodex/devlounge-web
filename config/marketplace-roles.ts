@@ -17,40 +17,75 @@ export const SKILLS = [
 
 export const TIERS = ["Starter", "Evolving", "Master"] as const;
 
-const tiers = () => ({ STARTER: "CONFIGURE_ROLE_ID", EVOLVING: "CONFIGURE_ROLE_ID", MASTER: "CONFIGURE_ROLE_ID" });
-
-/** One Discord role per skill and tier. */
+/** One Discord role per skill and tier: 21 separate roles. Paste each role's own ID. */
 export const SKILL_ROLES = {
-  scripter: tiers(),
-  ui: tiers(),
-  vfx: tiers(),
-  sfx: tiers(),
-  modeler: tiers(),
-  programmer: tiers(),
-  "ugc-maker": tiers(),
+  "scripter": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter Scripter
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Scripter
+    MASTER: "CONFIGURE_ROLE_ID", // Master Scripter
+  },
+  "ui": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter UI Designer
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving UI Designer
+    MASTER: "CONFIGURE_ROLE_ID", // Master UI Designer
+  },
+  "vfx": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter VFX Designer
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving VFX Designer
+    MASTER: "CONFIGURE_ROLE_ID", // Master VFX Designer
+  },
+  "sfx": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter SFX Designer
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving SFX Designer
+    MASTER: "CONFIGURE_ROLE_ID", // Master SFX Designer
+  },
+  "modeler": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter Modeler
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Modeler
+    MASTER: "CONFIGURE_ROLE_ID", // Master Modeler
+  },
+  "programmer": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter Programmer
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Programmer
+    MASTER: "CONFIGURE_ROLE_ID", // Master Programmer
+  },
+  "ugc-maker": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter UGC Maker
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving UGC Maker
+    MASTER: "CONFIGURE_ROLE_ID", // Master UGC Maker
+  },
 } as const;
-
-const channels = () => ({
-  scripter: "CONFIGURE_CHANNEL_ID",
-  ui: "CONFIGURE_CHANNEL_ID",
-  vfx: "CONFIGURE_CHANNEL_ID",
-  sfx: "CONFIGURE_CHANNEL_ID",
-  modeler: "CONFIGURE_CHANNEL_ID",
-  programmer: "CONFIGURE_CHANNEL_ID",
-  "ugc-maker": "CONFIGURE_CHANNEL_ID",
-});
 
 /**
  * Badges shown on every For Hire listing by someone who holds the role. Checked when the listing is submitted and again when
  * it is published. `label` is exactly what is shown.
  */
 export const BADGE_ROLES = {
-  TRUSTED_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Trusted Developer" },
-  FAMOUS_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Contributed to 5M+ Visits" },
+  TRUSTED_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Trusted Developer" }, // the "Trusted Developer" role
+  FAMOUS_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Contributed to 5M+ Visits" }, // the "Famous Developer" role
 } as const;
 
-/** Where approved listings are posted: #lfd-scripter, #fh-ui, and so on. */
-export const LISTING_CHANNELS = { LFD: channels(), FH: channels() } as const;
+/** Where approved listings are posted: 14 separate channels. Paste each channel's own ID. */
+export const LISTING_CHANNELS = {
+  LFD: {
+    "scripter": "CONFIGURE_CHANNEL_ID", // #lfd-scripter
+    "ui": "CONFIGURE_CHANNEL_ID", // #lfd-ui
+    "vfx": "CONFIGURE_CHANNEL_ID", // #lfd-vfx
+    "sfx": "CONFIGURE_CHANNEL_ID", // #lfd-sfx
+    "modeler": "CONFIGURE_CHANNEL_ID", // #lfd-modeler
+    "programmer": "CONFIGURE_CHANNEL_ID", // #lfd-programmer
+    "ugc-maker": "CONFIGURE_CHANNEL_ID", // #lfd-ugc-maker
+  },
+  FH: {
+    "scripter": "CONFIGURE_CHANNEL_ID", // #fh-scripter
+    "ui": "CONFIGURE_CHANNEL_ID", // #fh-ui
+    "vfx": "CONFIGURE_CHANNEL_ID", // #fh-vfx
+    "sfx": "CONFIGURE_CHANNEL_ID", // #fh-sfx
+    "modeler": "CONFIGURE_CHANNEL_ID", // #fh-modeler
+    "programmer": "CONFIGURE_CHANNEL_ID", // #fh-programmer
+    "ugc-maker": "CONFIGURE_CHANNEL_ID", // #fh-ugc-maker
+  },
+} as const;
 
 /** #posting-logs: a record of every skill decision. Evidence is deleted only after the record is posted. */
 export const POSTING_LOGS_CHANNEL_ID = "CONFIGURE_CHANNEL_ID";
