@@ -9,6 +9,8 @@ The moderation bot that creates the records lives in [`heykodex/loungebot`](http
 | `/` | Landing page, privacy policy and terms |
 | `/signup`, `/history` | Sign in with Discord and see your own warnings, mutes and bans |
 | `/modlogs/<id>` | A private modlog, readable by anyone holding its random link. Staff see notes and edit history too |
+| `/tickets` | Private chat with staff. Members open one here or with Clover in Discord; staff answer in the staff portal under Support |
+| `/scams` | Scam awareness: common scams, what to do, videos and official guides |
 | `staff.<your domain>` | Staff portal: Discord login, live department and rank. See [docs/SETUP.md](docs/SETUP.md) |
 
 Deploy it from this repository by following [docs/SETUP.md](docs/SETUP.md). No domain is needed to start.
@@ -40,11 +42,11 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 
 `migrations/` is identical in both repositories and each migration is applied once, whichever repository runs `npm run db:migrate`. When you add a migration, copy it to the other repository. `src/worker/util.mjs`, `db.mjs`, `duration.mjs`, `discord.mjs` and `permissions.mjs` are also kept identical to the bot's copies.
 
-## Cross-posting
+## Marketplace
 
 The Marketplace (`/marketplace`) lets members post Looking For Developers and For Hire listings and apply for skill roles; Marketplace Staff review them in the staff dashboard under **Marketplace** (`/market/...`). `marketplace.mjs` is the public site, `marketplace-data.mjs` the shared rules (validation, queue positions, Discord publishing, skill roles, evidence deletion), `staff-marketplace.mjs` the review pages, `marketplace-api.mjs` the signed endpoint LoungeBot calls, and `config/marketplace-roles.ts` the one place for skill roles, listing channels and `#posting-logs`. Queue positions are counted, never stored. Setup is in `docs/SETUP.md`.
 
-`/cross-posting` is the dashboard for DevLounge Network, which shares marketplace listings between communities. The network is a separate project with its own bot, database and API. This site signs the visitor's Discord ID on the server and shows what the API returns, and the API decides every permission. `network.mjs` holds routing and actions, `network-pages.mjs` the pages, `network-docs.mjs` the guides, `network-policy.mjs` the Marketplace Policy (still a draft) and `src/network.css` the styles. Nothing here links to it yet: add a menu link when it is ready to open.
+The rules at `/marketplace/rules` are in `market-rules.mjs`. LoungeBot's `/marketrules` message has a short version, so change them together. Old `/cross-posting` links lead there.
 
 ## Staff portal
 
@@ -66,6 +68,7 @@ The Marketplace (`/marketplace`) lets members post Looking For Developers and Fo
 - A decision is Accepted or Rejected (a rejection needs an explanation). Accepting can lift the original action, but only for someone with a moderation rank, with an explicit confirmation box, through LoungeBot's existing `edit` + `revoke`, so the original record stays and is marked lifted. Nothing is lifted automatically.
 - Members get a portal notification and a Discord DM with a link (the DM never contains the message text). Failed DMs are retried hourly for a day; members with closed DMs still see the notification in the portal.
 - Messages, evidence, assignments, decisions and the audit trail are append-only (database triggers). The ticket page updates by polling every 8 seconds.
+- Tickets: who handles each kind is `TICKET_TEAMS` in `src/worker/staff-permissions.mjs`; the questions are in `src/worker/tickets-data.mjs` (Clover shows the same ones). Optional variable `TICKETS_CHANNEL_ID` posts "new ticket" to a private staff channel, without what it says.
 - Optional variable `APPEALS_CHANNEL_ID` posts "new appeal" pings (no appeal text) to a staff channel. `APPEAL_URL` overrides the default host.
 
 What's in the dashboard (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/roadmap/STAFF_DASHBOARD.md)):

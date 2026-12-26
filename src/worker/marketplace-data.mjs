@@ -248,15 +248,27 @@ export async function publishPost(ctx, id) {
       if (badges) { post.badges_json = JSON.stringify(badges); await ctx.db.exec('UPDATE marketplace_posts SET badges_json=? WHERE id=?', [post.badges_json, id]); }
     }
     const media = await ctx.db.all('SELECT id, kind, url FROM marketplace_post_media WHERE post_id=? ORDER BY created_at, id', [id]);
-    const message = await ctx.discord.send(channel, listingMessage(ctx, post, media));
-    await ctx.db.exec("UPDATE marketplace_post_publications SET state='published', message_id=?, error=NULL, published_at=?, updated_at=? WHERE post_id=?", [message.id, ctx.now(), ctx.now(), id]);
+    const card = listingMessage(ctx, post, media);
+    let where = channel;
+    const message = await ctx.discord.send(channel, card).catch(async e => {
+      if (e?.code !== 50008) throw e; // 50008: a forum, where every listing is its own post
+      const thread = await ctx.discord.startPost(channel, trim(post.title, 100), card);
+      return { id: (where = thread.id) };
+    });
+    await ctx.db.exec("UPDATE marketplace_post_publications SET state='published', channel_id=?, message_id=?, error=NULL, published_at=?, updated_at=? WHERE post_id=?", [where, message.id, ctx.now(), ctx.now(), id]);
     return { ok: true, messageId: message.id };
   } catch (e) {
-    const why = e?.code === 50013 || e?.code === 50001 ? 'LoungeBot can’t post in that channel. Check its permissions.' : 'Discord couldn’t post the listing.';
+    const why = e?.code === 50013 || e?.code === 50001 ? 'LoungeBot can’t post in that channel. Check its permissions.' : e?.code === 40067 ? 'That forum needs a tag on every post. Turn that off in the forum’s settings.' : 'Discord couldn’t post the listing.';
     await ctx.db.exec("UPDATE marketplace_post_publications SET state='failed', error=?, updated_at=? WHERE post_id=?", [why, ctx.now(), id]);
     console.error('marketplace publish failed', id, e?.code ?? e?.message);
     return { ok: false, error: why };
   }
+}
+
+/** Hourly: posts listings that were approved before their channel was set up. */
+export async function publishWaiting(ctx) {
+  const rows = await ctx.db.all("SELECT u.post_id, p.type, p.category FROM marketplace_post_publications u JOIN marketplace_posts p ON p.id=u.post_id WHERE u.state='failed' AND u.channel_id='unset' AND p.status='approved' ORDER BY p.reviewed_at LIMIT 3");
+  for (const r of rows) if (ctx.market.channelId(r.type, r.category)) await publishPost(ctx, r.post_id);
 }
 
 /** Takes a listing down: the website record first, then the Discord message is rewritten as removed. */

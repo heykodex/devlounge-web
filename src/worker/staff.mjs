@@ -5,6 +5,7 @@ import { esc, avatarUrl } from './web.mjs';
 import { resolveStaff, hasAccessRoles, joinNatural } from './staff-identity.mjs';
 import { principalFrom } from './staff-permissions.mjs';
 import { dashboard, knownPath } from './staff-app.mjs';
+import { teamsOf } from './staff-data.mjs';
 
 export const STAFF_COOKIE = '__Host-staff_session';
 const STATE_COOKIE = '__Host-staff_state';
@@ -13,7 +14,7 @@ const ABSOLUTE_TTL = 90 * 86400;  // and never more than 90 days in total
 const DAY = 86400;
 
 /** The only static files served on the staff host. */
-export const STATIC = new Set(['/staff.css', '/staff-app.css', '/staff.js', '/assets/logo.webp', '/assets/logo.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/assets/font.woff2']);
+export const STATIC = new Set(['/staff.css', '/staff-app.css', '/staff.js', '/chat.js', '/room.js', '/picker.js', '/emoji.js', '/push.js', '/staff-sw.js', '/staff.webmanifest', '/assets/logo.webp', '/assets/logo.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/assets/font.woff2']);
 
 export function staffOrigin(env) {
   try {
@@ -24,7 +25,7 @@ export function staffOrigin(env) {
 }
 
 const HEADERS = {
-  'content-security-policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://cdn.discordapp.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://cdn.discordapp.com; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'x-robots-tag': 'noindex, nofollow, noarchive',
   'cache-control': 'no-store',
   'referrer-policy': 'no-referrer',
@@ -40,7 +41,7 @@ function html(title, body, { status = 200, bar = '', setCookies = [] } = {}) {
   setCookies.forEach(c => headers.append('set-cookie', c));
   return new Response(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080A0E"><meta name="robots" content="noindex, nofollow">
-<title>${esc(title)} | DevLounge Staff</title><link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="stylesheet" href="/staff.css"></head>
+<title>${esc(title)} | DevLounge Staff</title><link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="manifest" href="/staff.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="stylesheet" href="/staff.css"></head>
 <body><div class="stage">${RIBBON}${bar}<main class="center">${body}</main></div></body></html>`, { status, headers });
 }
 
@@ -88,7 +89,8 @@ async function authorize(ctx, request) {
     console.error('staff role check failed', e.message);
     return { state: 'unavailable' };
   }
-  const identity = member && resolveStaff(member.roles ?? [], ctx.staff);
+  const teams = member ? await teamsOf(ctx, session.discord_id, member.roles) : [];
+  const identity = member && resolveStaff(member.roles ?? [], ctx.staff, teams);
   if (!identity?.authorized) {
     await ctx.db.exec('DELETE FROM staff_sessions WHERE user_id=(SELECT id FROM users WHERE discord_id=?)', [session.discord_id]);
     return { state: 'denied', setCookies: [clear(STAFF_COOKIE)] };
@@ -106,7 +108,7 @@ async function authorize(ctx, request) {
   return {
     state: 'ok', csrf: session.csrf_token, titles: identity.titles, setCookies, view,
     titleLine: identity.titles.length ? joinNatural(identity.titles.map(t => t.label)) : 'DevLounge staff',
-    principal: principalFrom(identity, { id, ...view }, { managementIds: ctx.config.managementUserIds }),
+    principal: principalFrom(identity, { id, ...view, roles: member.roles ?? [] }, { managementIds: ctx.config.managementUserIds }),
   };
 }
 

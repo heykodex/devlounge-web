@@ -82,7 +82,8 @@ async function perform(ctx, body) {
   }
 }
 
-export async function handleMarketApi(ctx, request) {
+/** One signed request from the bot: checks it, runs `perform(body)` and answers. Shared by every /internal page. */
+export async function signedApi(ctx, request, perform) {
   const secret = ctx.config.staffApiSecret;
   if (!secret) return reply({ error: 'Not configured.' }, 503);
   const raw = await request.text();
@@ -90,10 +91,11 @@ export async function handleMarketApi(ctx, request) {
   if (!Number.isFinite(ts) || Math.abs(ctx.now() - ts) > WINDOW || raw.length > 20000 || !same(sig, await sign(secret, `${ts}.${raw}`))) return reply({ error: 'Not allowed.' }, 401);
   let body;
   try { body = JSON.parse(raw); } catch { return reply({ error: 'Bad request.' }, 400); }
-  try { return reply({ ok: true, ...await perform(ctx, body) }); }
+  try { return reply({ ok: true, ...await perform(body) }); }
   catch (e) {
     if (e instanceof UserError) return reply({ ok: false, error: e.message }, 200);
-    console.error('marketplace api', e.stack ?? e.message);
+    console.error('internal api', e.stack ?? e.message);
     return reply({ ok: false, error: 'Something went wrong.' }, 500);
   }
 }
+export const handleMarketApi = (ctx, request) => signedApi(ctx, request, body => perform(ctx, body));

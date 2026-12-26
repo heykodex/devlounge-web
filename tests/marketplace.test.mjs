@@ -129,6 +129,30 @@ test('a failed Discord post is recorded, never reported as success, and can be r
   assert.equal(t.h.discord.posts.filter(x => x.method === 'POST' && x.channel === chanOf('LFD', 'scripter')).length, 1);
 });
 
+test('a forum channel gets a post of its own, and taking the listing down edits that post', async () => {
+  const t = await boot(), p = await t.member('other'), chan = chanOf('LFD', 'scripter');
+  const id = idOf(await p.post('/marketplace/new/lfd', lfd()));
+  const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'SENIOR'));
+  t.h.discord.failures.set(`POST /channels/${chan}/messages`, { status: 400, code: 50008 });
+  assert.equal((await mod.post(`/market/lfd/${id}/approve`)).flash, 'Approved and published.');
+  const thread = t.h.discord.posts.find(x => x.thread);
+  assert.equal(thread.body.name, 'Need a UI scripter'); assert.ok(thread.body.message.embeds[0].title);
+  await mod.post(`/market/lfd/${id}/remove`, { reason: 'No longer needed' });
+  assert.ok(t.h.discord.posts.some(x => x.method === 'PATCH' && x.channel === thread.id && x.body.embeds[0].description === 'This listing was removed.'));
+});
+
+test('listings approved before their channel was set up are posted by the hourly run, once', async () => {
+  const t = await boot(), p = await t.member('other'), chan = chanOf('LFD', 'scripter');
+  const id = idOf(await p.post('/marketplace/new/lfd', lfd()));
+  const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE'));
+  await mod.post(`/market/lfd/${id}/approve`);
+  const sent = () => t.h.discord.posts.filter(x => x.method === 'POST' && x.channel === chan).length;
+  assert.equal(sent(), 1);
+  await t.h.query("UPDATE marketplace_post_publications SET state='failed', channel_id='unset', message_id=NULL WHERE post_id=?", [id]);
+  await t.h.cron(); await t.h.cron();
+  assert.equal(sent(), 2);
+});
+
 test('staff permissions: non-staff are refused, and a take-over is Senior and above', async () => {
   const t = await boot(), p = await t.member('other');
   const id = idOf(await p.post('/marketplace/new/lfd', lfd()));
@@ -270,7 +294,7 @@ test('decisions and the audit trail are immutable', async () => {
 test('the sidebar shows the Marketplace section to its staff only, and the public pages work signed out', async () => {
   const t = await boot();
   const m = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE')), n = await t.staff(2, 'Nia', BASE);
-  assert.match((await m.get('/')).text, /Marketplace LFD Posts FH Posts Skill Applications Review History/);
+  assert.match((await m.get('/')).text, /Marketplace Announcements Chat LFD Posts FH Posts Skill Applications Review History/);
   assert.ok(!(await n.get('/')).text.includes('LFD Posts'));
   const html = await (await t.h.request('/marketplace')).text();
   assert.match(html, /Looking For Developers/); assert.match(html, /For Hire/); assert.match(html, /No listings yet/);
@@ -325,4 +349,15 @@ test('a badge earned after submitting is picked up when the listing is published
   const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE'));
   await mod.post(`/market/fh/${id}/approve`);
   assert.equal((await t.h.query('SELECT badges_json FROM marketplace_posts WHERE id=?', [id]))[0].badges_json, '["Contributed to 5M+ Visits"]');
+});
+
+test('the Market Rules are public, linked from the form, and replace the old Network pages', async () => {
+  const t = await boot(), res = await t.h.request('/marketplace/rules'), html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /<h1>Market Rules<\/h1>/); assert.match(html, /What isn’t allowed/); assert.doesNotMatch(html, /DevLounge Network|\*\*/);
+  for (const path of ['', '/policy', '/docs/tutorial']) {
+    const old = await t.h.request(`/cross-posting${path}`);
+    assert.equal(old.headers.get('location'), '/marketplace/rules');
+  }
+  assert.match((await (await t.member('other')).get('/marketplace/new/lfd')).html, /href="\/marketplace\/rules">Market Rules/);
 });

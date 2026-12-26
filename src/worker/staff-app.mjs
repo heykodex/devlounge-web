@@ -17,9 +17,16 @@ import { routes as qotdRoutes } from './staff-qotd.mjs';
 import { routes as winnerRoutes } from './staff-winners.mjs';
 import { routes as blogRoutes } from './staff-blog.mjs';
 import { routes as approvalRoutes } from './staff-approval.mjs';
+import { routes as ticketRoutes } from './staff-tickets.mjs';
+import { routes as announcementRoutes } from './staff-announcements.mjs';
+import { routes as chatRoutes } from './staff-chat.mjs';
+import { routes as notifySettingsRoutes } from './staff-notify-settings.mjs';
+import { GIF_HOSTS, routes as gifRoutes } from './staff-gifs.mjs';
+import { routes as emojiRoutes } from './staff-emoji.mjs';
+import { pushApi } from './staff-delivery.mjs';
 import { routes as marketRoutes } from './staff-marketplace.mjs';
 
-export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes, ...appealRoutes, ...marketRoutes];
+export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes, ...appealRoutes, ...marketRoutes, ...ticketRoutes, ...announcementRoutes, ...chatRoutes, ...notifySettingsRoutes, ...gifRoutes, ...emojiRoutes];
 export const registerRoutes = more => ROUTES.push(...more);
 
 export const knownPath = path => ROUTES.some(r => r[0] === 'GET' && matcher(r[1]).test(path));
@@ -27,7 +34,7 @@ const compile = pattern => new RegExp(`^${pattern.replace(/:(\w+)/g, '(?<$1>[^/]
 const compiled = new Map();
 const matcher = pattern => compiled.get(pattern) ?? compiled.set(pattern, compile(pattern)).get(pattern);
 
-const csp = markdown => `default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data: https://cdn.discordapp.com${markdown ? ' https:' : ''}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
+const csp = (markdown, gifs) => `default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; img-src 'self' data: https://cdn.discordapp.com${markdown ? ' https:' : gifs ? ` ${GIF_HOSTS}` : ''}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
 
 /** Pull out the person's one-time message, if any. */
 function takeFlash(request) {
@@ -46,6 +53,14 @@ export async function dashboard(ctx, request, url, who) {
     if (source.length > 60000) return withCookies(new Response('Too long', { status: 413, headers }));
     headers.set('content-type', 'text/html; charset=utf-8');
     return withCookies(new Response(renderMarkdown(source), { headers }));
+  }
+
+  // Push notifications: from the settings page and from the browser's own background script.
+  if (path === '/api/push' && method === 'POST') {
+    if (request.headers.get('origin') !== ctx.config.staffUrl || !request.headers.get('content-type')?.startsWith('application/json')) return withCookies(new Response('Forbidden', { status: 403, headers }));
+    const input = await request.json().catch(() => null);
+    const { status = 200, body } = await pushApi(ctx, p.id, { action: input?.action, endpoint: input?.endpoint });
+    return withCookies(Response.json(body, { status, headers }));
   }
 
   let route, params;
@@ -93,7 +108,7 @@ async function render(ctx, who, v, url, request, headers, _unused, c = null) {
   c.unread = unread; c.open = Number(open.n);
   const page = layout(c, v);
   headers.set('content-type', 'text/html; charset=utf-8');
-  headers.set('content-security-policy', csp(page.markdown));
+  headers.set('content-security-policy', csp(page.markdown, /^\/team\/[a-z-]+\/chat$/.test(url.pathname.replace(/\/$/, ''))));
   if (c.flash) headers.append('set-cookie', cookie(FLASH, '', 0));
   return new Response(request.method === 'HEAD' ? null : page.html, { status: page.status, headers });
 }

@@ -10,7 +10,7 @@ const out = mkdtempSync(join(tmpdir(), 'devlounge-'));
 const invite = 'https://discord.gg/testinvite';
 const env = { ...process.env, OUT_DIR: out, DISCORD_INVITE_URL: invite };
 const read = f => readFileSync(join(out, f), 'utf8');
-const pages = ['index.html', 'privacy.html', 'terms.html', '404.html'];
+const pages = ['index.html', 'privacy.html', 'terms.html', 'scams.html', '404.html'];
 const hrefs = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
 
 before(() => execFileSync('node', ['scripts/build.mjs', '--strict'], { cwd: root, env }));
@@ -23,9 +23,11 @@ test('homepage has every required headline', () => {
 });
 
 test('all eight features are present in order', () => {
-  const names = [...read('index.html').matchAll(/<span class="num">(\d\d)<\/span><h3>(.*?)<\/h3>/g)].map(m => `${m[1]} ${m[2]}`);
-  assert.deepEqual(names, ['01 Developer Matchmaking', '02 Hiring Marketplace', '03 DevLounge Shop', '04 Developer Portfolios',
-    '05 Team Recruitment', '06 Community Events', '07 Developer Showcase', '08 Trust &amp; Safety']);
+  const html = read('index.html'), start = html.indexOf('id="features"'), end = html.indexOf('class="market"');
+  const names = [...html.slice(start, end).matchAll(/<article class="f [^"]*">.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
+  assert.deepEqual(names, ['Developer Matchmaking', 'Hiring Marketplace', 'DevLounge Shop', 'Developer Portfolios',
+    'Team Recruitment', 'Community Events', 'Developer Showcase', 'Trust &amp; Safety']);
+  assert.doesNotMatch(html, /class="num"|hero-kicker/); // no eyebrows or numbering above headings
 });
 
 test('no unfilled placeholders or template tags', () => {
@@ -34,9 +36,9 @@ test('no unfilled placeholders or template tags', () => {
 
 test('every link goes somewhere real', () => {
   for (const p of pages) for (const href of hrefs(read(p))) {
-    if (href.startsWith('https://') || href === '/signup' || href === '/marketplace') continue; // rendered by the Worker
+    if (href.startsWith('https://') || href === '/signup' || href === '/marketplace' || href.startsWith('/tickets')) continue; // rendered by the Worker
     const [path, hash] = href.split('#');
-    const target = path === '' ? p : path === '/' ? 'index.html' : path.slice(1);
+    const target = path === '' ? p : path === '/' ? 'index.html' : path === '/scams' ? 'scams.html' : path.slice(1);
     assert.ok(existsSync(join(out, target)), `${p}: ${href}`);
     if (hash) assert.match(read(target), new RegExp(`id="${hash}"`), `${p}: ${href}`);
   }

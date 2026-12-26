@@ -20,7 +20,7 @@ const out = resolve(root, process.env.OUT_DIR || 'dist');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'src/assets'), join(out, 'assets'), { recursive: true });
-for (const f of ['styles.css', 'network.css', 'marketplace.css', 'app.js', 'staff.css', 'staff-app.css', 'staff.js', 'appeals.css', 'appeals.js']) cpSync(join(root, 'src', f), join(out, f));
+for (const f of ['styles.css', 'marketplace.css', 'app.js', 'staff.css', 'staff-app.css', 'staff.js', 'appeals.css', 'appeals.js', 'tickets.css', 'chat.js', 'room.js', 'picker.js', 'emoji.js', 'push.js', 'staff-sw.js', 'staff.webmanifest']) cpSync(join(root, 'src', f), join(out, f));
 
 const fill = (html, vars) => html
   .replace(/\{\{> (\w+)\}\}/g, (_, name) => fill(read(`src/partials/${name}.html`), vars))

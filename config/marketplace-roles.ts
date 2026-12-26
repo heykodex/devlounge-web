@@ -65,25 +65,28 @@ export const BADGE_ROLES = {
   FAMOUS_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Contributed to 5M+ Visits" }, // the "Famous Developer" role
 } as const;
 
-/** Where approved listings are posted: 14 separate channels. Paste each channel's own ID. */
+/**
+ * Where approved listings are posted. Text and forum channels both work. Every line is its own channel: today all LFD categories
+ * share one channel and all FH categories share another, so to split one out, paste that category's own channel ID on its line.
+ */
 export const LISTING_CHANNELS = {
   LFD: {
-    "scripter": "CONFIGURE_CHANNEL_ID", // #lfd-scripter
-    "ui": "CONFIGURE_CHANNEL_ID", // #lfd-ui
-    "vfx": "CONFIGURE_CHANNEL_ID", // #lfd-vfx
-    "sfx": "CONFIGURE_CHANNEL_ID", // #lfd-sfx
-    "modeler": "CONFIGURE_CHANNEL_ID", // #lfd-modeler
-    "programmer": "CONFIGURE_CHANNEL_ID", // #lfd-programmer
-    "ugc-maker": "CONFIGURE_CHANNEL_ID", // #lfd-ugc-maker
+    "scripter": "1583575780515127490", // #lfd-scripter
+    "ui": "1583575780515127490", // #lfd-ui
+    "vfx": "1583575780515127490", // #lfd-vfx
+    "sfx": "1583575780515127490", // #lfd-sfx
+    "modeler": "1583575780515127490", // #lfd-modeler
+    "programmer": "1583575780515127490", // #lfd-programmer
+    "ugc-maker": "1583575780515127490", // #lfd-ugc-maker
   },
   FH: {
-    "scripter": "CONFIGURE_CHANNEL_ID", // #fh-scripter
-    "ui": "CONFIGURE_CHANNEL_ID", // #fh-ui
-    "vfx": "CONFIGURE_CHANNEL_ID", // #fh-vfx
-    "sfx": "CONFIGURE_CHANNEL_ID", // #fh-sfx
-    "modeler": "CONFIGURE_CHANNEL_ID", // #fh-modeler
-    "programmer": "CONFIGURE_CHANNEL_ID", // #fh-programmer
-    "ugc-maker": "CONFIGURE_CHANNEL_ID", // #fh-ugc-maker
+    "scripter": "1586188119542210641", // #fh-scripter
+    "ui": "1586188119542210641", // #fh-ui
+    "vfx": "1586188119542210641", // #fh-vfx
+    "sfx": "1586188119542210641", // #fh-sfx
+    "modeler": "1586188119542210641", // #fh-modeler
+    "programmer": "1586188119542210641", // #fh-programmer
+    "ugc-maker": "1586188119542210641", // #fh-ugc-maker
   },
 } as const;
 
