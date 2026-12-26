@@ -72,28 +72,28 @@ export const BADGE_ROLES = {
 export const LISTING_CHANNELS = {
   LFD: {
     "scripter": "1586270243989495919", // #lfd-scripter
-    "ui": "1583575780515127490", // #lfd-ui
-    "vfx": "1583575780515127490", // #lfd-vfx
-    "sfx": "1583575780515127490", // #lfd-sfx
-    "modeler": "1583575780515127490", // #lfd-modeler
-    "programmer": "1583575780515127490", // #lfd-programmer
-    "ugc-maker": "1583575780515127490", // #lfd-ugc-maker
+    "ui": "1586357936035463319", // #lfd-ui
+    "vfx": "1586358064813047808", // #lfd-vfx
+    "sfx": "1586358064813047808", // #lfd-sfx
+    "modeler": "1586358213765234779", // #lfd-modeler
+    "programmer": "1586359076676173834", // #lfd-programmer
+    "ugc-maker": "1586358064813047808", // #lfd-ugc-maker
   },
   FH: {
-    "scripter": "1586188119542210641", // #fh-scripter
-    "ui": "1586188119542210641", // #fh-ui
-    "vfx": "1586188119542210641", // #fh-vfx
-    "sfx": "1586188119542210641", // #fh-sfx
-    "modeler": "1586188119542210641", // #fh-modeler
-    "programmer": "1586188119542210641", // #fh-programmer
-    "ugc-maker": "1586188119542210641", // #fh-ugc-maker
+    "scripter": "1586361318011699331", // #fh-scripter
+    "ui": "1586362628672851989", // #fh-ui
+    "vfx": "1586364107429515455", // #fh-vfx
+    "sfx": "1586364107429515455", // #fh-sfx
+    "modeler": "1586362683538804796", // #fh-modeler
+    "programmer": "1586362723829293167", // #fh-programmer
+    "ugc-maker": "1586364107429515455", // #fh-ugc-maker
   },
 } as const;
 
 /** #posting-logs: a record of every skill decision. Evidence is deleted only after the record is posted. */
-export const POSTING_LOGS_CHANNEL_ID = "CONFIGURE_CHANNEL_ID";
+export const POSTING_LOGS_CHANNEL_ID = "1586357429787037788";
 /** Optional: where Marketplace Staff are told about new submissions and reports. */
-export const MARKETPLACE_STAFF_CHANNEL_ID = "CONFIGURE_CHANNEL_ID";
+export const MARKETPLACE_STAFF_CHANNEL_ID = "1586365015534076031";
 
 /**
  * What each Marketplace Staff rank may do. Administrators and management can do everything.
