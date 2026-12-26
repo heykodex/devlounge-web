@@ -17,24 +17,78 @@ export const SKILLS = [
 
 export const TIERS = ["Starter", "Evolving", "Master"] as const;
 
-const tiers = () => ({ STARTER: "CONFIGURE_ROLE_ID", EVOLVING: "CONFIGURE_ROLE_ID", MASTER: "CONFIGURE_ROLE_ID" });
-
-/** One Discord role per skill and tier. */
+/** One Discord role per skill and tier: 21 separate roles. Paste each role's own ID. */
 export const SKILL_ROLES = {
-  scripter: tiers(),
-  ui: tiers(),
-  vfx: tiers(),
-  sfx: tiers(),
-  modeler: tiers(),
-  programmer: tiers(),
-  "ugc-maker": tiers(),
+  "scripter": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter Scripter
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Scripter
+    MASTER: "CONFIGURE_ROLE_ID", // Master Scripter
+  },
+  "ui": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter UI Designer
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving UI Designer
+    MASTER: "CONFIGURE_ROLE_ID", // Master UI Designer
+  },
+  "vfx": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter VFX Designer
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving VFX Designer
+    MASTER: "CONFIGURE_ROLE_ID", // Master VFX Designer
+  },
+  "sfx": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter SFX Designer
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving SFX Designer
+    MASTER: "CONFIGURE_ROLE_ID", // Master SFX Designer
+  },
+  "modeler": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter Modeler
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Modeler
+    MASTER: "CONFIGURE_ROLE_ID", // Master Modeler
+  },
+  "programmer": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter Programmer
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Programmer
+    MASTER: "CONFIGURE_ROLE_ID", // Master Programmer
+  },
+  "ugc-maker": {
+    STARTER: "CONFIGURE_ROLE_ID", // Starter UGC Maker
+    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving UGC Maker
+    MASTER: "CONFIGURE_ROLE_ID", // Master UGC Maker
+  },
 } as const;
 
-/** One channel for every category. To give a category its own channel, write { ...everywhere("ID"), scripter: "OTHER_ID" }. */
-const everywhere = (id: string) => Object.fromEntries(SKILLS.map(s => [s.slug, id])) as Record<(typeof SKILLS)[number]["slug"], string>;
+/**
+ * Badges shown on every For Hire listing by someone who holds the role. Checked when the listing is submitted and again when
+ * it is published. `label` is exactly what is shown.
+ */
+export const BADGE_ROLES = {
+  TRUSTED_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Trusted Developer" }, // the "Trusted Developer" role
+  FAMOUS_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Contributed to 5M+ Visits" }, // the "Famous Developer" role
+} as const;
 
-/** Where approved listings are posted. Text and forum channels both work. */
-export const LISTING_CHANNELS = { LFD: everywhere("1583575780515127490"), FH: everywhere("1586188119542210641") } as const;
+/**
+ * Where approved listings are posted. Text and forum channels both work. Every line is its own channel: today all LFD categories
+ * share one channel and all FH categories share another, so to split one out, paste that category's own channel ID on its line.
+ */
+export const LISTING_CHANNELS = {
+  LFD: {
+    "scripter": "1583575780515127490", // #lfd-scripter
+    "ui": "1583575780515127490", // #lfd-ui
+    "vfx": "1583575780515127490", // #lfd-vfx
+    "sfx": "1583575780515127490", // #lfd-sfx
+    "modeler": "1583575780515127490", // #lfd-modeler
+    "programmer": "1583575780515127490", // #lfd-programmer
+    "ugc-maker": "1583575780515127490", // #lfd-ugc-maker
+  },
+  FH: {
+    "scripter": "1586188119542210641", // #fh-scripter
+    "ui": "1586188119542210641", // #fh-ui
+    "vfx": "1586188119542210641", // #fh-vfx
+    "sfx": "1586188119542210641", // #fh-sfx
+    "modeler": "1586188119542210641", // #fh-modeler
+    "programmer": "1586188119542210641", // #fh-programmer
+    "ugc-maker": "1586188119542210641", // #fh-ugc-maker
+  },
+} as const;
 
 /** #posting-logs: a record of every skill decision. Evidence is deleted only after the record is posted. */
 export const POSTING_LOGS_CHANNEL_ID = "CONFIGURE_CHANNEL_ID";
