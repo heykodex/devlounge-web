@@ -5,6 +5,7 @@ import { esc, avatarUrl } from './web.mjs';
 import { resolveStaff, hasAccessRoles, joinNatural } from './staff-identity.mjs';
 import { principalFrom } from './staff-permissions.mjs';
 import { dashboard, knownPath } from './staff-app.mjs';
+import { teamsOf } from './staff-data.mjs';
 
 export const STAFF_COOKIE = '__Host-staff_session';
 const STATE_COOKIE = '__Host-staff_state';
@@ -13,7 +14,7 @@ const ABSOLUTE_TTL = 90 * 86400;  // and never more than 90 days in total
 const DAY = 86400;
 
 /** The only static files served on the staff host. */
-export const STATIC = new Set(['/staff.css', '/staff-app.css', '/staff.js', '/assets/logo.webp', '/assets/logo.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/assets/font.woff2']);
+export const STATIC = new Set(['/staff.css', '/staff-app.css', '/staff.js', '/chat.js', '/assets/logo.webp', '/assets/logo.png', '/assets/favicon.png', '/assets/apple-touch-icon.png', '/assets/font.woff2']);
 
 export function staffOrigin(env) {
   try {
@@ -106,7 +107,7 @@ async function authorize(ctx, request) {
   return {
     state: 'ok', csrf: session.csrf_token, titles: identity.titles, setCookies, view,
     titleLine: identity.titles.length ? joinNatural(identity.titles.map(t => t.label)) : 'DevLounge staff',
-    principal: principalFrom(identity, { id, ...view }, { managementIds: ctx.config.managementUserIds }),
+    principal: principalFrom(identity, { id, ...view }, { managementIds: ctx.config.managementUserIds, teams: await teamsOf(ctx, id, member.roles) }),
   };
 }
 

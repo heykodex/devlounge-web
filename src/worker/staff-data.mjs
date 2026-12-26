@@ -1,5 +1,5 @@
 /** Shared plumbing for every dashboard feature: audit entries, notifications, the staff directory. */
-import { DEPARTMENTS, rankIn, principalFrom, isAdmin } from './staff-permissions.mjs';
+import { DEPARTMENTS, rankIn, principalFrom, isAdmin, ticketTeams } from './staff-permissions.mjs';
 import { resolveStaff } from './staff-identity.mjs';
 
 /** A value is bound as a parameter, unless it is { sql } (an expression, used for ids created earlier in the same batch). */
@@ -22,12 +22,17 @@ export function notifyStmt(userId, kind, title, body, link, dedupeKey, now) {
     [userId, kind, title, body, ...la, ...da, now]];
 }
 
+/** The teams someone was put in with Clover's /staff command, directly or through a role. */
+export const teamsOf = async (ctx, userId, roleIds = []) => (await ctx.db.all(
+  "SELECT DISTINCT team FROM staff_teams WHERE (subject_type='user' AND subject_id=?) OR (subject_type='role' AND subject_id IN (SELECT value FROM json_each(?)))",
+  [userId, JSON.stringify(roleIds)])).map(r => r.team);
+
 /** Records the visit and says whether the welcome screen is due. */
 export async function touchActivity(ctx, p, hours) {
   const now = ctx.now();
   const row = await ctx.db.one('SELECT last_seen_at FROM staff_activity WHERE user_id=?', [p.id]);
   const welcome = !row || now - row.last_seen_at >= hours * 3600;
-  const departments = JSON.stringify([...Object.keys(DEPARTMENTS).filter(d => rankIn(p, d) > 0), ...(Number(p.ranks?.MARKETPLACE_STAFF) > 0 || isAdmin(p) ? ['marketplace'] : [])]);
+  const departments = JSON.stringify([...new Set([...Object.keys(DEPARTMENTS).filter(d => rankIn(p, d) > 0), ...(Number(p.ranks?.MARKETPLACE_STAFF) > 0 || isAdmin(p) ? ['marketplace'] : []), ...ticketTeams(p)])]);
   await ctx.db.exec(
     `INSERT INTO staff_activity (user_id, name, avatar, departments, first_seen_at, last_seen_at, last_welcome_at) VALUES (?,?,?,?,?,?,?)
      ON CONFLICT(user_id) DO UPDATE SET name=excluded.name, avatar=excluded.avatar, departments=excluded.departments, last_seen_at=excluded.last_seen_at,

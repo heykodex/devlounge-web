@@ -9,6 +9,8 @@ The moderation bot that creates the records lives in [`heykodex/loungebot`](http
 | `/` | Landing page, privacy policy and terms |
 | `/signup`, `/history` | Sign in with Discord and see your own warnings, mutes and bans |
 | `/modlogs/<id>` | A private modlog, readable by anyone holding its random link. Staff see notes and edit history too |
+| `/tickets` | Private chat with staff. Members open one here or with Clover in Discord; staff answer in the staff portal under Support |
+| `/scams` | Scam awareness: common scams, what to do, videos and official guides |
 | `staff.<your domain>` | Staff portal: Discord login, live department and rank. See [docs/SETUP.md](docs/SETUP.md) |
 
 Deploy it from this repository by following [docs/SETUP.md](docs/SETUP.md). No domain is needed to start.
@@ -66,6 +68,7 @@ The rules at `/marketplace/rules` are in `market-rules.mjs`. LoungeBot's `/marke
 - A decision is Accepted or Rejected (a rejection needs an explanation). Accepting can lift the original action, but only for someone with a moderation rank, with an explicit confirmation box, through LoungeBot's existing `edit` + `revoke`, so the original record stays and is marked lifted. Nothing is lifted automatically.
 - Members get a portal notification and a Discord DM with a link (the DM never contains the message text). Failed DMs are retried hourly for a day; members with closed DMs still see the notification in the portal.
 - Messages, evidence, assignments, decisions and the audit trail are append-only (database triggers). The ticket page updates by polling every 8 seconds.
+- Tickets: who handles each kind is `TICKET_TEAMS` in `src/worker/staff-permissions.mjs`; the questions are in `src/worker/tickets-data.mjs` (Clover shows the same ones). Optional variable `TICKETS_CHANNEL_ID` posts "new ticket" to a private staff channel, without what it says.
 - Optional variable `APPEALS_CHANNEL_ID` posts "new appeal" pings (no appeal text) to a staff channel. `APPEAL_URL` overrides the default host.
 
 What's in the dashboard (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/roadmap/STAFF_DASHBOARD.md)):

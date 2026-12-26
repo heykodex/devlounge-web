@@ -10,7 +10,7 @@ const out = mkdtempSync(join(tmpdir(), 'devlounge-'));
 const invite = 'https://discord.gg/testinvite';
 const env = { ...process.env, OUT_DIR: out, DISCORD_INVITE_URL: invite };
 const read = f => readFileSync(join(out, f), 'utf8');
-const pages = ['index.html', 'privacy.html', 'terms.html', '404.html'];
+const pages = ['index.html', 'privacy.html', 'terms.html', 'scams.html', '404.html'];
 const hrefs = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
 
 before(() => execFileSync('node', ['scripts/build.mjs', '--strict'], { cwd: root, env }));
@@ -34,9 +34,9 @@ test('no unfilled placeholders or template tags', () => {
 
 test('every link goes somewhere real', () => {
   for (const p of pages) for (const href of hrefs(read(p))) {
-    if (href.startsWith('https://') || href === '/signup' || href === '/marketplace') continue; // rendered by the Worker
+    if (href.startsWith('https://') || href === '/signup' || href === '/marketplace' || href.startsWith('/tickets')) continue; // rendered by the Worker
     const [path, hash] = href.split('#');
-    const target = path === '' ? p : path === '/' ? 'index.html' : path.slice(1);
+    const target = path === '' ? p : path === '/' ? 'index.html' : path === '/scams' ? 'scams.html' : path.slice(1);
     assert.ok(existsSync(join(out, target)), `${p}: ${href}`);
     if (hash) assert.match(read(target), new RegExp(`id="${hash}"`), `${p}: ${href}`);
   }

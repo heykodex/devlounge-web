@@ -17,9 +17,10 @@ import { routes as qotdRoutes } from './staff-qotd.mjs';
 import { routes as winnerRoutes } from './staff-winners.mjs';
 import { routes as blogRoutes } from './staff-blog.mjs';
 import { routes as approvalRoutes } from './staff-approval.mjs';
+import { routes as ticketRoutes } from './staff-tickets.mjs';
 import { routes as marketRoutes } from './staff-marketplace.mjs';
 
-export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes, ...appealRoutes, ...marketRoutes];
+export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes, ...appealRoutes, ...marketRoutes, ...ticketRoutes];
 export const registerRoutes = more => ROUTES.push(...more);
 
 export const knownPath = path => ROUTES.some(r => r[0] === 'GET' && matcher(r[1]).test(path));

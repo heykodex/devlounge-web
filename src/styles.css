@@ -215,7 +215,7 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 .footer h2{font-size:1.05rem;margin-bottom:.8rem}
 .footer p{color:var(--muted);max-width:22rem;margin-block:.6rem}
 .footer p.fine{max-width:none}
-.footer nav a,.footer h2+p+a{display:block;color:#d5dbe6;text-decoration:none;padding:.25rem 0}
+.footer nav a,.footer h2+p~a{display:block;color:#d5dbe6;text-decoration:none;padding:.25rem 0}
 .footer a:hover{color:var(--sky)}
 
 .doc{max-width:46rem;padding-block:8rem 5rem}.doc h1{font-size:clamp(2.4rem,6vw,4rem);margin-bottom:1.5rem}.doc h2{font-size:1.4rem;margin:2rem 0 .5rem}.doc p{color:#c3cbd9;margin-top:.8rem}
@@ -297,3 +297,9 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 .items li a{display:flex;flex-direction:column;padding:.8rem 1rem;border:1px solid #26334a;border-radius:10px;margin-bottom:.6rem;text-decoration:none;color:inherit}.items small{color:var(--muted)}
 .prize{font-size:1.5rem;font-weight:700;animation:pop .6s ease-out}@keyframes pop{from{transform:scale(.7);opacity:0}}@media(prefers-reduced-motion:reduce){.prize{animation:none}}
 .notice-bar{background:#0f2a4d;border:1px solid #1f5fb0;border-radius:10px;padding:.6rem 1rem;margin:1rem 0}
+.safe .lede{font-size:1.15rem}.safe-go{display:flex;flex-wrap:wrap;gap:1rem;padding-bottom:.6rem}.doc.safe h3{font-size:1.08rem;margin:1.5rem 0 .3rem}.doc.safe h2{font-size:1.6rem;margin-top:3rem}
+.safe ol,.flags{padding-left:1.3rem;color:#c3cbd9}.safe ol li,.flags li{margin-top:.45rem}.flags li::marker{color:#ff6b81}
+.scams{margin-top:1rem;border:1px solid var(--line);border-radius:8px;overflow:hidden}.scams details+details{border-top:1px solid var(--line)}.scams summary{padding:.95rem 1.2rem;font-weight:800;cursor:pointer}.scams summary:hover,.scams [open] summary{background:var(--panel)}.doc .scams p{margin:0;padding:.2rem 1.2rem .8rem;background:var(--panel)}.doc .scams .do b{display:block;color:#fff}
+.cards{list-style:none;display:grid;gap:.7rem;margin-top:1rem}.cards a{display:grid;gap:.15rem;padding:.95rem 1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:#c3cbd9;text-decoration:none}.cards a:hover{border-color:var(--blue)}.cards b{color:#fff}.cards small{color:var(--muted)}
+.safe-go{padding-top:.8rem}.soon-tag+h1{margin-top:.9rem}
+@media(max-width:560px){.connect-card{flex-wrap:wrap}.connect-card .btn{white-space:nowrap}}

@@ -68,10 +68,10 @@ Use **Report Post** in Discord or **Report this listing** on the website. Don’
 
 Depending on how serious it is, staff can reject or remove your listing, or warn, mute or ban you in DevLounge. Serious cases, such as scams, threats or malware, can go straight to a ban.
 
-If your listing is rejected, you’re told why. If you think staff got it wrong, open a ticket in the DevLounge Discord server.
+If your listing is rejected, you’re told why. If you think staff got it wrong, [open a ticket](/tickets/new/market).
 
 ## 7. Changes
 
-We may update these rules as the Marketplace grows. Questions? Open a ticket in the DevLounge Discord server.
+We may update these rules as the Marketplace grows. Questions? [Open a ticket](/tickets/new/market).
 `;
 export const rulesHtml = renderMarkdown(RULES);
