@@ -61,6 +61,7 @@ export const SKILL_ROLES = {
  * it is published. `label` is exactly what is shown.
  */
 export const BADGE_ROLES = {
+  VERIFIED_DEVELOPER: { role: "1334299519751295108", label: "Verified Developer" }, // the "Verified Developer" role
   TRUSTED_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Trusted Developer" }, // the "Trusted Developer" role
   FAMOUS_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Contributed to 5M+ Visits" }, // the "Famous Developer" role
 } as const;
@@ -91,7 +92,7 @@ export const LISTING_CHANNELS = {
 } as const;
 
 /** #posting-logs: a record of every skill decision. Evidence is deleted only after the record is posted. */
-export const POSTING_LOGS_CHANNEL_ID = "CONFIGURE_CHANNEL_ID";
+export const POSTING_LOGS_CHANNEL_ID = "1586357429787037788";
 /** Optional: where Marketplace Staff are told about new submissions and reports. */
 export const MARKETPLACE_STAFF_CHANNEL_ID = "CONFIGURE_CHANNEL_ID";
 
