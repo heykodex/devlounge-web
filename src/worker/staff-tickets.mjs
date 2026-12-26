@@ -131,8 +131,8 @@ async function release(c, t) {
 async function assign(c, t) {
   const { ctx, p } = c, id = String(c.form.get('to') ?? ''), now = ctx.now();
   const member = /^\d{17,20}$/.test(id) && await ctx.discord.getMember(ctx.config.guildId, id); // their roles right now, not when the list was made
-  const identity = member && resolveStaff(member.roles ?? [], ctx.staff);
-  const them = identity?.authorized && principalFrom(identity, { id }, { managementIds: ctx.config.managementUserIds, teams: await teamsOf(ctx, id, member.roles) });
+  const identity = member && resolveStaff(member.roles ?? [], ctx.staff, await teamsOf(ctx, id, member.roles));
+  const them = identity?.authorized && principalFrom(identity, { id }, { managementIds: ctx.config.managementUserIds });
   if (!them || !ticketRank(them, t.category)) throw new UserError('That person can’t handle this kind of ticket.');
   const name = (await ctx.db.one('SELECT name FROM staff_activity WHERE user_id=?', [id]))?.name ?? member.user?.global_name ?? member.user?.username ?? id;
   await apply(c, t, 'assigned_to=?, assigned_name=?', [id, name], [audit(t.id, me(p), 'ticket.given', { to: id }, now), ...(id === p.id ? [] : staffNotices(t, [{ user_id: id }], 'You were given a ticket', `${p.name} gave you “${t.subject}”.`, now))]);

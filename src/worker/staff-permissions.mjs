@@ -24,7 +24,6 @@ export function principalFrom(identity, { id, name, avatar }, settings = {}) {
     assignMin: RANK_VALUE[settings.assignMin ?? ASSIGN_TASKS_MIN_RANK],
     approveMin: RANK_VALUE[settings.approveMin ?? APPROVE_MIN_RANK],
     moderationRanks: settings.moderationRanks ?? MODERATION_RANKS,
-    teams: new Set(settings.teams ?? []),
   };
 }
 
@@ -54,10 +53,19 @@ export const appealsAccess = p => appealsFull(p) || rankIn(p, 'moderator') >= 1;
  */
 export const TICKET_TEAMS = { help: ['support', 'moderator'], scam: ['scam', 'moderator'], report: ['moderator'], market: ['marketplace', 'moderator'], partner: [], staff: [] };
 export const ticketsFull = p => p.managementIds.includes(p.id) || isAdmin(p) || p.access.has('EQUITY');
-const TEAM_RANK = { support: p => (p.teams.has('support') ? RANK_VALUE.BASE : 0), moderator: p => p.ranks.MODERATOR ?? 0, scam: p => p.ranks.SCAM_ASSISTANCE ?? 0, marketplace: p => p.ranks.MARKETPLACE_STAFF ?? 0 };
+const TEAM_RANK = { support: p => p.ranks.SUPPORT ?? 0, moderator: p => p.ranks.MODERATOR ?? 0, scam: p => p.ranks.SCAM_ASSISTANCE ?? 0, marketplace: p => p.ranks.MARKETPLACE_STAFF ?? 0 };
 /** 0 means no access. Seniors also see tickets that someone else took. */
 export const ticketRank = (p, cat) => (ticketsFull(p) ? RANK_VALUE.HEAD : Math.max(0, ...TICKET_TEAMS[cat].map(t => TEAM_RANK[t](p))));
 export const ticketsAccess = p => Object.keys(TICKET_TEAMS).some(cat => ticketRank(p, cat) > 0);
+/** Teams with an announcements page. Their head writes them, and so do administrators, founders and management. */
+export const ANNOUNCE_TEAMS = {
+  moderator: { role: 'MODERATOR', name: 'Moderator' }, event: { role: 'EVENT_ORGANIZER', name: 'Event Team' },
+  support: { role: 'SUPPORT', name: 'Support' }, marketplace: { role: 'MARKETPLACE_STAFF', name: 'Marketplace' },
+};
+const rankOnTeam = (p, team) => (Object.hasOwn(ANNOUNCE_TEAMS, team) ? p.ranks[ANNOUNCE_TEAMS[team].role] ?? 0 : null);
+export const canAnnounce = (p, team) => rankOnTeam(p, team) !== null && (rankOnTeam(p, team) >= RANK_VALUE.HEAD || ticketsFull(p));
+export const canReadAnnouncements = (p, team) => rankOnTeam(p, team) !== null && (rankOnTeam(p, team) >= 1 || hasGlobalView(p) || ticketsFull(p));
+
 /** The names this person's activity is saved under, so new tickets can notify the right people. */
 export const ticketTeams = p => [...Object.keys(TEAM_RANK).filter(t => TEAM_RANK[t](p) > 0), ...(ticketsFull(p) ? ['admin'] : [])];
 
@@ -73,12 +81,16 @@ export function moderationRank(p) {
 export function navFor(p) {
   const sections = [{ id: 'staff', title: 'DevLounge Staff', items: [
     { id: 'tasks', label: 'Assigned Tasks', href: '/' }, { id: 'documents', label: 'Documents', href: '/documents' }] }];
-  if (ticketsAccess(p)) sections.push({ id: 'support', title: 'Support', items: [{ id: 'tickets', label: 'Tickets', href: '/tickets' }] });
+  const news = team => (canReadAnnouncements(p, team) ? [{ id: `news-${team}`, label: 'Announcements', href: `/team/${team}/announcements` }] : []);
+  const support = [...(ticketsAccess(p) ? [{ id: 'tickets', label: 'Tickets', href: '/tickets' }] : []), ...news('support')];
+  if (support.length) sections.push({ id: 'support', title: 'Support', items: support });
   const mod = [
+    ...news('moderator'),
     { id: 'commands', label: 'Commands', href: '/mod/commands' }, { id: 'modlogs', label: 'Modlogs', href: '/mod/modlogs' },
     ...(appealsAccess(p) ? [{ id: 'appeals-ban', label: 'Ban Appeals', href: '/mod/appeals/ban' }, { id: 'appeals-mute', label: 'Mute Appeals', href: '/mod/appeals/mute' }, { id: 'appeals-warn', label: 'Warning Appeals', href: '/mod/appeals/warn' }] : []),
     canAssign(p, 'moderator') && { id: 'assign-moderator', label: 'Assign Tasks', href: '/mod/assign' }].filter(Boolean);
   const ev = [
+    ...news('event'),
     { id: 'calendar', label: 'Event Calendar', href: '/event/calendar' }, { id: 'events', label: 'Events', href: '/event/events' },
     { id: 'qotds', label: 'QOTDs', href: '/event/qotds' }, { id: 'winners', label: 'Winner Log', href: '/event/winners' },
     { id: 'blog', label: 'Blog', href: '/event/blog' },
@@ -90,6 +102,7 @@ export function navFor(p) {
   if (top || mperm) {
     const history = top || mperm.history;
     sections.push({ id: 'marketplace', title: 'Marketplace', items: [
+      ...news('marketplace'),
       { id: 'm-lfd', label: 'LFD Posts', href: '/market/lfd' }, { id: 'm-fh', label: 'FH Posts', href: '/market/fh' }, { id: 'm-skills', label: 'Skill Applications', href: '/market/skills' },
       ...(history ? [{ id: 'm-history', label: 'Review History', href: '/market/history' }, { id: 'm-reports', label: 'Reports', href: '/market/reports' }] : [])] });
   }

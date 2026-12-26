@@ -89,7 +89,8 @@ async function authorize(ctx, request) {
     console.error('staff role check failed', e.message);
     return { state: 'unavailable' };
   }
-  const identity = member && resolveStaff(member.roles ?? [], ctx.staff);
+  const teams = member ? await teamsOf(ctx, session.discord_id, member.roles) : [];
+  const identity = member && resolveStaff(member.roles ?? [], ctx.staff, teams);
   if (!identity?.authorized) {
     await ctx.db.exec('DELETE FROM staff_sessions WHERE user_id=(SELECT id FROM users WHERE discord_id=?)', [session.discord_id]);
     return { state: 'denied', setCookies: [clear(STAFF_COOKIE)] };
@@ -107,7 +108,7 @@ async function authorize(ctx, request) {
   return {
     state: 'ok', csrf: session.csrf_token, titles: identity.titles, setCookies, view,
     titleLine: identity.titles.length ? joinNatural(identity.titles.map(t => t.label)) : 'DevLounge staff',
-    principal: principalFrom(identity, { id, ...view }, { managementIds: ctx.config.managementUserIds, teams: await teamsOf(ctx, id, member.roles) }),
+    principal: principalFrom(identity, { id, ...view }, { managementIds: ctx.config.managementUserIds }),
   };
 }
 
