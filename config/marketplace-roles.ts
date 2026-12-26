@@ -77,7 +77,7 @@ export const LISTING_CHANNELS = {
     "vfx": "1586358064813047808", // #lfd-vfx
     "sfx": "1586358064813047808", // #lfd-sfx
     "modeler": "1586358213765234779", // #lfd-modeler
-    "programmer": "1586359076676173834", // #lfd-programmer
+    "programmer": "1586358064813047808", // #looking-for-other
     "ugc-maker": "1586358064813047808", // #lfd-ugc-maker
   },
   FH: {
@@ -86,7 +86,7 @@ export const LISTING_CHANNELS = {
     "vfx": "1586364107429515455", // #fh-vfx
     "sfx": "1586364107429515455", // #fh-sfx
     "modeler": "1586362683538804796", // #fh-modeler
-    "programmer": "1586362723829293167", // #fh-programmer
+    "programmer": "1586364107429515455", // #other-for-hire
     "ugc-maker": "1586364107429515455", // #fh-ugc-maker
   },
 } as const;
