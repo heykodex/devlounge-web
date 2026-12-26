@@ -20,39 +20,39 @@ export const TIERS = ["Starter", "Evolving", "Master"] as const;
 /** One Discord role per skill and tier: 21 separate roles. Paste each role's own ID. */
 export const SKILL_ROLES = {
   "scripter": {
-    STARTER: "CONFIGURE_ROLE_ID", // Starter Scripter
-    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Scripter
-    MASTER: "CONFIGURE_ROLE_ID", // Master Scripter
+    STARTER: "1586365474546122752", // Starter Scripter
+    EVOLVING: "1586365871641862144", // Evolving Scripter
+    MASTER: "1586365906706104320", // Master Scripter
   },
   "ui": {
-    STARTER: "CONFIGURE_ROLE_ID", // Starter UI Designer
-    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving UI Designer
-    MASTER: "CONFIGURE_ROLE_ID", // Master UI Designer
+    STARTER: "1586383281081810954", // Starter UI Designer
+    EVOLVING: "1586383343581274215", // Evolving UI Designer
+    MASTER: "1586383259321770065", // Master UI Designer
   },
   "vfx": {
-    STARTER: "CONFIGURE_ROLE_ID", // Starter VFX Designer
-    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving VFX Designer
-    MASTER: "CONFIGURE_ROLE_ID", // Master VFX Designer
+    STARTER: "1586383454533197865", // Starter VFX Designer
+    EVOLVING: "1586383491086549173", // Evolving VFX Designer
+    MASTER: "1586383415631024138", // Master VFX Designer
   },
   "sfx": {
-    STARTER: "CONFIGURE_ROLE_ID", // Starter SFX Designer
-    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving SFX Designer
-    MASTER: "CONFIGURE_ROLE_ID", // Master SFX Designer
+    STARTER: "1586383577799594034", // Starter SFX Designer
+    EVOLVING: "1586383622787567770", // Evolving SFX Designer
+    MASTER: "1586383539400745111", // Master SFX Designer
   },
   "modeler": {
-    STARTER: "CONFIGURE_ROLE_ID", // Starter Modeler
-    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Modeler
-    MASTER: "CONFIGURE_ROLE_ID", // Master Modeler
+    STARTER: "1586383696519499899", // Starter Modeler
+    EVOLVING: "1586383729251582133", // Evolving Modeler
+    MASTER: "1586383653460643891", // Master Modeler
   },
   "programmer": {
-    STARTER: "CONFIGURE_ROLE_ID", // Starter Programmer
-    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving Programmer
-    MASTER: "CONFIGURE_ROLE_ID", // Master Programmer
+    STARTER: "1586383822964920524", // Starter Programmer
+    EVOLVING: "1586383876761067601", // Evolving Programmer
+    MASTER: "1586383761132752896", // Master Programmer
   },
   "ugc-maker": {
-    STARTER: "CONFIGURE_ROLE_ID", // Starter UGC Maker
-    EVOLVING: "CONFIGURE_ROLE_ID", // Evolving UGC Maker
-    MASTER: "CONFIGURE_ROLE_ID", // Master UGC Maker
+    STARTER: "1586383988900102396", // Starter UGC Maker
+    EVOLVING: "1586384028255256606", // Evolving UGC Maker
+    MASTER: "1586383930238701608", // Master UGC Maker
   },
 } as const;
 
