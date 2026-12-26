@@ -39,7 +39,7 @@ test('one at a time: a double click pings once, and pings that don’t exist are
 
 test('without a channel it stays in the portal; if Discord refuses, it is kept and can be sent again', async () => {
   const w = await start(), head = await w.as(1, 'Hana', BASE, d('MODERATOR', 'HEAD')), lead = await w.as(2, 'Lena', BASE, DH, d('EVENT_ORGANIZER', 'BASE'));
-  assert.match((await head.get(url('moderator'))).text, /isn't set up for these announcements/);
+  assert.match((await head.get(url('moderator'))).text, /has no channel for these announcements/);
   assert.match((await head.post(url('moderator'), { title: 'Mods', body: 'hello', ping: 'BASE' })).flash, /posted/); assert.equal(sent(w).length, 0);
   w.h.discord.failures.set(`POST /channels/${CHANNEL}/messages`, { status: 403, code: 50013 });
   assert.match((await lead.post(url('event'), { title: 'Later', body: 'hello' })).flash, /saved here/);
@@ -85,6 +85,7 @@ test('chat: write, live updates, deleting, and limits', async () => {
   const res = await b.post(at, { body: 'hello' }, { headers: { 'x-chat': '1' } }); assert.deepEqual(await res.json(), { ok: true });
   const page = await b.get(at); assert.doesNotMatch(page.html, /<img src=x>/); assert.equal((page.html.match(/class="msg staff"/g) ?? []).length, 1);
   const got = await (await a.get(`${at}/poll?after=1`)).json(); assert.deepEqual(got.messages.map(m => [m.name, m.type, m.body]), [['Ben', 'user', 'hello']]);
+  assert.match(got.messages[0].avatar, /^https:\/\/cdn\.discordapp\.com\//); assert.match(page.html, /<b><img src="https:\/\/cdn\.discordapp\.com\/[^"]+" width="22"/);
   assert.equal((await viewer.get(at)).status, 200); assert.equal((await viewer.post(at, { body: 'x' })).status, 403); assert.equal((await trial.post(at, { body: 'x' })).status, 403);
   assert.equal((await b.post(`${at}/1/delete`)).status, 404); assert.equal((await viewer.post(`${at}/1/delete`)).status, 404); assert.equal((await head.post('/team/event-trial/chat/1/delete')).status, 404, 'not from another room');
   assert.match((await b.post(`${at}/2/delete`)).flash, /deleted/); assert.match((await head.post(`${at}/1/delete`)).flash, /deleted/);
@@ -93,4 +94,26 @@ test('chat: write, live updates, deleting, and limits', async () => {
   for (let i = 0; i < 6; i++) await a.post(at, { body: `m${i}` });
   assert.match((await a.post(at, { body: 'one more' })).flash, /very fast/); w.h.advance(11); assert.match((await a.post(at, { body: 'ok' })).flash, /sent/);
   assert.match((await a.post(at, { body: '  ' })).flash, /required/);
+});
+
+test('DM them too: everyone once, the rest a minute later, and never people who left the team', async () => {
+  const w = await start(), minute = () => w.h.app.scheduled({ cron: '* * * * *' }, w.h.env, w.h.execution).then(() => w.h.settle()), url_ = url('moderator');
+  const head = await w.as(1, 'Hana', BASE, d('MODERATOR', 'HEAD')), mods = [];
+  for (let i = 0; i < 12; i++) w.h.advance(120), mods.push(await w.as(10 + i, `Mod${i}`, BASE, d('MODERATOR', 'BASE')));
+  const trial = await w.as(40, 'Tim', BASE, d('MODERATOR', 'TRIAL')), dms = () => w.h.discord.dms;
+  assert.match((await head.get(url_)).text, /messages the 12 people here/);
+  w.h.discord.members.set(mods[0].id, [BASE]); w.h.discord.closedDms.add(mods[1].id);
+  const before = w.h.discord.calls.length;
+  await head.post(url_, { title: 'Meeting', body: 'Tonight @everyone', dm: '1' });
+  assert.ok(w.h.discord.calls.length - before <= 30, 'room left for the database'); assert.equal(dms().length, 5);
+  await Promise.all([minute(), minute()]); await minute();
+  assert.deepEqual(dms().map(m => m.to).sort(), mods.slice(2).map(m => m.id).sort());
+  assert.ok(!dms().some(m => m.to === trial.id || m.to === head.id));
+  assert.match(dms()[0].embeds[0].title, /Moderator: Meeting/); assert.deepEqual(dms()[0].allowed_mentions, { parse: [] }); assert.match(dms()[0].components[0].components[0].url, /^https:\/\/staff\..*\/team\/moderator\/announcements#a1$/);
+  assert.match((await mods[2].get(url_)).text, /also as a DM/); assert.match((await mods[1].get('/notifications')).text, /Moderator: Meeting/);
+  // Discord is down: tried again, not lost
+  w.h.advance(121); w.h.discord.failures.set('POST /users/@me/channels', { status: 500, code: 0 });
+  await head.post(url_, { title: 'Two', body: 'x', dm: '1' }); const n = dms().length; w.h.discord.failures.clear(); await minute(); await minute();
+  assert.equal(dms().length, n + 10);
+  w.h.advance(121); await head.post(url_, { title: 'Three', body: 'no box' }); await minute(); assert.equal(dms().length, n + 10);
 });
