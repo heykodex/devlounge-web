@@ -405,8 +405,8 @@ test('the shipped config files have the shape the brief asks for', async () => {
   const access = (await import('../config/staff-roles.ts')).STAFF_ACCESS_ROLES;
   assert.deepEqual(Object.keys(access), ['BASE_STAFF', 'SENIOR_STAFF', 'INTERN', 'DEPARTMENT_HEAD', 'ADMINISTRATOR', 'EQUITY']);
   const dept = (await import('../config/department-roles.ts')).DEPARTMENT_ROLES;
-  assert.deepEqual(Object.keys(dept), DEPTS);
-  for (const k of DEPTS.slice(0, 5)) assert.deepEqual(Object.keys(dept[k]), ['TRIAL', 'BASE', 'SENIOR', 'HEAD'], k);
+  assert.deepEqual(Object.keys(dept).filter(k => k !== 'SUPPORT'), DEPTS);
+  for (const k of [...DEPTS.slice(0, 5), 'SUPPORT']) assert.deepEqual(Object.keys(dept[k]), ['TRIAL', 'BASE', 'SENIOR', 'HEAD'], k);
   assert.deepEqual(Object.keys(dept.CO_FOUNDER), ['BASE']);
   for (const v of [...Object.values(access), ...Object.values(dept).flatMap(Object.values)]) assert.match(v, /^(CONFIGURE_ROLE_ID|\d{17,20})$/);
 });

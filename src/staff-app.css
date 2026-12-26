@@ -174,3 +174,5 @@ input::file-selector-button{margin-right:.7rem;padding:.35rem .8rem;border:1px s
 .stack .checks label{display:flex;flex-direction:row;align-items:center;gap:.5rem;font-weight:600}
 .checks input{width:auto;margin:0}.checks small{flex-basis:100%;color:var(--muted)}
 .page .news{max-width:42rem;scroll-margin-top:5rem}.news h3{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem}.news form{margin-top:1rem}
+.thread.room{max-height:min(60vh,38rem);overflow-y:auto;border:1px solid var(--hair);border-radius:8px;padding:1rem;align-content:start}
+.room .msg form{margin-top:.25rem}.room .msg form button{background:none;border:0;padding:0;color:var(--dim);font:inherit;font-size:.75rem;cursor:pointer;text-decoration:underline}.room .msg form button:hover{color:#fff}

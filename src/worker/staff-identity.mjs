@@ -22,15 +22,18 @@ export const hasAccessRoles = config => Object.values(config.access).some(isRole
  * `roleIds` come from Discord, fetched server-side. Departments are resolved independently,
  * each to its single highest rank, and listed in config order. The Department Head role makes someone the head of every
  * team they are in, unless they are only a trial there. `teams` are the ones set with Clover's /staff command: that is how
- * people join Support, which has no ranks of its own.
+ * full members join Support.
  */
 export function resolveStaff(roleIds, config = defaultStaffConfig, teams = []) {
   const held = new Set(roleIds ?? []);
   const access = Object.entries(config.access).filter(([, id]) => isRoleId(id) && held.has(id)).map(([key]) => key);
   if (!access.length) return { authorized: false, titles: [], access: [] };
   const titles = [];
-  for (const [department, ranks] of [...Object.entries(config.departments), ['SUPPORT', {}]]) {
-    const own = department === 'SUPPORT' ? teams.includes('support') && 'BASE' : RANK_ORDER.find(r => isRoleId(ranks[r]) && held.has(ranks[r]));
+  const departments = Object.entries(config.departments);
+  if (!config.departments.SUPPORT) departments.push(['SUPPORT', {}]);
+  for (const [department, ranks] of departments) {
+    let own = RANK_ORDER.find(r => isRoleId(ranks[r]) && held.has(ranks[r]));
+    if (department === 'SUPPORT' && teams.includes('support') && (!own || own === 'TRIAL')) own = 'BASE';
     const leads = own && own !== 'TRIAL' && access.includes('DEPARTMENT_HEAD') && LED_BY_DEPARTMENT_HEAD.has(department);
     const rank = leads ? 'HEAD' : own;
     if (rank) titles.push({ department, rank, label: PREFIX[rank] + (config.names[department] ?? titleCase(department)) });

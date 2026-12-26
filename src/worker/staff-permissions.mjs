@@ -57,14 +57,33 @@ const TEAM_RANK = { support: p => p.ranks.SUPPORT ?? 0, moderator: p => p.ranks.
 /** 0 means no access. Seniors also see tickets that someone else took. */
 export const ticketRank = (p, cat) => (ticketsFull(p) ? RANK_VALUE.HEAD : Math.max(0, ...TICKET_TEAMS[cat].map(t => TEAM_RANK[t](p))));
 export const ticketsAccess = p => Object.keys(TICKET_TEAMS).some(cat => ticketRank(p, cat) > 0);
-/** Teams with an announcements page. Their head writes them, and so do administrators, founders and management. */
-export const ANNOUNCE_TEAMS = {
-  moderator: { role: 'MODERATOR', name: 'Moderator' }, event: { role: 'EVENT_ORGANIZER', name: 'Event Team' },
-  support: { role: 'SUPPORT', name: 'Support' }, marketplace: { role: 'MARKETPLACE_STAFF', name: 'Marketplace' },
+/**
+ * Rooms: where a group has its announcements and its chat. Every team has one for staff and one for its trials, and Training is
+ * for all trials together. Trials only get the trial rooms. A team's staff can also read and write in its trial room.
+ */
+const TEAMS = { moderator: ['MODERATOR', 'Moderator'], event: ['EVENT_ORGANIZER', 'Event Team'], support: ['SUPPORT', 'Support'], marketplace: ['MARKETPLACE_STAFF', 'Marketplace'] };
+export const ROOMS = {
+  training: { name: 'Training', team: null, role: null, trial: true },
+  ...Object.fromEntries(Object.entries(TEAMS).flatMap(([team, [role, name]]) => [
+    [team, { name, team, role, trial: false }], [`${team}-trial`, { name: `${name} trials`, team, role, trial: true }]])),
 };
-const rankOnTeam = (p, team) => (Object.hasOwn(ANNOUNCE_TEAMS, team) ? p.ranks[ANNOUNCE_TEAMS[team].role] ?? 0 : null);
-export const canAnnounce = (p, team) => rankOnTeam(p, team) !== null && (rankOnTeam(p, team) >= RANK_VALUE.HEAD || ticketsFull(p));
-export const canReadAnnouncements = (p, team) => rankOnTeam(p, team) !== null && (rankOnTeam(p, team) >= 1 || hasGlobalView(p) || ticketsFull(p));
+export const roomOf = id => (Object.hasOwn(ROOMS, id) ? ROOMS[id] : null);
+const teamRanks = p => Object.values(TEAMS).map(([role]) => p.ranks[role] ?? 0);
+const isTrial = p => p.access.has('INTERN') || teamRanks(p).includes(1);
+/** Has a place in this room because of their own rank, not because they may look at everything. */
+function belongs(p, room) {
+  if (!room.team) return isTrial(p) || teamRanks(p).some(r => r >= RANK_VALUE.SENIOR) || p.access.has('DEPARTMENT_HEAD');
+  return (p.ranks[room.role] ?? 0) >= (room.trial ? RANK_VALUE.TRIAL : RANK_VALUE.BASE);
+}
+export const canTalk = (p, id) => { const room = roomOf(id); return !!room && (belongs(p, room) || ticketsFull(p)); };
+export const canReadRoom = (p, id) => { const room = roomOf(id); return !!room && (belongs(p, room) || hasGlobalView(p) || ticketsFull(p)); };
+/** Department Heads announce to their own team and its trials. For Training, any of them can. */
+export const canAnnounce = (p, id) => {
+  const room = roomOf(id);
+  return !!room && (ticketsFull(p) || (room.team ? p.ranks[room.role] ?? 0 : Math.max(p.access.has('DEPARTMENT_HEAD') ? 4 : 0, ...teamRanks(p))) >= RANK_VALUE.HEAD);
+};
+/** The rooms whose announcements this person is notified about: who each one is meant for. */
+export const memberRooms = p => Object.entries(ROOMS).filter(([, r]) => (!r.team ? isTrial(p) : r.trial ? p.ranks[r.role] === RANK_VALUE.TRIAL : belongs(p, r))).map(([id]) => `room:${id}`);
 
 /** The names this person's activity is saved under, so new tickets can notify the right people. */
 export const ticketTeams = p => [...Object.keys(TEAM_RANK).filter(t => TEAM_RANK[t](p) > 0), ...(ticketsFull(p) ? ['admin'] : [])];
@@ -81,16 +100,22 @@ export function moderationRank(p) {
 export function navFor(p) {
   const sections = [{ id: 'staff', title: 'DevLounge Staff', items: [
     { id: 'tasks', label: 'Assigned Tasks', href: '/' }, { id: 'documents', label: 'Documents', href: '/documents' }] }];
-  const news = team => (canReadAnnouncements(p, team) ? [{ id: `news-${team}`, label: 'Announcements', href: `/team/${team}/announcements` }] : []);
-  const support = [...(ticketsAccess(p) ? [{ id: 'tickets', label: 'Tickets', href: '/tickets' }] : []), ...news('support')];
+  /** A team's announcements and chat. Staff get the trial ones as a tab on the same page. */
+  const rooms = team => {
+    const id = [team, `${team}-trial`].find(r => canReadRoom(p, r)), label = id === team ? '' : 'Trial ';
+    return id ? [{ id: `news-${team}`, label: `${label}Announcements`, href: `/team/${id}/announcements` }, { id: `chat-${team}`, label: `${label}Chat`, href: `/team/${id}/chat` }] : [];
+  };
+  if (canReadRoom(p, 'training')) sections.push({ id: 'training', title: 'Training', items: [
+    { id: 'news-training', label: 'Announcements', href: '/team/training/announcements' }, { id: 'chat-training', label: 'Chat', href: '/team/training/chat' }] });
+  const support = [...(ticketsAccess(p) ? [{ id: 'tickets', label: 'Tickets', href: '/tickets' }] : []), ...rooms('support')];
   if (support.length) sections.push({ id: 'support', title: 'Support', items: support });
   const mod = [
-    ...news('moderator'),
+    ...rooms('moderator'),
     { id: 'commands', label: 'Commands', href: '/mod/commands' }, { id: 'modlogs', label: 'Modlogs', href: '/mod/modlogs' },
     ...(appealsAccess(p) ? [{ id: 'appeals-ban', label: 'Ban Appeals', href: '/mod/appeals/ban' }, { id: 'appeals-mute', label: 'Mute Appeals', href: '/mod/appeals/mute' }, { id: 'appeals-warn', label: 'Warning Appeals', href: '/mod/appeals/warn' }] : []),
     canAssign(p, 'moderator') && { id: 'assign-moderator', label: 'Assign Tasks', href: '/mod/assign' }].filter(Boolean);
   const ev = [
-    ...news('event'),
+    ...rooms('event'),
     { id: 'calendar', label: 'Event Calendar', href: '/event/calendar' }, { id: 'events', label: 'Events', href: '/event/events' },
     { id: 'qotds', label: 'QOTDs', href: '/event/qotds' }, { id: 'winners', label: 'Winner Log', href: '/event/winners' },
     { id: 'blog', label: 'Blog', href: '/event/blog' },
@@ -102,7 +127,7 @@ export function navFor(p) {
   if (top || mperm) {
     const history = top || mperm.history;
     sections.push({ id: 'marketplace', title: 'Marketplace', items: [
-      ...news('marketplace'),
+      ...rooms('marketplace'),
       { id: 'm-lfd', label: 'LFD Posts', href: '/market/lfd' }, { id: 'm-fh', label: 'FH Posts', href: '/market/fh' }, { id: 'm-skills', label: 'Skill Applications', href: '/market/skills' },
       ...(history ? [{ id: 'm-history', label: 'Review History', href: '/market/history' }, { id: 'm-reports', label: 'Reports', href: '/market/reports' }] : [])] });
   }
