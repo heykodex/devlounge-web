@@ -12,7 +12,7 @@ export const SKILLS = [
   { slug: "sfx", label: "SFX Designer", role: "SFX Designer" },
   { slug: "modeler", label: "Modeler", role: "Modeler" },
   { slug: "programmer", label: "Programmer", role: "Programmer" },
-  { slug: "ugc-maker", label: "UGC Maker", role: "UGC Maker" },
+  { slug: "gfx-maker", label: "GFX Maker", role: "GFX Maker" },
 ] as const;
 
 export const TIERS = ["Starter", "Evolving", "Master"] as const;
@@ -49,10 +49,10 @@ export const SKILL_ROLES = {
     EVOLVING: "1586383876761067601", // Evolving Programmer
     MASTER: "1586383761132752896", // Master Programmer
   },
-  "ugc-maker": {
-    STARTER: "1586383988900102396", // Starter UGC Maker
-    EVOLVING: "1586384028255256606", // Evolving UGC Maker
-    MASTER: "1586383930238701608", // Master UGC Maker
+  "gfx-maker": {
+    STARTER: "1586383988900102396", // Starter GFX Maker
+    EVOLVING: "1586384028255256606", // Evolving GFX Maker
+    MASTER: "1586383930238701608", // Master GFX Maker
   },
 } as const;
 
@@ -78,7 +78,7 @@ export const LISTING_CHANNELS = {
     "sfx": "1586358064813047808", // #lfd-sfx
     "modeler": "1586358213765234779", // #lfd-modeler
     "programmer": "1586358064813047808", // #looking-for-other
-    "ugc-maker": "1586358064813047808", // #lfd-ugc-maker
+    "gfx-maker": "1586358064813047808", // #lfd-gfx-maker
   },
   FH: {
     "scripter": "1586361318011699331", // #fh-scripter
@@ -87,7 +87,7 @@ export const LISTING_CHANNELS = {
     "sfx": "1586364107429515455", // #fh-sfx
     "modeler": "1586362683538804796", // #fh-modeler
     "programmer": "1586364107429515455", // #other-for-hire
-    "ugc-maker": "1586364107429515455", // #fh-ugc-maker
+    "gfx-maker": "1586364107429515455", // #fh-gfx-maker
   },
 } as const;
 
