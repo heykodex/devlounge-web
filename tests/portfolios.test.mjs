@@ -37,12 +37,13 @@ test('a portfolio is private until staff approve a project, and its picture too'
   assert.match((await a.post('/portfolios/mine/projects', { title: 'Obby', url: 'javascript:alert(1)' }, PNG)).flash, /https/);
   await a.post('/portfolios/mine/projects', { title: 'Obby', url: 'https://www.roblox.com/games/1' }, PNG);
   const pic = await t.project();
-  for (const path of [`/portfolios/${id}`, `/portfolios/image/${pic}`]) { assert.equal((await t.h.request(path)).status, 404, path); assert.equal((await a.get(path)).status, 200, path); }
+  for (const path of [`/portfolios/${id}`, `/portfolios/image/${pic}`]) { assert.equal((await t.h.request(path)).status, 404, path); assert.equal((await a.get(path)).status, path.includes('image') ? 200 : 303, path); }
+  assert.equal((await a.get(`/portfolios/${USERS.other[1]}`)).status, 200); assert.equal((await t.h.request(`/portfolios/${USERS.other[1]}`)).status, 404);
   assert.match((await t.staff.get('/market/portfolios')).text, /Obby/);
   assert.equal((await t.staff.get(`/market/portfolio-image/${pic}`)).status, 200);
   assert.match((await t.staff.post(`/market/portfolios/projects/${pic}/approve`)).flash, /live/);
   assert.match((await t.staff.post(`/market/portfolios/projects/${pic}/approve`)).flash, /already/);
-  const html = await (await t.h.request(`/portfolios/${id}`)).text();
+  const html = await (await t.h.request(`/portfolios/${USERS.other[1]}`)).text();
   assert.ok(html.includes('&lt;b&gt;and') && !html.includes(a.id), 'escaped, and no Discord ID');
   assert.equal((await t.h.request(`/portfolios/image/${pic}`)).status, 200);
   assert.ok((await (await t.h.request('/portfolios?skill=scripter')).text()).includes(id));
@@ -78,7 +79,7 @@ test('hidden stays hidden when the member saves, and nobody can touch someone el
   assert.equal((await t.h.request(`/portfolios/image/${x}`)).status, 404);
   assert.match((await a.post('/portfolios/mine/projects', { title: 'Again' }, PNG)).flash, /hidden/);
   await t.staff.post(`/market/portfolios/${id}/show`);
-  assert.equal((await t.h.request(`/portfolios/${id}`)).status, 200);
+  assert.equal((await t.h.request(`/portfolios/${id}`)).status, 303);
   await a.post('/portfolios/mine/delete');
   assert.equal((await t.h.query('SELECT COUNT(*) n FROM portfolio_projects WHERE portfolio_id=?', [id]))[0].n, 0);
 });
@@ -113,4 +114,19 @@ test('matchmaking: ask, one DM, accept, both know; declining is silent', async (
   await t.h.query('DELETE FROM portfolio_requests');
   assert.ok(!(await a.get('/portfolios/matches')).html.includes(bid));
   assert.match((await a.post(`/portfolios/${bid}/ask`)).flash, /aren’t looking/);
+});
+
+test('the address has the username, old links lead there, and it never opens someone else’s page', async () => {
+  const t = await boot(), a = await t.member('other'), [, name] = USERS.other, open = path => t.h.request(path), nice = `/portfolios/${name}`;
+  await a.post('/portfolios/mine', about(['scripter'])); const id = await a.pf();
+  assert.equal((await open(nice)).status, 404, 'still private'); assert.equal((await open(`/portfolios/${id}`)).status, 404, 'and it doesn’t give the name away');
+  await t.live('other', about(['scripter']));
+  const old = await open(`/portfolios/${id}`); assert.equal(old.status, 303); assert.equal(old.headers.get('location'), nice);
+  assert.equal((await open(nice)).status, 200); assert.equal((await open(nice.toUpperCase().replace('/PORTFOLIOS', '/portfolios'))).status, 200);
+  for (const path of ['nobody', 'image', 'requests', 'a%27b', 'PF-NOTHING1']) assert.equal((await open(`/portfolios/${path}`)).status, 404, path);
+  assert.equal((await open('/portfolios/mine')).headers.get('location'), '/signup?return=%2Fportfolios%2Fmine');
+  const b = await t.live('troll', about(['ui'])), bid = await b.pf();
+  await t.h.query('UPDATE portfolios SET user_username=? WHERE id=?', [name, bid]); // took the name after a rename
+  assert.equal((await open(nice)).status, 404); for (const x of [id, bid]) assert.equal((await open(`/portfolios/${x}`)).status, 200, 'both keep their own address');
+  await t.h.query("UPDATE portfolios SET user_username='mine' WHERE id=?", [bid]); assert.equal((await open(`/portfolios/${bid}`)).status, 200, 'a name that is already a page');
 });

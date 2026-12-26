@@ -13,6 +13,7 @@ const BASE = '/portfolios', PAGE = 12;
 export const PROJECTS = { any: 'Any kind of project', paid: 'Paid work', share: 'Revenue share', fun: 'For fun or learning' };
 export const MAX = { projects: 8, askPerDay: 10 };
 const PF = /^PF-[A-HJ-NP-Z2-9]{8}$/;
+const NAME = /^(?!(?:mine|matches|image|requests)$)[a-z0-9_.]{2,32}$/;
 const list = json => JSON.parse(json || '[]');
 /** Public: not hidden, with at least one project staff have approved. `p` is the portfolios table. */
 const PUBLIC = "p.hidden_at IS NULL AND EXISTS (SELECT 1 FROM portfolio_projects x WHERE x.portfolio_id=p.id AND x.status='approved')";
@@ -65,10 +66,20 @@ async function browse(ctx, request, url, session) {
 }
 
 // --- One portfolio -----------------------------------------------------------------------------------------------
-async function view(ctx, request, session, id) {
+/**
+ * The portfolio at /portfolios/username, or null. A name is only saved when someone edits their portfolio, so after a rename two
+ * people can have the same one. Then neither gets it, and both keep the address with their ID: a link never opens someone else's page.
+ */
+async function named(ctx, name) {
+  const rows = NAME.test(name) ? await ctx.db.all('SELECT id FROM portfolios WHERE user_username=? LIMIT 2', [name]) : [];
+  return rows.length === 1 ? rows[0].id : null;
+}
+
+async function view(ctx, request, session, id, short = false) {
   const p = PF.test(id) && await ctx.db.one('SELECT * FROM portfolios WHERE id=?', [id]);
   const own = p && session?.discord_id === p.user_discord_id;
   if (!p || (!own && !await isPublic(ctx, id))) return web.notFound(ctx);
+  if (!short && await named(ctx, p.user_username) === id) return go(`${BASE}/${p.user_username}`);
   const [projects, me] = await Promise.all([
     ctx.db.all("SELECT id, title, about, url FROM portfolio_projects WHERE portfolio_id=? AND status='approved' ORDER BY created_at DESC, id", [id]), own ? null : mineOf(ctx, session)]);
   const asked = me && await ctx.db.one('SELECT status, from_id FROM portfolio_requests WHERE (from_id=? AND to_id=?) OR (from_id=? AND to_id=?) ORDER BY status=\'accepted\' DESC LIMIT 1', [me.id, id, id, me.id]);
@@ -261,6 +272,7 @@ export async function handlePortfolios(ctx, request, url, path) {
     if (path === `${BASE}/matches`) return matches(ctx, request, session);
     if ((m = path.match(/^\/portfolios\/image\/([a-f0-9]{32})$/))) return image(ctx, session, m[1]);
     if ((m = path.match(/^\/portfolios\/(PF-[A-Z0-9]{8})$/))) return view(ctx, request, session, m[1]);
+    if ((m = path.match(/^\/portfolios\/([\w.]+)$/))) return view(ctx, request, session, await named(ctx, m[1].toLowerCase()), true);
     return web.notFound(ctx);
   }
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
