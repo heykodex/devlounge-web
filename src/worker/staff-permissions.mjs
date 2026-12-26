@@ -24,6 +24,7 @@ export function principalFrom(identity, { id, name, avatar }, settings = {}) {
     assignMin: RANK_VALUE[settings.assignMin ?? ASSIGN_TASKS_MIN_RANK],
     approveMin: RANK_VALUE[settings.approveMin ?? APPROVE_MIN_RANK],
     moderationRanks: settings.moderationRanks ?? MODERATION_RANKS,
+    teams: new Set(settings.teams ?? []),
   };
 }
 
@@ -47,6 +48,19 @@ export const canSeePayments = p => isAdmin(p);
 export const appealsFull = p => p.managementIds.includes(p.id) || isAdmin(p) || rankIn(p, 'moderator') >= RANK_VALUE.SENIOR;
 export const appealsAccess = p => appealsFull(p) || rankIn(p, 'moderator') >= 1;
 
+/**
+ * Support tickets: which teams handle each kind. Administrators, founders and management handle all of them, and are the only
+ * ones who see partnerships and reports about staff. The support team is the one set with Clover's /staff command.
+ */
+export const TICKET_TEAMS = { help: ['support', 'moderator'], scam: ['scam', 'moderator'], report: ['moderator'], market: ['marketplace', 'moderator'], partner: [], staff: [] };
+export const ticketsFull = p => p.managementIds.includes(p.id) || isAdmin(p) || p.access.has('EQUITY');
+const TEAM_RANK = { support: p => (p.teams.has('support') ? RANK_VALUE.BASE : 0), moderator: p => p.ranks.MODERATOR ?? 0, scam: p => p.ranks.SCAM_ASSISTANCE ?? 0, marketplace: p => p.ranks.MARKETPLACE_STAFF ?? 0 };
+/** 0 means no access. Seniors also see tickets that someone else took. */
+export const ticketRank = (p, cat) => (ticketsFull(p) ? RANK_VALUE.HEAD : Math.max(0, ...TICKET_TEAMS[cat].map(t => TEAM_RANK[t](p))));
+export const ticketsAccess = p => Object.keys(TICKET_TEAMS).some(cat => ticketRank(p, cat) > 0);
+/** The names this person's activity is saved under, so new tickets can notify the right people. */
+export const ticketTeams = p => [...Object.keys(TEAM_RANK).filter(t => TEAM_RANK[t](p) > 0), ...(ticketsFull(p) ? ['admin'] : [])];
+
 /** The bot rank to act as for dashboard moderation commands, or null for view-only. */
 export function moderationRank(p) {
   if (p.managementIds.includes(p.id)) return 'management';
@@ -59,6 +73,7 @@ export function moderationRank(p) {
 export function navFor(p) {
   const sections = [{ id: 'staff', title: 'DevLounge Staff', items: [
     { id: 'tasks', label: 'Assigned Tasks', href: '/' }, { id: 'documents', label: 'Documents', href: '/documents' }] }];
+  if (ticketsAccess(p)) sections.push({ id: 'support', title: 'Support', items: [{ id: 'tickets', label: 'Tickets', href: '/tickets' }] });
   const mod = [
     { id: 'commands', label: 'Commands', href: '/mod/commands' }, { id: 'modlogs', label: 'Modlogs', href: '/mod/modlogs' },
     ...(appealsAccess(p) ? [{ id: 'appeals-ban', label: 'Ban Appeals', href: '/mod/appeals/ban' }, { id: 'appeals-mute', label: 'Mute Appeals', href: '/mod/appeals/mute' }, { id: 'appeals-warn', label: 'Warning Appeals', href: '/mod/appeals/warn' }] : []),

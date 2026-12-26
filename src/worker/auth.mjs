@@ -15,7 +15,7 @@ export const redirect = (location, setCookies = []) => {
   return new Response(null, { status: 303, headers });
 };
 /** Only same-site paths, so login can't be used as an open redirect. */
-export const safeReturn = path => (/^\/(history|connections|spin|inventory(\/[a-f0-9]{32})?|modlogs\/[a-f0-9]{32}|marketplace(\/(new(\/(lfd|fh))?|mine|skill|p\/(MK)-[A-Z0-9]{8}))?)$/.test(path ?? '') ? path : '/history');
+export const safeReturn = path => (/^\/(history|connections|spin|inventory(\/[a-f0-9]{32})?|modlogs\/[a-f0-9]{32}|tickets(\/(new\/[a-z]+|TK-[A-Z0-9]{8}))?|marketplace(\/(new(\/(lfd|fh))?|mine|skill|p\/(MK)-[A-Z0-9]{8}))?)$/.test(path ?? '') ? path : '/history');
 
 export async function currentSession(ctx, request) {
   const token = cookies(request)[SESSION_COOKIE];

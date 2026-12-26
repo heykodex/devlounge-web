@@ -127,6 +127,30 @@ test('a failed Discord post is recorded, never reported as success, and can be r
   assert.equal(t.h.discord.posts.filter(x => x.method === 'POST' && x.channel === chanOf('LFD', 'scripter')).length, 1);
 });
 
+test('a forum channel gets a post of its own, and taking the listing down edits that post', async () => {
+  const t = await boot(), p = await t.member('other'), chan = chanOf('LFD', 'scripter');
+  const id = idOf(await p.post('/marketplace/new/lfd', lfd()));
+  const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'SENIOR'));
+  t.h.discord.failures.set(`POST /channels/${chan}/messages`, { status: 400, code: 50008 });
+  assert.equal((await mod.post(`/market/lfd/${id}/approve`)).flash, 'Approved and published.');
+  const thread = t.h.discord.posts.find(x => x.thread);
+  assert.equal(thread.body.name, 'Need a UI scripter'); assert.ok(thread.body.message.embeds[0].title);
+  await mod.post(`/market/lfd/${id}/remove`, { reason: 'No longer needed' });
+  assert.ok(t.h.discord.posts.some(x => x.method === 'PATCH' && x.channel === thread.id && x.body.embeds[0].description === 'This listing was removed.'));
+});
+
+test('listings approved before their channel was set up are posted by the hourly run, once', async () => {
+  const t = await boot(), p = await t.member('other'), chan = chanOf('LFD', 'scripter');
+  const id = idOf(await p.post('/marketplace/new/lfd', lfd()));
+  const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE'));
+  await mod.post(`/market/lfd/${id}/approve`);
+  const sent = () => t.h.discord.posts.filter(x => x.method === 'POST' && x.channel === chan).length;
+  assert.equal(sent(), 1);
+  await t.h.query("UPDATE marketplace_post_publications SET state='failed', channel_id='unset', message_id=NULL WHERE post_id=?", [id]);
+  await t.h.cron(); await t.h.cron();
+  assert.equal(sent(), 2);
+});
+
 test('staff permissions: non-staff are refused, and a take-over is Senior and above', async () => {
   const t = await boot(), p = await t.member('other');
   const id = idOf(await p.post('/marketplace/new/lfd', lfd()));

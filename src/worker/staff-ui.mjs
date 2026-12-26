@@ -46,12 +46,12 @@ function sidebar(c, active) {
 }
 
 /** @returns a full HTML page. `body` is trusted markup built with esc(). */
-export function layout(c, { title, active, body, status = 200, markdown = false }) {
+export function layout(c, { title, active, body, status = 200, markdown = false, script = '' }) {
   const welcome = c.welcome ? `<div class="welcome" aria-hidden="true"><div class="w-load"><img src="/assets/logo.webp" width="84" height="73" alt=""><i></i></div>
   <div class="w-hello"><img src="${esc(c.p.avatar)}" width="104" height="104" alt=""><h2>Welcome Back, ${esc(c.p.name)}!</h2></div></div>` : '';
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080A0E"><meta name="robots" content="noindex, nofollow">
-<title>${esc(title)} | DevLounge Staff</title><link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="stylesheet" href="/staff.css"><link rel="stylesheet" href="/staff-app.css"><script src="/staff.js" defer></script></head>
+<title>${esc(title)} | DevLounge Staff</title><link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="stylesheet" href="/staff.css"><link rel="stylesheet" href="/staff-app.css"><script src="/staff.js" defer></script>${script ? `<script src="${esc(script)}" defer></script>` : ''}</head>
 <body class="app">${welcome}<input class="sr" type="checkbox" id="nav-toggle" aria-label="Open menu">
 <div class="shell">${sidebar(c, active)}<div class="work">
   <header class="top"><label class="icon-btn burger" for="nav-toggle" aria-label="Menu">${icon('menu')}</label><h1>${esc(title)}</h1>
