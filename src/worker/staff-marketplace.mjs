@@ -9,6 +9,7 @@ import { UserError } from './util.mjs';
 import { view, done, missing, forbidden, PAGE_HEADERS } from './staff-kit.mjs';
 import { empty, pill, when, day, csrfField, confirm } from './staff-ui.mjs';
 import { change, guard } from './appeals-data.mjs';
+import { portfolioRoutes } from './staff-portfolios.mjs';
 import {
   TYPES, METHODS, PAY_TYPES, AI_USAGE, STATUS_LABEL, LIMITS, ID, categoryLabel, skillLabel, money, marketAccess,
   audit, userNotice, deliverDms, publishPost, removePost, grantRole, logAndPurge, postPosition, appPosition, listingUrl,
@@ -336,6 +337,7 @@ async function dismiss(c) {
 
 const can = { can: member };
 export const routes = [
+  ...portfolioRoutes(can),
   ['GET', '/market/skills', can, listSkills], ['GET', '/market/skills/:id', can, showSkill],
   ['POST', '/market/skills/:id/review', can, skillStart], ['POST', '/market/skills/:id/approve', can, skillApprove], ['POST', '/market/skills/:id/reject', can, skillReject],
   ['POST', '/market/skills/:id/role', can, skillRole], ['POST', '/market/skills/:id/log', can, skillLog],

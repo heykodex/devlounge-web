@@ -90,7 +90,7 @@ export function navFor(p) {
   if (top || mperm) {
     const history = top || mperm.history;
     sections.push({ id: 'marketplace', title: 'Marketplace', items: [
-      { id: 'm-lfd', label: 'LFD Posts', href: '/market/lfd' }, { id: 'm-fh', label: 'FH Posts', href: '/market/fh' }, { id: 'm-skills', label: 'Skill Applications', href: '/market/skills' },
+      { id: 'm-lfd', label: 'LFD Posts', href: '/market/lfd' }, { id: 'm-fh', label: 'FH Posts', href: '/market/fh' }, { id: 'm-skills', label: 'Skill Applications', href: '/market/skills' }, { id: 'm-portfolios', label: 'Portfolios', href: '/market/portfolios' },
       ...(history ? [{ id: 'm-history', label: 'Review History', href: '/market/history' }, { id: 'm-reports', label: 'Reports', href: '/market/reports' }] : [])] });
   }
   return sections;

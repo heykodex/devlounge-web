@@ -292,7 +292,7 @@ test('decisions and the audit trail are immutable', async () => {
 test('the sidebar shows the Marketplace section to its staff only, and the public pages work signed out', async () => {
   const t = await boot();
   const m = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE')), n = await t.staff(2, 'Nia', BASE);
-  assert.match((await m.get('/')).text, /Marketplace LFD Posts FH Posts Skill Applications Review History/);
+  assert.match((await m.get('/')).text, /Marketplace LFD Posts FH Posts Skill Applications Portfolios Review History/);
   assert.ok(!(await n.get('/')).text.includes('LFD Posts'));
   const html = await (await t.h.request('/marketplace')).text();
   assert.match(html, /Looking For Developers/); assert.match(html, /For Hire/); assert.match(html, /No listings yet/);

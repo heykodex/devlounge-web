@@ -10,6 +10,7 @@ import { blogIndex, blogPost } from './blogs.mjs';
 import * as verify from './verify.mjs';
 import { handleAppeals, appealOrigin, APPEAL_STATIC } from './appeals-portal.mjs';
 import { handleMarketplace } from './marketplace.mjs';
+import { handlePortfolios } from './portfolios.mjs';
 import { marketConfig } from './marketplace-data.mjs';
 import { handleMarketApi } from './marketplace-api.mjs';
 import { handleTickets, handleTicketApi } from './tickets.mjs';
@@ -60,9 +61,9 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
       if (await limited(ctx, request, get ? 'tickets' : 'ticketsWrite')) return web.message(ctx, 429, 'Slow down', 'Too many requests. Try again in a minute.');
       return handleTickets(ctx, request, url, path);
     }
-    if (/^\/marketplace(\/|$)/.test(path)) {
+    if (/^\/(marketplace|portfolios)(\/|$)/.test(path)) {
       if (await limited(ctx, request, get ? 'market' : 'marketWrite')) return web.message(ctx, 429, 'Slow down', 'Too many requests. Try again in a minute.');
-      return handleMarketplace(ctx, request, url, path);
+      return (path.startsWith('/portfolios') ? handlePortfolios : handleMarketplace)(ctx, request, url, path);
     }
     if (!get) return new Response('Method not allowed', { status: 405 });
 
@@ -137,7 +138,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
         }
       }
-      if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|cross-posting|marketplace|tickets|internal|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
+      if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|cross-posting|marketplace|portfolios|tickets|internal|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
       const ctx = context(env, url.origin);
       if (ctx.missing) {
         console.error('Not configured:', ctx.missing.join(', '));

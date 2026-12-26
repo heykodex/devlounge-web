@@ -169,3 +169,4 @@ input::file-selector-button{margin-right:.7rem;padding:.35rem .8rem;border:1px s
 .page .actions{display:flex;flex-wrap:wrap;gap:.6rem}.page .modal .actions{margin-top:1.1rem}.page p.hint+.panel{margin-top:.7rem}
 .panel ul:not([class]){padding-left:1.2rem}.panel :is(dl,p,ul)+:is(p,h3){margin-top:.9rem}.panel p.hint+p.hint{margin-top:.2rem}
 .row .r>:is(form,.btn,.ghost){margin:0 0 .4rem}
+.page .panel+h2,.page .empty+h2{margin-top:1.6rem}
