@@ -30,18 +30,11 @@ export const SKILL_ROLES = {
   "ugc-maker": tiers(),
 } as const;
 
-const channels = () => ({
-  scripter: "CONFIGURE_CHANNEL_ID",
-  ui: "CONFIGURE_CHANNEL_ID",
-  vfx: "CONFIGURE_CHANNEL_ID",
-  sfx: "CONFIGURE_CHANNEL_ID",
-  modeler: "CONFIGURE_CHANNEL_ID",
-  programmer: "CONFIGURE_CHANNEL_ID",
-  "ugc-maker": "CONFIGURE_CHANNEL_ID",
-});
+/** One channel for every category. To give a category its own channel, write { ...everywhere("ID"), scripter: "OTHER_ID" }. */
+const everywhere = (id: string) => Object.fromEntries(SKILLS.map(s => [s.slug, id])) as Record<(typeof SKILLS)[number]["slug"], string>;
 
-/** Where approved listings are posted: #lfd-scripter, #fh-ui, and so on. */
-export const LISTING_CHANNELS = { LFD: channels(), FH: channels() } as const;
+/** Where approved listings are posted. Text and forum channels both work. */
+export const LISTING_CHANNELS = { LFD: everywhere("1583575780515127490"), FH: everywhere("1586188119542210641") } as const;
 
 /** #posting-logs: a record of every skill decision. Evidence is deleted only after the record is posted. */
 export const POSTING_LOGS_CHANNEL_ID = "CONFIGURE_CHANNEL_ID";

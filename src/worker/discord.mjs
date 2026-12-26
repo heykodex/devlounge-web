@@ -36,6 +36,8 @@ export function createDiscord({ token, fetcher, sleep = ms => new Promise(r => s
       return call('POST', `/channels/${channel.id}/messages`, { body: payload });
     },
     editMessage: (channel, message, payload) => call('PATCH', `/channels/${channel}/messages/${message}`, { body: payload }),
+    /** A new post in a forum channel. The post is a thread, and its first message has the same ID. */
+    startPost: (channel, name, message) => call('POST', `/channels/${channel}/threads`, { body: { name, message } }),
     send: (channel, payload) => call('POST', `/channels/${channel}/messages`, { body: payload }),
     editReply: (appId, interactionToken, payload) => call('PATCH', `/webhooks/${appId}/${interactionToken}/messages/@original`, { body: payload, auth: false }),
   };

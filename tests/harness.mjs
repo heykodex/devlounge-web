@@ -79,7 +79,7 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
       const edit = path.match(/^\/channels\/(\d+)\/messages\/(\d+)$/);
       if (edit) { discord.posts.push({ channel: edit[1], id: edit[2], method, body }); return reply({ id: edit[2] }); }
       const id = String(1000 + discord.posts.length);
-      discord.posts.push({ channel: path.split('/')[2], id, method, body });
+      discord.posts.push({ channel: path.split('/')[2], id, method, body, ...(path.endsWith('/threads') && { thread: true }) });
       return reply({ id });
     }
     if (path.startsWith('/webhooks/')) { discord.replies.push(body); return reply({}); }
