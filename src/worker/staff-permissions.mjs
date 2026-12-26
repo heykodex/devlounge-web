@@ -13,11 +13,11 @@ export const DEPARTMENTS = {
 };
 
 /** What the rest of the code works with: who, plus a rank per department. */
-export function principalFrom(identity, { id, name, avatar }, settings = {}) {
+export function principalFrom(identity, { id, name, avatar, roles = [] }, settings = {}) {
   const ranks = {};
   for (const t of identity.titles) ranks[t.department] = RANK_VALUE[t.rank];
   return {
-    id, name, avatar, access: new Set(identity.access ?? []), ranks,
+    id, name, avatar, roles, access: new Set(identity.access ?? []), ranks,
     managementIds: settings.managementIds ?? [],
     globalView: settings.globalView ?? GLOBAL_VIEW_ROLES,
     adminMin: RANK_VALUE[settings.adminMin ?? ADMINISTRATOR_DEPARTMENT_MIN_RANK],

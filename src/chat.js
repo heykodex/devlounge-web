@@ -1,4 +1,4 @@
-// The chat in tickets and staff rooms: sends without reloading and shows new messages by itself. Without this script the page still works as a form.
+// The chat in tickets: sends without reloading and shows new messages by itself. Without this script the page still works as a form.
 (() => {
   const thread = document.querySelector('[data-chat]'), form = document.querySelector('[data-chat-form]');
   if (!thread || !form) return;
@@ -10,9 +10,7 @@
 
   function add(m) {
     const li = make('li', `msg ${m.type}`), who = make('div', 'who');
-    const name = make('b', '', m.name);
-    if (m.avatar) { const face = make('img'); face.src = m.avatar; face.width = face.height = 22; face.alt = ''; name.prepend(face); }
-    who.append(name, make('time', '', m.at)); li.append(who);
+    who.append(make('b', '', m.name), make('time', '', m.at)); li.append(who);
     if (m.body) li.append(make('div', 'body', m.body));
     if (m.pics.length) {
       const p = make('p', 'pics tk-pics');

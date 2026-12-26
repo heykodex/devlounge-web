@@ -25,6 +25,7 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
   for (const file of readdirSync(join(root, 'migrations')).sort()) await client.executeMultiple(readFileSync(join(root, 'migrations', file), 'utf8'));
 
   const discord = {
+    pushes: [], pushStatus: 201, roles: [], emojis: [{ id: '900000000000000001', name: 'lounge' }, { id: '900000000000000002', name: 'party_cat', animated: true }], klipy: () => ({}),
     calls: [], dms: [], replies: [], channel: [], posts: [], closedDms: new Set(), failures: new Map(), oauthUser: null,
     members: new Map(Object.entries({ owner: [], boss: [], mod: [ROLES.mod], senior: [ROLES.senior], troll: [], other: [] }).map(([k, roles]) => [USERS[k][0], roles])),
     timeouts: new Map(), bans: new Set(), files: new Map(), profiles: new Map(), botCalls: [], botReply: () => Response.json({ ok: true, modlogId: 'a'.repeat(32), dm: true }),
@@ -40,6 +41,9 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
       discord.botCalls.push(call);
       return discord.botReply(call);
     }
+    if (target.hostname === 'api.klipy.com') return Response.json(discord.klipy(target));
+    if (target.hostname === 'tenor.com') return new Response(null, { status: 302, headers: { location: target.pathname.includes('bad') ? 'https://evil.test/x.gif' : 'https://media1.tenor.com/m/abc/cat.gif' } });
+    if (target.hostname === 'fcm.googleapis.com') { discord.pushes.push({ url: target.href, headers: init.headers, body: init.body }); return new Response(null, { status: discord.pushStatus }); }
     if (target.hostname === 'cdn.discordapp.com') {
       const file = discord.files.get(target.pathname);
       return file ? new Response(file) : new Response('gone', { status: 404 });
@@ -63,7 +67,7 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
       const profile = discord.profiles.get(m[1]) ?? { username: `user${m[1].slice(-4)}`, global_name: null, avatar: null };
       return reply({ roles: discord.members.get(m[1]), user: { id: m[1], ...profile } });
     }
-    if (/^\/guilds\/\d+$/.test(path)) return reply({ owner_id: USERS.owner[0] });
+    if (/^\/guilds\/\d+$/.test(path)) return reply({ owner_id: USERS.owner[0], roles: discord.roles, emojis: discord.emojis });
     if ((m = path.match(/^\/guilds\/\d+\/bans\/(\d+)$/))) {
       if (method === 'PUT') { discord.bans.add(m[1]); discord.members.delete(m[1]); } else discord.bans.delete(m[1]);
       return reply(null, 204);
