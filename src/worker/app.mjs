@@ -21,7 +21,7 @@ const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET'
 const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 60, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20, tickets: 120, ticketsWrite: 30 }; // requests per minute per address
 
 export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig, marketplaceConfig }) {
-  function context(env, origin) {
+  function context(env, origin, execution) {
     const missing = REQUIRED.filter(k => !env[k]);
     if (missing.length) return { missing };
     // One client per request: Workers don't allow I/O objects to be shared between requests.
@@ -34,7 +34,9 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
     return {
-      config, discord, db, fetch: fetcher, now, staff: staffConfig, market: marketConfig(marketplaceConfig),
+      config, discord, db, fetch: fetcher, now, staff: staffConfig,
+      // Slow follow-up work (Discord posts, DMs, roles) runs after the response is sent, so nobody waits on it.
+      defer: work => { const run = Promise.resolve().then(work).catch(e => console.error('deferred', e?.stack ?? e?.message)); if (execution?.waitUntil) execution.waitUntil(run); else return run; }, market: marketConfig(marketplaceConfig),
       shell: async () => (await env.ASSETS.fetch(new Request(`${origin}/app-shell`))).text(),
     };
   }
@@ -101,13 +103,13 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
       if (env.SITE_URL && `verify.${new URL(env.SITE_URL).hostname}` === url.hostname) {
         if (url.pathname === '/styles.css' || url.pathname.startsWith('/assets/')) return env.ASSETS.fetch(request);
         if (url.pathname !== '/') return new Response('Not found', { status: 404 });
-        const ctx = context(env, url.origin);
+        const ctx = context(env, url.origin, execution);
         return ctx.missing ? new Response('Not set up yet.', { status: 503 }) : verify.verifyLanding(ctx);
       }
       if (appealOrigin(env) === url.origin) {
         const read = request.method === 'GET' || request.method === 'HEAD';
         if (read && APPEAL_STATIC.has(url.pathname)) return env.ASSETS.fetch(request);
-        const ctx = context(env, url.origin);
+        const ctx = context(env, url.origin, execution);
         if (ctx.missing) {
           console.error('Not configured:', ctx.missing.join(', '));
           return new Response('The appeals portal isn’t set up yet.', { status: 503, headers: web.SECURITY_HEADERS });
@@ -124,7 +126,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
       if (staffOrigin(env) === url.origin) {
         const read = request.method === 'GET' || request.method === 'HEAD';
         if (read && STATIC.has(url.pathname)) return env.ASSETS.fetch(request);
-        const ctx = context(env, url.origin);
+        const ctx = context(env, url.origin, execution);
         if (ctx.missing) {
           console.error('Not configured:', ctx.missing.join(', '));
           return new Response('The staff portal isn’t set up yet.', { status: 503, headers: web.SECURITY_HEADERS });
@@ -139,7 +141,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
         }
       }
       if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|cross-posting|marketplace|tickets|internal|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
-      const ctx = context(env, url.origin);
+      const ctx = context(env, url.origin, execution);
       if (ctx.missing) {
         console.error('Not configured:', ctx.missing.join(', '));
         return new Response('This part of DevLounge isn’t set up yet.', { status: 503, headers: web.SECURITY_HEADERS });
@@ -152,7 +154,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
       }
     },
     async scheduled(event, env, execution) {
-      const ctx = context(env, env.SITE_URL);
+      const ctx = context(env, env.SITE_URL, execution);
       if (ctx.missing) return;
       if (event.cron === '* * * * *') execution.waitUntil(deliverWaiting(ctx));
       else execution.waitUntil(housekeeping(ctx));

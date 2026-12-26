@@ -214,3 +214,20 @@ test('a Department Head runs the team they are in, and only that one', async () 
   const none = await as(41, 'Nora', ...HEAD), trial = await as(42, 'Tim', ...HEAD, d('EVENT_ORGANIZER', 'TRIAL')), admin = await as(43, 'Abe', ...HEAD, d('ADMINISTRATOR', 'TRIAL'));
   for (const who of [none, trial, admin]) assert.equal((await who.get('/event/approval')).status, 403, who.name);
 });
+
+test('Approval has quick Approve and Deny on every item, so nothing needs opening first', async () => {
+  const { as } = await world();
+  const writer = await as(50, 'Wren', ...TRIAL_EVENT), senior = await as(51, 'Senna', ...SENIOR_EVENT);
+  for (const text of ['What is your favourite game jam story?', 'Which tool saved you the most time this year?']) {
+    const res = await writer.post('/event/qotds/new', { question: text, then: 'submit' });
+    assert.equal(res.status, 303);
+  }
+  const page = await senior.get('/event/approval?tab=qotds');
+  assert.equal((page.html.match(/class="btn sm" type="submit">Approve</g) ?? []).length, 2);
+  assert.equal((page.html.match(/<details class="quick-deny">/g) ?? []).length, 2);
+  const denied = await senior.post('/event/qotds/1/deny', { reason: 'Too similar to last week', return: '/event/approval?tab=qotds' });
+  assert.equal(denied.headers.get('location'), '/event/approval?tab=qotds');
+  const approved = await senior.post('/event/qotds/2/approve', { return: '/event/approval?tab=qotds' });
+  assert.equal(approved.headers.get('location'), '/event/approval?tab=qotds');
+  assert.match((await senior.get('/event/approval?tab=qotds')).text, /Nothing waiting/);
+});

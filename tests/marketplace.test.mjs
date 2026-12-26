@@ -81,7 +81,10 @@ test('queues are separate, oldest first, and positions move up when someone leav
   assert.match((await b.get('/marketplace/mine')).text, new RegExp(`${two}.*position 2`));
   assert.match((await b.get('/marketplace/mine')).text, new RegExp(`${three}.*position 1`)); // FH queue is its own
   const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE'));
-  assert.match((await mod.get('/market/lfd')).text, new RegExp(`#1 ${one}.*#2 ${two}`));
+  const feed = (await mod.get('/market/lfd')).text; // the review feed: only the oldest listing can be decided
+  assert.match(feed, /#1 .*Approve.*#2 Opens after you decide on #1/);
+  assert.equal((feed.match(/Reject listing/g) ?? []).length, 1);
+  assert.match((await mod.get('/market/lfd?filter=all')).text, new RegExp(`${two}.*${one}`));
   await mod.post(`/market/lfd/${one}/approve`);
   assert.match((await b.get('/marketplace/mine')).text, new RegExp(`${two}.*position 1`));
 });
@@ -97,7 +100,7 @@ test('approval publishes once to the right channel, hides the approver, and reje
   assert.equal((await t.h.request(`/marketplace/p/${rej}`)).status, 404);
   assert.match((await p.get('/marketplace/mine')).text, /Rejected.*Too vague to hire for/);
   const res = await mod.post(`/market/lfd/${id}/approve`);
-  assert.equal(res.flash, 'Approved and published.');
+  assert.match(res.flash, /^Approved\. It’s live on the website/);
   await mod.post(`/market/lfd/${id}/approve`); await mod.post(`/market/lfd/${id}/publish`);
   const sent = t.h.discord.posts.filter(x => x.method === 'POST' && x.channel === chanOf('LFD', 'vfx'));
   assert.equal(sent.length, 1);
@@ -122,7 +125,8 @@ test('a failed Discord post is recorded, never reported as success, and can be r
   const senior = await t.staff(2, 'Sol', BASE, d('MARKETPLACE_STAFF', 'SENIOR')), base = await t.staff(3, 'Bo', BASE, d('MARKETPLACE_STAFF', 'BASE'));
   t.h.discord.failures.set(`POST /channels/${chanOf('LFD', 'scripter')}`, { status: 403, code: 50013 });
   const res = await senior.post(`/market/lfd/${id}/approve`);
-  assert.match(res.flash, /Approved and live on the website, but Discord didn’t get it/);
+  assert.match(res.flash, /^Approved\./); // the Discord post happens in the background, so the failure is recorded, not shown as a wait
+  assert.deepEqual((await t.h.query('SELECT state FROM marketplace_post_publications WHERE post_id=?', [id])).map(r => r.state), ['failed']);
   assert.equal((await base.post(`/market/lfd/${id}/publish`)).status, 403);
   t.h.discord.failures.clear();
   assert.equal((await senior.post(`/market/lfd/${id}/publish`)).flash, 'Posted in Discord.');
@@ -134,7 +138,7 @@ test('a forum channel gets a post of its own, and taking the listing down edits 
   const id = idOf(await p.post('/marketplace/new/lfd', lfd()));
   const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'SENIOR'));
   t.h.discord.failures.set(`POST /channels/${chan}/messages`, { status: 400, code: 50008 });
-  assert.equal((await mod.post(`/market/lfd/${id}/approve`)).flash, 'Approved and published.');
+  assert.match((await mod.post(`/market/lfd/${id}/approve`)).flash, /^Approved\./);
   const thread = t.h.discord.posts.find(x => x.thread);
   assert.equal(thread.body.name, 'Need a UI scripter'); assert.ok(thread.body.message.embeds[0].title);
   await mod.post(`/market/lfd/${id}/remove`, { reason: 'No longer needed' });
@@ -229,7 +233,7 @@ test('approving a skill assigns the role, posts the log, then deletes the privat
   assert.notEqual((await t.h.request(`${STAFF}${file}`)).headers.get('content-type'), 'image/png'); // not signed in
   assert.equal((await t.h.request(`/marketplace/media/${ex.id}`)).status, 404); // never on the public site
   const res = await mod.post(`/market/skills/${id}/approve`);
-  assert.equal(res.flash, 'Approved and the role is assigned.');
+  assert.match(res.flash, /^Approved\. The Discord role is being assigned/);
   assert.ok(t.h.discord.members.get(USERS.other[0]).includes(roleOf('scripter', 1)));
   const log = t.h.discord.posts.find(x => x.channel === LOGS);
   assert.ok(log); const fields = Object.fromEntries(log.body.embeds[0].fields.map(f => [f.name, f.value]));
@@ -251,7 +255,7 @@ test('role and log failures are recorded honestly, evidence is kept until the lo
   t.h.discord.failures.set('PUT /guilds', { status: 403, code: 50013 });
   t.h.discord.failures.set(`POST /channels/${LOGS}`, { status: 500, code: 0 });
   const res = await mod.post(`/market/skills/${id}/approve`);
-  assert.match(res.flash, /Approved, but the Discord role wasn’t assigned/); assert.match(res.flash, /staff log wasn’t posted, so the files are kept/);
+  assert.match(res.flash, /^Approved\./);
   const [row] = await t.h.query('SELECT role_state, log_state, evidence_purged_at FROM skill_applications WHERE id=?', [id]);
   assert.deepEqual([row.role_state, row.log_state, row.evidence_purged_at], ['failed', 'failed', null]);
   assert.match((await t.h.query('SELECT body FROM marketplace_notifications WHERE ref=?', [id])).map(r => r.body).join(' '), /hasn’t been assigned yet/);
@@ -360,4 +364,18 @@ test('the Market Rules are public, linked from the form, and replace the old Net
     assert.equal(old.headers.get('location'), '/marketplace/rules');
   }
   assert.match((await (await t.member('other')).get('/marketplace/new/lfd')).html, /href="\/marketplace\/rules">Market Rules/);
+});
+
+test('the review feed approves and rejects in place and sends staff back to the feed, so the next listing unlocks', async () => {
+  const t = await boot(), p = await t.member('other');
+  const one = idOf(await p.post('/marketplace/new/lfd', lfd())); t.h.advance(5);
+  const two = idOf(await p.post('/marketplace/new/lfd', lfd({ title: 'Second job' })));
+  const mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE'));
+  const first = await mod.post(`/market/lfd/${one}/approve`, { return: '/market/lfd?filter=open' });
+  assert.equal(first.headers.get('location'), '/market/lfd?filter=open');
+  let feed = (await mod.get('/market/lfd')).text;
+  assert.match(feed, /Second job/); assert.doesNotMatch(feed, /Opens after/); assert.match(feed, /Approve/);
+  const out = await mod.post(`/market/lfd/${two}/reject`, { reason: 'Too vague to hire for', return: 'https://evil.example' });
+  assert.equal(out.headers.get('location'), `/market/lfd/${two}`); // only feed paths are accepted as a return address
+  assert.match((await mod.get('/market/lfd')).text, /all caught up/);
 });

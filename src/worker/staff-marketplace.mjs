@@ -38,6 +38,37 @@ const FILTERS = { open: ["status IN ('queued','reviewing')", 'In queue'], approv
 const tabs = (c, base, current, counts) => `<nav class="tabs" aria-label="Status">${Object.entries(FILTERS).map(([k, [, label]]) => `<a href="${base}?filter=${k}"${k === current ? ' aria-current="page"' : ''}>${esc(label)} <span class="hint">${counts[k] ?? 0}</span></a>`).join('')}</nav>`;
 
 // --- Listings ----------------------------------------------------------------------------------------------------
+
+/** The review feed: the queue as one scrolling page. Only the oldest listing can be decided; the rest unlock one at a time. */
+const FEED_SIZE = 15;
+async function feedPosts(c, type, counts) {
+  const { ctx, p } = c, a = access(c), base = `/market/${type.toLowerCase()}`, ret = `${base}?filter=open`;
+  const rows = await ctx.db.all(`SELECT * FROM marketplace_posts WHERE type=? AND status IN ('queued','reviewing') ORDER BY created_at ASC, id LIMIT ?`, [type, FEED_SIZE]);
+  const media = rows.length ? await ctx.db.all(`SELECT post_id, id, kind, url FROM marketplace_post_media WHERE post_id IN (${rows.map(() => '?').join(',')}) ORDER BY created_at, id`, rows.map(r => r.id)) : [];
+  const card = (post, i) => {
+    const n = i + 1;
+    if (i > 0) return `<article class="feed-card locked" aria-label="Locked listing ${n}"><header><b>#${n}</b> <span class="hint">Opens after you decide on #${n - 1}</span></header></article>`;
+    const mine = post.reviewer_id === p.id, blocked = post.status === 'reviewing' && !mine && !a.all;
+    const m = media.filter(x => x.post_id === post.id), pics = m.filter(x => x.kind === 'image'), refs = m.filter(x => x.kind === 'link');
+    const skills = JSON.parse(post.skills_json || '[]'), badges = JSON.parse(post.badges_json || '[]');
+    return `<article class="feed-card" id="p-${esc(post.id)}"><header><b>#${n}</b> ${pill(TYPES[type].name)} ${pill(categoryLabel(post.category))} <span class="hint">${esc(post.user_username)} · ${when(post.created_at)}</span></header>
+      <h3><a href="${base}/${esc(post.id)}">${esc(post.title)}</a></h3>
+      <p class="pre">${esc(post.description)}</p>
+      <p class="hint">${esc(money(post.amount_hundredths, post.payment_method))} via ${esc(METHODS[post.payment_method])}, ${esc(PAY_TYPES[post.payment_type][0])}${badges.length ? ` · ${esc(badges.join(', '))}` : ''}${skills.length ? ` · ${esc(skills.join(', '))}` : ''}</p>
+      ${pics.length ? `<div class="thumbs">${pics.map(x => `<a href="/market/file/post/${x.id}"><img src="/market/file/post/${x.id}" alt="" width="180" height="110" loading="lazy"></a>`).join('')}</div>` : ''}
+      ${refs.length ? `<ul>${refs.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(x.url)}</a></li>`).join('')}</ul>` : ''}
+      ${blocked ? `<p class="notice-bar">${esc(post.reviewer_name)} is reviewing this. Senior staff can take it over from its page.</p>` : `<div class="feed-actions">
+        <form method="post" action="${base}/${esc(post.id)}/approve" class="inline">${csrfField(c)}<input type="hidden" name="return" value="${ret}"><button class="btn" type="submit">Approve</button></form>
+        <details class="feed-reject"><summary class="btn danger">Reject</summary>
+          <form method="post" action="${base}/${esc(post.id)}/reject" class="stack">${csrfField(c)}<input type="hidden" name="return" value="${ret}">
+            <label>Reason, sent to the person<textarea name="reason" required minlength="5" maxlength="1000" rows="3"></textarea></label><button class="btn danger" type="submit">Reject listing</button></form></details></div>`}
+    </article>`;
+  };
+  const body = `<h2>${esc(TYPES[type].name)} posts</h2><p class="sub">Oldest first. Decide on one to open the next.</p>${tabs(c, base, 'open', counts)}
+    ${rows.length ? `<div class="feed">${rows.map(card).join('')}${counts.open > rows.length ? `<p class="hint">${counts.open - rows.length} more after these.</p>` : ''}</div>` : empty('inbox', 'You’re all caught up', 'No listings are waiting for review.')}`;
+  return view(`${TYPES[type].short} Posts`, `m-${type.toLowerCase()}`, body);
+}
+
 async function listPosts(c) {
   const type = c.params.type.toUpperCase();
   if (!TYPES[type]) return missing();
@@ -50,6 +81,7 @@ async function listPosts(c) {
   ]);
   const n = Object.fromEntries(groups.map(g => [g.status, Number(g.n)]));
   const counts = { open: (n.queued ?? 0) + (n.reviewing ?? 0), approved: n.approved ?? 0, rejected: n.rejected ?? 0, removed: n.removed ?? 0, all: Object.values(n).reduce((a, b) => a + b, 0) };
+  if (filter === 'open' && page === 1) return feedPosts(c, type, counts);
   const base = `/market/${type.toLowerCase()}`;
   const body = `<h2>${esc(TYPES[type].name)} posts</h2><p class="sub">Oldest first. Nothing here is public until it’s approved.</p>${tabs(c, base, filter, counts)}
     ${rows.length ? `<div class="panel flush"><table class="tbl"><thead><tr><th>${filter === 'open' ? 'Queue' : 'ID'}</th><th>Listing</th><th>Posted by</th><th>Category</th><th>Status</th><th>Sent</th></tr></thead><tbody>${rows.map((r, i) => `<tr>
@@ -117,6 +149,9 @@ async function postAction(c, fn) {
 }
 const lockBy = (a, p) => (a.all ? ['', []] : [' AND (reviewer_id IS NULL OR reviewer_id=? OR status=\'queued\')', [p.id]]);
 
+/** The feed sends people back to the feed, so the next listing opens. Only paths inside /market are accepted. */
+const backTo = (c, back) => { const r = String(c.form?.get('return') ?? ''); return /^\/market\/(lfd|fh)(\?filter=open)?$/.test(r) ? r : back; };
+
 const startReview = c => postAction(c, async (post, a, back) => {
   const now = c.ctx.now(), [extra, args] = lockBy(a, c.p);
   const ok = await change(c.ctx, [`UPDATE marketplace_posts SET status='reviewing', reviewer_id=?, reviewer_name=?, updated_at=? WHERE id=? AND status IN ('queued','reviewing')${extra}`, [c.p.id, c.p.name, now, post.id, ...args]], [audit(post.id, 'staff', who(c.p), 'post.review_started', null, now)]);
@@ -127,18 +162,18 @@ const approvePost = c => postAction(c, async (post, a, back) => {
   const { ctx } = c, now = ctx.now(), [extra, args] = lockBy(a, c.p);
   const ok = await change(ctx, [`UPDATE marketplace_posts SET status='approved', reviewer_id=?, reviewer_name=?, reviewed_at=?, updated_at=? WHERE id=? AND status IN ('queued','reviewing')${extra}`, [c.p.id, c.p.name, now, now, post.id, ...args]],
     [audit(post.id, 'staff', who(c.p), 'post.approved', null, now), userNotice(post.user_discord_id, post.id, 'post.approved', 'Your listing was approved', `“${post.title}” is live on the Marketplace and posted in Discord.`, `/marketplace/p/${post.id}`, 'decision', now)]);
-  if (!ok) return done(back, 'This listing was already decided, or someone else is reviewing it.', 'err');
-  const res = await publishPost(ctx, post.id);
-  await deliverDms(ctx, post.id).catch(() => {});
-  return done(back, res.ok ? 'Approved and published.' : `Approved and live on the website, but Discord didn’t get it: ${res.error} Use “Retry Discord post” once that’s fixed.`, res.ok ? 'ok' : 'err');
+  if (!ok) return done(backTo(c, back), 'This listing was already decided, or someone else is reviewing it.', 'err');
+  // The listing is live on the website now. The Discord post and the DM happen in the background, and the hourly run retries a failure.
+  ctx.defer(async () => { await publishPost(ctx, post.id); await deliverDms(ctx, post.id).catch(() => {}); });
+  return done(backTo(c, back), 'Approved. It’s live on the website and is being posted to Discord.');
 });
 
 const rejectPost = c => postAction(c, async (post, a, back) => {
   const { ctx } = c, now = ctx.now(), why = reason(c.form), [extra, args] = lockBy(a, c.p);
   const ok = await change(ctx, [`UPDATE marketplace_posts SET status='rejected', reviewer_id=?, reviewer_name=?, reviewed_at=?, reject_reason=?, updated_at=? WHERE id=? AND status IN ('queued','reviewing')${extra}`, [c.p.id, c.p.name, now, why, now, post.id, ...args]],
     [audit(post.id, 'staff', who(c.p), 'post.rejected', { reason: why }, now), userNotice(post.user_discord_id, post.id, 'post.rejected', 'Your listing wasn’t approved', `“${post.title}” was rejected. Reason: ${why}`, '/marketplace/mine', 'decision', now)]);
-  if (ok) await deliverDms(ctx, post.id).catch(() => {});
-  return done(back, ok ? 'Rejected. The person has been told why.' : 'This listing was already decided, or someone else is reviewing it.', ok ? 'ok' : 'err');
+  if (ok) ctx.defer(() => deliverDms(ctx, post.id));
+  return done(backTo(c, back), ok ? 'Rejected. The person is being told why.' : 'This listing was already decided, or someone else is reviewing it.', ok ? 'ok' : 'err');
 });
 
 const retryPublish = c => postAction(c, async (post, a, back) => {
@@ -173,7 +208,7 @@ async function listSkills(c) {
   const body = `<h2>Skill applications</h2><p class="sub">${a.all ? 'Every tier.' : `You can review ${tiers.map(t => ['Starter', 'Evolving', 'Master'][t - 1]).join(', ')} applications.`} Oldest first. Examples and proof are private to staff.</p>${tabs(c, '/market/skills', filter, counts).replace(/<a href="[^"]*filter=removed"[^>]*>.*?<\/a>/, '')}
     ${rows.length ? `<div class="panel flush"><table class="tbl"><thead><tr><th>${filter === 'open' ? 'Queue' : 'ID'}</th><th>Applicant</th><th>Applying for</th><th>Status</th><th>Sent</th></tr></thead><tbody>${rows.map((r, i) => `<tr>
       <td>${filter === 'open' ? `<b>#${(page - 1) * PER_PAGE + i + 1}</b><br><span class="hint">${esc(r.id)}</span>` : `<b>${esc(r.id)}</b>`}</td><td><a href="/market/skills/${esc(r.id)}">${esc(r.user_username)}</a></td><td>${esc(skillLabel(r.skill, r.tier))}</td>
-      <td>${statusPill(r.status)}${r.status === 'approved' && r.role_state !== 'granted' ? '<br>' + pill('Role not assigned', 'bad') : ''}${['approved', 'rejected'].includes(r.status) && r.log_state !== 'posted' ? '<br>' + pill('Log pending', 'warn') : ''}</td><td>${when(r.created_at)}</td></tr>`).join('')}</tbody></table></div>${pager(c, page, Number(total.n))}`
+      <td>${statusPill(r.status)}${r.status === 'approved' && r.role_state !== 'granted' ? '<br>' + (r.role_state === 'failed' ? pill('Role not assigned', 'bad') : pill('Assigning role', 'warn')) : ''}${['approved', 'rejected'].includes(r.status) && r.log_state !== 'posted' ? '<br>' + pill('Log pending', 'warn') : ''}</td><td>${when(r.created_at)}</td></tr>`).join('')}</tbody></table></div>${pager(c, page, Number(total.n))}`
       : empty('inbox', 'Nothing here', 'No applications match this filter.')}`;
   return view('Skill Applications', 'm-skills', body);
 }
@@ -214,8 +249,8 @@ async function showSkill(c) {
       <dl class="facts"><div><dt>Applicant</dt><dd>${esc(app.user_username)} <span class="hint">${esc(app.user_discord_id)}</span></dd></div><div><dt>ID</dt><dd>${esc(app.id)}</dd></div><div><dt>Sent</dt><dd>${when(app.created_at)}</dd></div>
       <div><dt>Generative AI</dt><dd>${esc(AI_USAGE[app.ai_usage])}</dd></div>
       ${app.reviewer_name ? `<div><dt>${open ? 'Reviewing' : 'Reviewed by'}</dt><dd>${esc(app.reviewer_name)}</dd></div>` : ''}${app.reject_reason ? `<div><dt>Rejection reason</dt><dd>${esc(app.reject_reason)}</dd></div>` : ''}
-      ${app.status === 'approved' ? `<div><dt>Discord role</dt><dd>${app.role_state === 'granted' ? pill('Assigned', 'ok') : pill('Not assigned', 'bad')} ${esc(app.role_error ?? '')}</dd></div>` : ''}
-      ${['approved', 'rejected'].includes(app.status) ? `<div><dt>Staff log</dt><dd>${app.log_state === 'posted' ? pill('Posted', 'ok') : pill('Not posted', 'warn')} ${esc(app.log_error ?? '')}</dd></div>` : ''}</dl>
+      ${app.status === 'approved' ? `<div><dt>Discord role</dt><dd>${app.role_state === 'granted' ? pill('Assigned', 'ok') : app.role_state === 'failed' ? pill('Not assigned', 'bad') : pill('Assigning…', 'warn')} ${esc(app.role_error ?? '')}</dd></div>` : ''}
+      ${['approved', 'rejected'].includes(app.status) ? `<div><dt>Staff log</dt><dd>${app.log_state === 'posted' ? pill('Posted', 'ok') : app.log_state === 'failed' ? pill('Not posted', 'bad') : pill('Posting…', 'warn')} ${esc(app.log_error ?? '')}</dd></div>` : ''}</dl>
       <h3>Experience</h3><p class="pre">${esc(app.experience)}</p>
       <h3>Work examples</h3>${purged ? '<p class="hint">Deleted after the decision was logged.</p>' : `<div class="thumbs">${list(examples)}</div>`}
       <h3>Proof of ownership</h3>${purged ? '<p class="hint">Deleted after the decision was logged.</p>' : `<div class="thumbs">${list(proof)}</div>`}
@@ -240,14 +275,18 @@ const skillApprove = skillAct(async (c, app, a, back) => {
   const { ctx } = c, now = ctx.now(), [extra, args] = lockSkill(a, c.p);
   const ok = await change(ctx, [`UPDATE skill_applications SET status='approved', reviewer_id=?, reviewer_name=?, reviewed_at=?, updated_at=? WHERE id=? AND status IN ('queued','reviewing')${extra}`, [c.p.id, c.p.name, now, now, app.id, ...args]], [audit(app.id, 'staff', who(c.p), 'application.approved', null, now)]);
   if (!ok) return done(back, 'This application was already decided, or someone else is reviewing it.', 'err');
-  const role = await grantRole(ctx, app, who(c.p));
-  await ctx.db.batch([role.state === 'granted'
-    ? userNotice(app.user_discord_id, app.id, 'skill.approved', `You’re now ${skillLabel(app.skill, app.tier)}`, `Your application was approved and the Discord role has been assigned. It will show on your For Hire listings.`, '/marketplace/mine', 'decision', now)
-    : userNotice(app.user_discord_id, app.id, 'skill.approved', 'Your skill application was approved', `We’ve approved ${skillLabel(app.skill, app.tier)}, but the Discord role hasn’t been assigned yet. Staff are sorting it out and you’ll be told when it’s done.`, '/marketplace/mine', 'decision', now)]);
-  await deliverDms(ctx, app.id).catch(() => {});
-  const log = await logAndPurge(ctx, app.id);
-  const notes = [role.state === 'granted' ? 'Approved and the role is assigned.' : `Approved, but the Discord role wasn’t assigned: ${role.error} Use “Retry assigning role”.`, log.ok ? '' : ` The staff log wasn’t posted, so the files are kept. ${log.error ?? ''}`].join('');
-  return done(back, notes, role.state === 'granted' && log.ok ? 'ok' : 'err');
+  // The role, the message and the staff log are slow Discord calls: they run in the background. Their state shows on this page,
+  // and “Retry assigning role” / “Retry staff log” cover a failure.
+  const actor = who(c.p);
+  ctx.defer(async () => {
+    const role = await grantRole(ctx, app, actor);
+    await ctx.db.batch([role.state === 'granted'
+      ? userNotice(app.user_discord_id, app.id, 'skill.approved', `You’re now ${skillLabel(app.skill, app.tier)}`, `Your application was approved and the Discord role has been assigned. It will show on your For Hire listings.`, '/marketplace/mine', 'decision', now)
+      : userNotice(app.user_discord_id, app.id, 'skill.approved', 'Your skill application was approved', `We’ve approved ${skillLabel(app.skill, app.tier)}, but the Discord role hasn’t been assigned yet. Staff are sorting it out and you’ll be told when it’s done.`, '/marketplace/mine', 'decision', now)]);
+    await deliverDms(ctx, app.id).catch(() => {});
+    await logAndPurge(ctx, app.id);
+  });
+  return done(back, 'Approved. The Discord role is being assigned.');
 });
 
 const skillReject = skillAct(async (c, app, a, back) => {
@@ -255,9 +294,8 @@ const skillReject = skillAct(async (c, app, a, back) => {
   const ok = await change(ctx, [`UPDATE skill_applications SET status='rejected', reviewer_id=?, reviewer_name=?, reviewed_at=?, reject_reason=?, updated_at=? WHERE id=? AND status IN ('queued','reviewing')${extra}`, [c.p.id, c.p.name, now, why, now, app.id, ...args]],
     [audit(app.id, 'staff', who(c.p), 'application.rejected', { reason: why }, now), userNotice(app.user_discord_id, app.id, 'skill.rejected', 'Your skill application wasn’t approved', `${skillLabel(app.skill, app.tier)} was rejected. Reason: ${why} You can apply again.`, '/marketplace/skill', 'decision', now)]);
   if (!ok) return done(back, 'This application was already decided, or someone else is reviewing it.', 'err');
-  await deliverDms(ctx, app.id).catch(() => {});
-  const log = await logAndPurge(ctx, app.id);
-  return done(back, log.ok ? 'Rejected. They’ve been told why.' : `Rejected, but the staff log wasn’t posted, so the files are kept. ${log.error ?? ''}`, log.ok ? 'ok' : 'err');
+  ctx.defer(async () => { await deliverDms(ctx, app.id).catch(() => {}); await logAndPurge(ctx, app.id); });
+  return done(back, 'Rejected. They’re being told why.');
 });
 
 const skillRole = skillAct(async (c, app, a, back) => {
