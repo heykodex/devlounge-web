@@ -1,26 +1,18 @@
-/** Verification: alt detection, the launch spin, inventory, connections and the admin logs. */
+/** Verification: alt detection, the Early Member welcome and badge, inventory, connections and the admin logs. */
 import { randomId, fromOwnSite } from './util.mjs';
 import { currentSession, cookies } from './auth.mjs';
 import { page, message, esc, stamp, SECURITY_HEADERS, notFound } from './web.mjs';
 import { resolveStaff } from './staff-identity.mjs';
 import { principalFrom, isAdmin } from './staff-permissions.mjs';
 
-/** Drawn from a fixed table; weights add up to 100. */
-export const PRIZES = [
-  { key: 'brik-500', weight: 50, name: 'BrikAI 500 Credits Coupon' },
-  { key: 'vigimod-5d', weight: 30, name: 'VigiMod 5 Days Pro Trial' },
-  { key: 'brik-1500', weight: 15, name: 'BrikAI 1500 Credits Coupon' },
-  { key: 'robux-50', weight: 4, name: '50 Robux' },
-  { key: 'robux-200', weight: 1, name: '200 Robux' },
-];
-export const prizeName = key => PRIZES.find(p => p.key === key)?.name ?? 'Prize';
-export const SPIN_LIMIT = 100;
-
-export function drawPrize(roll = () => { const b = new Uint32Array(1); do crypto.getRandomValues(b); while (b[0] >= 4294967200); return b[0] % 100; }) {
-  let n = roll();
-  for (const p of PRIZES) { if (n < p.weight) return p; n -= p.weight; }
-  return PRIZES[0];
-}
+/** Everything a member can hold. Old spin prizes stay listed so past winners still see what they won. */
+export const ITEMS = {
+  'early-member': 'Early Member badge',
+  'brik-500': 'BrikAI 500 Credits Coupon', 'vigimod-5d': 'VigiMod 5 Days Pro Trial', 'brik-1500': 'BrikAI 1500 Credits Coupon', 'robux-50': '50 Robux', 'robux-200': '200 Robux',
+};
+export const EARLY = 'early-member';
+export const prizeName = key => ITEMS[key] ?? 'Item';
+export const EARLY_LIMIT = 100;
 
 /**
  * Called on every sign-in with the address Cloudflare saw.
@@ -49,71 +41,60 @@ export async function recordLogin(ctx, discordId, ip, now) {
   return { alt: false };
 }
 
-/** One spin for each of the first 100 real accounts. Losing a race for the last slots simply means no slot. */
-export async function grantSpin(ctx, discordId, now) {
-  await ctx.db.exec(
-    `INSERT OR IGNORE INTO spin_slots (discord_id, slot, granted_at)
-     SELECT ?, (SELECT COALESCE(MAX(slot),0)+1 FROM spin_slots), ? WHERE (SELECT COUNT(*) FROM spin_slots) < ?`, [discordId, now, SPIN_LIMIT]);
+/** The first 100 real accounts are Early Members: a numbered slot and the badge in their inventory. Losing a race for the last slots simply means no slot. */
+export async function grantEarlyMember(ctx, discordId, now) {
+  await ctx.db.batch([
+    [`INSERT OR IGNORE INTO spin_slots (discord_id, slot, granted_at)
+      SELECT ?, (SELECT COALESCE(MAX(slot),0)+1 FROM spin_slots), ? WHERE (SELECT COUNT(*) FROM spin_slots) < ?`, [discordId, now, EARLY_LIMIT]],
+    [`INSERT INTO inventory (id, discord_id, prize, created_at)
+      SELECT ?, discord_id, ?, ? FROM spin_slots WHERE discord_id=? AND NOT EXISTS (SELECT 1 FROM inventory WHERE discord_id=? AND prize=?)`, [randomId(), EARLY, now, discordId, discordId, EARLY]],
+  ]);
 }
-export const pendingSpin = (ctx, discordId) => ctx.db.one('SELECT slot FROM spin_slots WHERE discord_id=? AND spun_at IS NULL AND NOT EXISTS (SELECT 1 FROM alt_links WHERE alt_discord_id=spin_slots.discord_id)', [discordId]);
+const notAlt = 'NOT EXISTS (SELECT 1 FROM alt_links WHERE alt_discord_id=spin_slots.discord_id)';
+/** The member's Early Member slot (spun_at holds when they first saw the welcome). Alts never count. */
+const earlySlot = (ctx, discordId) => ctx.db.one(`SELECT slot, spun_at FROM spin_slots WHERE discord_id=? AND ${notAlt}`, [discordId]);
+export const pendingWelcome = async (ctx, discordId) => { const r = await earlySlot(ctx, discordId); return r && r.spun_at == null ? r : null; };
 
 const needLogin = path => new Response(null, { status: 303, headers: { location: `/signup?return=${encodeURIComponent(path)}`, 'cache-control': 'no-store' } });
-const spinBanner = pending => pending ? '<p class="notice-bar"><b>You have a spin.</b> You were one of the first 100 members. <a href="/spin">Spin now</a></p>' : '';
-
 export async function connectionsPage(ctx, request) {
   const s = await currentSession(ctx, request);
   if (!s) return needLogin('/connections');
   return page(ctx, 'Connections', `<div class="center panel-msg wide">
     <h1>You’re verified</h1><p>Your Discord account is signed in to DevLounge. Next you’ll be able to link your Roblox account here.</p>
-    ${spinBanner(await pendingSpin(ctx, s.discord_id))}
     <div class="connect-card"><div><h2>Roblox</h2><p>Link your Roblox account to your Discord account.</p></div>
     <button class="btn btn-ghost" type="button" disabled>Coming soon</button></div>
     <p class="fine">Roblox linking is still being built. It isn’t available yet and there’s no date for it.</p>
     <p><a href="/inventory">Your inventory</a></p></div>`, { session: s });
 }
 
-export async function spinPage(ctx, request, url) {
+/** The Early Member welcome: shown right after verifying, and any time later from the inventory. */
+export async function welcomePage(ctx, request) {
   const s = await currentSession(ctx, request);
-  if (!s) return needLogin('/spin');
-  const slot = await pendingSpin(ctx, s.discord_id);
-  if (url.searchParams.get('won')) {
-    const item = await ctx.db.one('SELECT id, prize FROM inventory WHERE id=? AND discord_id=?', [url.searchParams.get('won'), s.discord_id]);
-    if (item) return page(ctx, 'You won', `<div class="center panel-msg"><h1>You won</h1><p class="prize" role="status">${esc(prizeName(item.prize))}</p>
-      <p>It’s in your inventory. Contact Kodex on Discord to claim it.</p><a class="btn" href="/inventory/${item.id}">Open prize</a></div>`, { session: s });
-  }
-  if (!slot) return message(ctx, 200, 'No spin available', 'Spins were for the first 100 members to sign in, and each member gets one.', '<a class="btn" href="/inventory">Your inventory</a>');
-  return page(ctx, 'Spin', `<div class="center panel-msg"><h1>Your spin</h1>
-    <p>You’re one of the first 100 members. Spin once to win a prize.</p>
-    <ul class="odds">${PRIZES.map(p => `<li><span>${esc(p.name)}</span><b>${p.weight}%</b></li>`).join('')}</ul>
-    <form method="post" action="/spin"><input type="hidden" name="csrf" value="${esc(s.csrf_token)}"><button class="btn btn-lg" type="submit">Spin</button></form></div>`, { session: s });
-}
-
-export async function spinAction(ctx, request) {
-  const reject = (text) => new Response(text, { status: 403, headers: { ...SECURITY_HEADERS, 'content-type': 'text/plain; charset=utf-8' } });
-  const s = await currentSession(ctx, request);
-  if (!s) return reject('Sign in again, then try the spin. Your session has expired or was not found.');
-  if (!fromOwnSite(request, new URL(request.url).origin)) return reject(`This request came from another site (${request.headers.get('origin')}). Open the spin from devlounge.cc.`);
-  const form = await request.formData().catch(() => null);
-  if (form?.get('csrf') !== s.csrf_token) return reject('This page is out of date. Reload it and press Spin again.');
-  const prize = drawPrize(), id = randomId(), now = ctx.now();
-  // The guarded UPDATE and the inventory row land together or not at all, so a double click can't win twice.
-  await ctx.db.batch([
-    ['UPDATE spin_slots SET spun_at=?, prize=? WHERE discord_id=? AND spun_at IS NULL AND NOT EXISTS (SELECT 1 FROM alt_links WHERE alt_discord_id=spin_slots.discord_id)', [now, prize.key, s.discord_id]],
-    ['INSERT INTO inventory (id, discord_id, prize, created_at) SELECT ?,?,?,? WHERE changes()=1', [id, s.discord_id, prize.key, now]],
-    ['INSERT INTO admin_logs (kind, discord_id, detail, created_at) SELECT ?,?,?,? WHERE changes()=1', ['spin', s.discord_id, prize.name, now]],
-  ]);
-  const won = await ctx.db.one('SELECT id FROM inventory WHERE id=?', [id]);
-  return new Response(null, { status: 303, headers: { location: won ? `/spin?won=${id}` : '/spin', 'cache-control': 'no-store' } });
+  if (!s) return needLogin('/welcome');
+  const slot = await earlySlot(ctx, s.discord_id);
+  if (!slot) return new Response(null, { status: 303, headers: { location: '/connections', 'cache-control': 'no-store' } });
+  if (slot.spun_at == null) await ctx.db.exec('UPDATE spin_slots SET spun_at=? WHERE discord_id=? AND spun_at IS NULL', [ctx.now(), s.discord_id]);
+  const badge = await ctx.db.one('SELECT id FROM inventory WHERE discord_id=? AND prize=?', [s.discord_id, EARLY]);
+  return page(ctx, 'Welcome, Early Member', `<div class="welcome" role="status">
+    <div class="w-glow" aria-hidden="true"></div>
+    <div class="w-sparks" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
+    <div class="w-medal" aria-hidden="true"><span class="w-ring r1"></span><span class="w-ring r2"></span><span class="w-ring r3"></span>
+      <span class="w-core"><b>${Number(slot.slot)}</b><small>of 100</small></span></div>
+    <h1 class="w-title">Welcome, ${esc(s.username)}</h1>
+    <p class="w-line">You’re one of the first 100 members of DevLounge.</p>
+    <p class="w-line w-badge">The <b>Early Member</b> badge is now in your inventory.</p>
+    <p class="w-fine">In the future, you can use this badge for exclusive items.</p>
+    <p class="w-actions"><a class="btn" href="${badge ? `/inventory/${esc(badge.id)}` : '/inventory'}">See your badge</a> <a class="btn btn-ghost" href="/connections">Continue</a></p></div>`, { session: s });
 }
 
 export async function inventoryPage(ctx, request) {
   const s = await currentSession(ctx, request);
   if (!s) return needLogin('/inventory');
-  const items = await ctx.db.all('SELECT id, prize, created_at FROM inventory WHERE discord_id=? ORDER BY created_at DESC, id', [s.discord_id]);
+  const items = await ctx.db.all(`SELECT id, prize, created_at FROM inventory WHERE discord_id=? AND (prize<>'early-member' OR EXISTS (SELECT 1 FROM spin_slots WHERE discord_id=? AND ${notAlt})) ORDER BY created_at DESC, id`, [s.discord_id, s.discord_id]);
   const list = items.length
-    ? `<ul class="items">${items.map(i => `<li><a href="/inventory/${i.id}"><b>${esc(prizeName(i.prize))}</b><small>Won ${esc(stamp(i.created_at))}</small></a></li>`).join('')}</ul>`
+    ? `<ul class="items">${items.map(i => `<li><a href="/inventory/${i.id}"><b>${esc(prizeName(i.prize))}</b><small>${i.prize === EARLY ? 'Earned' : 'Won'} ${esc(stamp(i.created_at))}</small></a></li>`).join('')}</ul>`
     : '<p class="muted">Nothing here yet.</p>';
-  return page(ctx, 'Inventory', `<div class="center panel-msg wide"><h1>Your inventory</h1>${spinBanner(await pendingSpin(ctx, s.discord_id))}${list}</div>`, { session: s });
+  return page(ctx, 'Inventory', `<div class="center panel-msg wide"><h1>Your inventory</h1>${list}</div>`, { session: s });
 }
 
 export async function itemPage(ctx, request, id) {
@@ -121,6 +102,12 @@ export async function itemPage(ctx, request, id) {
   if (!s) return needLogin(`/inventory/${id}`);
   const item = await ctx.db.one('SELECT id, prize, created_at FROM inventory WHERE id=? AND discord_id=?', [id, s.discord_id]);
   if (!item) return notFound(ctx);
+  if (item.prize === EARLY) {
+    const slot = await earlySlot(ctx, s.discord_id);
+    if (!slot) return notFound(ctx); // a flagged alt doesn't keep it
+    return page(ctx, prizeName(item.prize), `<div class="center panel-msg"><h1>Early Member</h1><p class="prize">Member ${Number(slot.slot)} of 100</p>
+      <p>Earned ${esc(stamp(item.created_at))}.</p><p>In the future, you can use this badge for exclusive items.</p><p><a href="/inventory">Back to inventory</a></p></div>`, { session: s });
+  }
   const owner = ctx.config.ownerDiscordId;
   const contact = owner ? `<a class="btn" href="https://discord.com/users/${owner}" rel="noopener">Contact Kodex on Discord</a>` : '<p><b>Contact Kodex on Discord</b></p>';
   return page(ctx, prizeName(item.prize), `<div class="center panel-msg"><h1>${esc(prizeName(item.prize))}</h1>

@@ -1,18 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, USERS } from './harness.mjs';
-import { drawPrize, PRIZES } from '../src/worker/verify.mjs';
 
 const ADMIN_ROLE = '700000000000000001';
 const config = { access: { ADMINISTRATOR: ADMIN_ROLE }, departments: {}, names: {} };
 const form = (path, cookie, body) => ({ method: 'POST', cookie, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
-const csrfOf = html => html.match(/name="csrf" value="([a-f0-9]+)"/)[1];
-
-test('the prize table adds up to 100 and the draw follows it', () => {
-  assert.equal(PRIZES.reduce((n, p) => n + p.weight, 0), 100);
-  const edges = [[0, 'brik-500'], [49, 'brik-500'], [50, 'vigimod-5d'], [79, 'vigimod-5d'], [80, 'brik-1500'], [94, 'brik-1500'], [95, 'robux-50'], [98, 'robux-50'], [99, 'robux-200']];
-  for (const [roll, key] of edges) assert.equal(drawPrize(() => roll).key, key, `roll ${roll}`);
-});
 
 test('the verify host sends people to Discord sign-in, with no account code of its own', async () => {
   const h = await setup();
@@ -53,7 +45,7 @@ test('a different address for the same account is simply updated', async () => {
   assert.deepEqual((await h.query('SELECT ip FROM member_ips')).map(r => r.ip), ['198.51.100.8']);
 });
 
-test('only the first 100 real accounts get a spin, and alts get none', async () => {
+test('only the first 100 real accounts become Early Members, and alts get none', async () => {
   const h = await setup();
   await h.signIn('other', { ip: '10.0.0.1' });
   await h.signIn('troll', { ip: '10.0.0.1' }); // alt
@@ -63,37 +55,6 @@ test('only the first 100 real accounts get a spin, and alts get none', async () 
   assert.equal((await h.query('SELECT * FROM spin_slots')).length, 100);
   assert.equal((await h.query('SELECT * FROM spin_slots WHERE discord_id=?', [USERS.mod[0]])).length, 0);
   await assert.rejects(h.client.execute({ sql: 'INSERT INTO spin_slots (discord_id, slot, granted_at) VALUES (?,?,0)', args: ['y', 101] }));
-});
-
-test('spinning pays out once, saves the prize in the inventory and rejects forged or repeated spins', async () => {
-  const h = await setup();
-  const { cookie } = await h.signIn('other', { ip: '10.0.0.1' });
-  const spin = await (await h.request('/spin', { cookie })).text();
-  assert.match(spin, /50%/); assert.match(spin, /200 Robux/);
-  const csrf = csrfOf(spin);
-  assert.equal((await h.request('/spin', form('/spin', cookie, { csrf: 'nope' }))).status, 403);
-  const [a, b] = await Promise.all([h.request('/spin', form('/spin', cookie, { csrf })), h.request('/spin', form('/spin', cookie, { csrf }))]);
-  assert.equal((await h.query('SELECT * FROM inventory')).length, 1);
-  assert.equal([a, b].filter(r => /won=/.test(r.headers.get('location'))).length, 1);
-  const inv = await (await h.request('/inventory', { cookie })).text();
-  const href = inv.match(/href="(\/inventory\/[a-f0-9]{32})"/)[1];
-  const item = await (await h.request(href, { cookie })).text();
-  assert.match(item, /Contact Kodex on Discord/);
-  assert.match(await (await h.request('/spin', { cookie })).text(), /No spin available/);
-  // another member can't open it
-  const other = await h.signIn('troll', { ip: '10.0.0.9' });
-  assert.equal((await h.request(href, { cookie: other.cookie })).status, 404);
-  // inventory can't be deleted
-  await assert.rejects(h.client.execute('DELETE FROM inventory'));
-});
-
-test('a login that began on the verify page spins first when a spin is waiting', async () => {
-  const h = await setup();
-  const start = await h.request('/auth/discord?return=/connections');
-  const state = new URL(start.headers.get('location')).searchParams.get('state');
-  h.discord.oauthUser = { id: USERS.other[0], username: USERS.other[1], avatar: null };
-  const done = await h.request(`/auth/callback?code=abc&state=${state}`, { cookie: start.headers.getSetCookie().map(c => c.split(';')[0]).join('; '), headers: { 'cf-connecting-ip': '10.1.1.1' } });
-  assert.equal(done.headers.get('location'), '/spin');
 });
 
 test('admin logs are plain HTML and for administrators only', async () => {
@@ -135,36 +96,50 @@ test('real accounts get the Community Verified role; alts and role failures donâ
   assert.equal((await h.signIn('mod', { ip: '10.9.9.2' })).res.status, 303);
 });
 
-test('a refused spin says why', async () => {
+test('an Early Member gets the badge in their inventory, once, and the badge canâ€™t be deleted', async () => {
   const h = await setup();
   const { cookie } = await h.signIn('other', { ip: '10.0.0.1' });
-  const csrf = (await (await h.request('/spin', { cookie })).text()).match(/name="csrf" value="([a-f0-9]+)"/)[1];
-  assert.match(await (await h.request('/spin', { method: 'POST', body: new URLSearchParams({ csrf }) })).text(), /Sign in again/);
-  assert.match(await (await h.request('/spin', { method: 'POST', cookie, headers: { origin: 'https://evil.example', 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf }) })).text(), /another site/);
-  assert.match(await (await h.request('/spin', { method: 'POST', cookie, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf: 'nope' }) })).text(), /out of date/);
+  await h.signIn('other', { ip: '10.0.0.1' }); // signing in again adds nothing
+  assert.deepEqual((await h.query('SELECT prize FROM inventory')).map(r => r.prize), ['early-member']);
+  const inv = await (await h.request('/inventory', { cookie })).text();
+  assert.match(inv, /Early Member badge/);
+  const item = await (await h.request(inv.match(/href="(\/inventory\/[a-f0-9]{32})"/)[1], { cookie })).text();
+  assert.match(item, /Member 1 of 100/); assert.match(item, /In the future, you can use this badge for exclusive items/); assert.doesNotMatch(item, /Contact Kodex/);
+  await assert.rejects(h.client.execute('DELETE FROM inventory'));
+  assert.equal((await h.request('/spin', { cookie })).status, 404); // the spin is gone
+  assert.ok([404, 405].includes((await h.request('/spin', { method: 'POST', cookie })).status));
 });
 
-test('a spin after a redirect from Discord (Origin: null) works, but a real cross-site post does not', async () => {
+test('verifying from the verify page lands on the welcome once, and later sign-ins go straight to Connections', async () => {
   const h = await setup();
-  const { cookie } = await h.signIn('other', { ip: '10.0.0.1' });
-  const csrf = (await (await h.request('/spin', { cookie })).text()).match(/name="csrf" value="([a-f0-9]+)"/)[1];
-  const post = headers => h.request('/spin', { method: 'POST', cookie, headers: { 'content-type': 'application/x-www-form-urlencoded', ...headers }, body: new URLSearchParams({ csrf }) });
-  assert.equal((await post({ origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' })).status, 403);
-  assert.equal((await post({ origin: 'null' })).status, 403); // null with no same-origin proof is refused
-  assert.equal((await post({ origin: 'null', 'sec-fetch-site': 'cross-site' })).status, 403);
-  const ok = await post({ origin: 'null', 'sec-fetch-site': 'same-origin' });
-  assert.equal(ok.status, 303);
-  assert.match(ok.headers.get('location'), /\/spin\?won=/);
+  const login = async () => {
+    const start = await h.request('/auth/discord?return=/connections');
+    const state = new URL(start.headers.get('location')).searchParams.get('state');
+    h.discord.oauthUser = { id: USERS.other[0], username: USERS.other[1], avatar: null };
+    return h.request(`/auth/callback?code=abc&state=${state}`, { cookie: start.headers.getSetCookie().map(c => c.split(';')[0]).join('; '), headers: { 'cf-connecting-ip': '10.1.1.1' } });
+  };
+  const first = await login();
+  assert.equal(first.headers.get('location'), '/welcome');
+  const cookie = first.headers.getSetCookie().map(c => c.split(';')[0]).join('; ');
+  const html = await (await h.request('/welcome', { cookie })).text();
+  assert.match(html, /Welcome, /); assert.match(html, /one of the first 100 members/); assert.match(html, /Early Member<\/b> badge is now in your inventory/);
+  assert.match(html, /In the future, you can use this badge for exclusive items/); assert.doesNotMatch(html.slice(html.indexOf('class="welcome"')).split('</main>')[0], /<script|style=/); // the page's own markup needs no inline script or style
+  assert.equal((await login()).headers.get('location'), '/connections');
+  assert.equal((await h.request('/welcome', { cookie })).status, 200); // still viewable later
 });
 
-test('an account that is flagged as an alt after it got a spin can no longer use it', async () => {
+test('the welcome is only for Early Members, never for alts or signed-out visitors', async () => {
   const h = await setup();
-  const { cookie } = await h.signIn('troll', { ip: '10.4.4.1' }); // gets a spin slot
-  const csrf = (await (await h.request('/spin', { cookie })).text()).match(/name="csrf" value="([a-f0-9]+)"/)[1];
+  assert.match((await h.request('/welcome')).headers.get('location'), /^\/signup/);
+  await h.signIn('other', { ip: '10.0.0.1' });
+  const alt = await h.signIn('troll', { ip: '10.0.0.1' });
+  assert.equal((await h.request('/welcome', { cookie: alt.cookie })).headers.get('location'), '/connections');
+  assert.equal((await h.query('SELECT * FROM inventory WHERE discord_id=?', [USERS.troll[0]])).length, 0);
+});
+
+test('a member flagged as an alt later loses sight of the badge', async () => {
+  const h = await setup();
+  const { cookie } = await h.signIn('troll', { ip: '10.4.4.1' });
   await h.client.execute({ sql: 'INSERT INTO alt_links VALUES (?,?,?)', args: [USERS.troll[0], USERS.other[0], 1] });
-  const spin = await (await h.request('/spin', { cookie })).text();
-  assert.match(spin, /No spin available/);
-  const res = await h.request('/spin', { method: 'POST', cookie, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf }) });
-  assert.match(res.headers.get('location'), /^\/spin$/); // refused: no prize, back to the spin page
-  assert.equal((await h.query('SELECT * FROM inventory')).length, 0);
+  assert.doesNotMatch(await (await h.request('/inventory', { cookie })).text(), /Early Member badge/);
 });

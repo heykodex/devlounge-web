@@ -55,7 +55,6 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const path = url.pathname.replace(/(.)\/$/, '$1');
     const get = request.method === 'GET' || request.method === 'HEAD';
     if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
-    if (path === '/spin' && request.method === 'POST') return verify.spinAction(ctx, request);
     if (get && /^\/cross-posting(\/|$)/.test(path)) return redirect('/marketplace/rules'); // the DevLounge Network pages, which are gone
     if (path === '/internal/marketplace' && request.method === 'POST') return handleMarketApi(ctx, request);
     if (path === '/internal/tickets' && request.method === 'POST') return handleTicketApi(ctx, request);
@@ -82,7 +81,8 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
       }
     }
     if (path === '/connections') return verify.connectionsPage(ctx, request);
-    if (path === '/spin') return verify.spinPage(ctx, request, url);
+    if (path === '/welcome') return verify.welcomePage(ctx, request);
+    if (path === '/spin') return web.notFound(ctx); // the launch spin has ended
     if (path === '/inventory') return verify.inventoryPage(ctx, request);
     if (path === '/adminlogs') return verify.adminLogs(ctx, request);
     const item = path.match(/^\/inventory\/([a-f0-9]{32})$/);
@@ -140,7 +140,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
         }
       }
-      if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|cross-posting|marketplace|tickets|internal|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
+      if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|welcome|spin|inventory|adminlogs|cross-posting|marketplace|tickets|internal|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
       const ctx = context(env, url.origin, execution);
       if (ctx.missing) {
         console.error('Not configured:', ctx.missing.join(', '));

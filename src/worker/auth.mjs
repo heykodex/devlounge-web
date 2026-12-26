@@ -1,6 +1,6 @@
 /** "Continue with Discord": OAuth 2 code flow and server-side sessions. */
 import { randomId, sha256 } from './util.mjs';
-import { recordLogin, grantSpin, pendingSpin } from './verify.mjs';
+import { recordLogin, grantEarlyMember, pendingWelcome } from './verify.mjs';
 
 export const SESSION_COOKIE = '__Host-dl_session';
 const STATE_COOKIE = '__Host-dl_state';
@@ -15,7 +15,7 @@ export const redirect = (location, setCookies = []) => {
   return new Response(null, { status: 303, headers });
 };
 /** Only same-site paths, so login can't be used as an open redirect. */
-export const safeReturn = path => (/^\/(history|connections|spin|inventory(\/[a-f0-9]{32})?|modlogs\/[a-f0-9]{32}|tickets(\/(new\/[a-z]+|TK-[A-Z0-9]{8}))?|marketplace(\/(new(\/(lfd|fh))?|mine|skill|p\/(MK)-[A-Z0-9]{8}))?)$/.test(path ?? '') ? path : '/history');
+export const safeReturn = path => (/^\/(history|connections|welcome|inventory(\/[a-f0-9]{32})?|modlogs\/[a-f0-9]{32}|tickets(\/(new\/[a-z]+|TK-[A-Z0-9]{8}))?|marketplace(\/(new(\/(lfd|fh))?|mine|skill|p\/(MK)-[A-Z0-9]{8}))?)$/.test(path ?? '') ? path : '/history');
 
 export async function currentSession(ctx, request) {
   const token = cookies(request)[SESSION_COOKIE];
@@ -81,11 +81,11 @@ export async function finishLogin(ctx, request, url) {
       [await sha256(token), randomId(), now, now + SESSION_TTL, me.id]],
   ]);
   const { alt } = await recordLogin(ctx, me.id, request.headers.get('cf-connecting-ip'), now);
-  if (!alt) await grantSpin(ctx, me.id, now);
+  if (!alt) await grantEarlyMember(ctx, me.id, now);
   // Real accounts get the Community Verified role. A failure here (not in the server, missing permission) never blocks sign-in.
   if (!alt && ctx.config.verifiedRoleId) await ctx.discord.addRole(ctx.config.guildId, me.id, ctx.config.verifiedRoleId, 'Verified on devlounge.cc').catch(e => console.error('verified role failed', e.message));
-  const spin = !alt && saved.return_to === '/connections' && await pendingSpin(ctx, me.id);
-  return redirect(spin ? '/spin' : saved.return_to, [cookie(SESSION_COOKIE, token, SESSION_TTL), cookie(HINT_COOKIE, '1', SESSION_TTL, false), cookie(STATE_COOKIE, '', 0)]);
+  const welcome = !alt && saved.return_to === '/connections' && await pendingWelcome(ctx, me.id);
+  return redirect(welcome ? '/welcome' : saved.return_to, [cookie(SESSION_COOKIE, token, SESSION_TTL), cookie(HINT_COOKIE, '1', SESSION_TTL, false), cookie(STATE_COOKIE, '', 0)]);
 }
 
 export async function logout(ctx, request) {
