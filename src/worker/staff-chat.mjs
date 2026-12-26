@@ -1,5 +1,5 @@
 /** Chats in the staff portal: one for each team, one for each team's trials, and Training for all trials. */
-import { esc, stamp } from './web.mjs';
+import { esc, stamp, avatarUrl } from './web.mjs';
 import { roomOf, canReadRoom, canTalk, canAnnounce } from './staff-permissions.mjs';
 import { auditStmt } from './staff-data.mjs';
 import { view, done, missing, text, intParam, UserError, PAGE_HEADERS } from './staff-kit.mjs';
@@ -15,7 +15,9 @@ export function roomTabs(p, id, page) {
 }
 export const activeId = (kind, id) => `${kind}-${roomOf(id).team ?? id}`;
 
-const after = (c, id, last, limit) => c.ctx.db.all('SELECT * FROM (SELECT * FROM staff_chat_messages WHERE room=? AND id>? ORDER BY id DESC LIMIT ?) ORDER BY id', [id, last, limit]);
+const after = (c, id, last, limit) => c.ctx.db.all(`SELECT m.*, a.avatar FROM (SELECT * FROM staff_chat_messages WHERE room=? AND id>? ORDER BY id DESC LIMIT ?) m
+  LEFT JOIN staff_activity a ON a.user_id=m.author_id ORDER BY m.id`, [id, last, limit]);
+const face = m => m.avatar ?? avatarUrl(m.author_id);
 const side = (p, m) => (m.author_id === p.id ? 'staff' : 'user'); // your own messages are on the right
 
 async function page(c) {
@@ -23,14 +25,14 @@ async function page(c) {
   const remove = m => (boss || m.author_id === p.id ? `<form method="post" action="${path(id)}/${m.id}/delete">${csrfField(c)}<button type="submit" aria-label="Delete this message">Delete</button></form>` : '');
   return view('Chat', activeId('chat', id), `${roomTabs(p, id, 'chat')}<h2>${esc(room.name)} chat</h2>
   <p class="sub">${!room.team ? 'Every trial, whatever their team, with the senior staff who help them.' : room.trial ? 'This team’s trials, and the staff who help them.' : 'For this team’s staff. Trials can’t see it.'}</p>
-  <ol class="thread room" data-chat data-poll="${path(id)}/poll" data-image="" data-after="${rows.at(-1)?.id ?? 0}" aria-live="polite" tabindex="0" aria-label="Messages">${rows.map(m => `<li class="msg ${side(p, m)}"><div class="who"><b>${esc(m.author_name)}</b><time>${when(m.created_at)}</time></div><div class="body">${esc(m.body)}</div>${remove(m)}</li>`).join('')}</ol>
+  <ol class="thread room" data-chat data-poll="${path(id)}/poll" data-image="" data-after="${rows.at(-1)?.id ?? 0}" aria-live="polite" tabindex="0" aria-label="Messages">${rows.map(m => `<li class="msg ${side(p, m)}"><div class="who"><b><img src="${esc(face(m))}" width="22" height="22" alt="">${esc(m.author_name)}</b><time>${when(m.created_at)}</time></div><div class="body">${esc(m.body)}</div>${remove(m)}</li>`).join('')}</ol>
   ${rows.length ? '' : '<p class="hint" data-chat-empty>No messages yet. Say hi!</p>'}
   ${canTalk(p, id) ? `<form class="stack wide" data-chat-form method="post" action="${path(id)}">${csrfField(c)}<label>Message<textarea name="body" maxlength="${MAX}" required></textarea></label><div><button class="btn sm" type="submit">Send</button></div></form>` : '<p class="hint">You can read this chat, but only the team can write in it.</p>'}`, { script: '/chat.js' });
 }
 
 async function poll(c) {
   const rows = await after(c, c.params.room, Math.max(0, parseInt(c.url.searchParams.get('after'), 10) || 0), SHOWN);
-  return Response.json({ closed: false, messages: rows.map(m => ({ id: m.id, type: side(c.p, m), name: m.author_name, body: m.body, at: stamp(m.created_at), pics: [] })) }, { headers: PAGE_HEADERS });
+  return Response.json({ closed: false, messages: rows.map(m => ({ id: m.id, type: side(c.p, m), name: m.author_name, avatar: face(m), body: m.body, at: stamp(m.created_at), pics: [] })) }, { headers: PAGE_HEADERS });
 }
 
 async function send(c) {

@@ -176,3 +176,4 @@ input::file-selector-button{margin-right:.7rem;padding:.35rem .8rem;border:1px s
 .page .news{max-width:42rem;scroll-margin-top:5rem}.news h3{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem}.news form{margin-top:1rem}
 .thread.room{max-height:min(60vh,38rem);overflow-y:auto;border:1px solid var(--hair);border-radius:8px;padding:1rem;align-content:start}
 .room .msg form{margin-top:.25rem}.room .msg form button{background:none;border:0;padding:0;color:var(--dim);font:inherit;font-size:.75rem;cursor:pointer;text-decoration:underline}.room .msg form button:hover{color:#fff}
+.stack .notice-bar{margin:0}.room .who{align-items:center;flex-wrap:wrap;gap:.1rem 1rem}.room .who b{display:flex;align-items:center;gap:.45rem;min-width:0;overflow-wrap:break-word}.room .who img{width:22px;height:22px;flex:none;margin:0;border-radius:50%;object-fit:cover}.room .who time{flex:none}

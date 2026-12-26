@@ -11,8 +11,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
-  // Clears expired sign-in rows once an hour.
-  "triggers": { "crons": ["0 * * * *"] },
+  // Every hour: clears expired sign-in rows and tries unsent messages again. Every minute: the rest of an announcement's DMs.
+  "triggers": { "crons": ["0 * * * *", "* * * * *"] },
   // Public values. Secrets are added in the Cloudflare dashboard (or `npx wrangler secret put NAME`) and never committed.
   // SITE_URL must be the exact address people visit, without a trailing slash. It is the custom domain now.
   // STAFF_URL is optional: the staff portal needs its own hostname. Once you have a domain it defaults to staff.<your domain>.

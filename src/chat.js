@@ -10,7 +10,9 @@
 
   function add(m) {
     const li = make('li', `msg ${m.type}`), who = make('div', 'who');
-    who.append(make('b', '', m.name), make('time', '', m.at)); li.append(who);
+    const name = make('b', '', m.name);
+    if (m.avatar) { const face = make('img'); face.src = m.avatar; face.width = face.height = 22; face.alt = ''; name.prepend(face); }
+    who.append(name, make('time', '', m.at)); li.append(who);
     if (m.body) li.append(make('div', 'body', m.body));
     if (m.pics.length) {
       const p = make('p', 'pics tk-pics');

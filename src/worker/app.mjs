@@ -4,6 +4,7 @@ import { createDiscord } from './discord.mjs';
 import { startLogin, finishLogin, logout, redirect, AuthError } from './auth.mjs';
 import * as web from './web.mjs';
 import { housekeeping } from './housekeeping.mjs';
+import { sendWaitingDms } from './announcement-dms.mjs';
 import { sha256 } from './util.mjs';
 import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
 import { blogIndex, blogPost } from './blogs.mjs';
@@ -150,9 +151,11 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
         return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
       }
     },
-    async scheduled(_event, env, execution) {
+    async scheduled(event, env, execution) {
       const ctx = context(env, env.SITE_URL);
-      if (!ctx.missing) execution.waitUntil(housekeeping(ctx));
+      if (ctx.missing) return;
+      if (event.cron === '* * * * *') execution.waitUntil(sendWaitingDms(ctx).catch(e => console.error('announcement DMs', e.message)));
+      else execution.waitUntil(housekeeping(ctx));
     },
   };
 }
