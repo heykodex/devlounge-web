@@ -62,6 +62,17 @@ test('Support has its own section: members read, its Department Head posts and p
   assert.equal((await other.get(url('support'))).status, 403);
 });
 
+test('/staff also puts people in Marketplace, but never opens the staff portal by itself', async () => {
+  const w = await start(), put = (type, id) => w.h.query("INSERT INTO staff_teams VALUES (?,?,'marketplace','test',0)", [type, id]);
+  const mia = await w.as(1, 'Mia', BASE), lead = await w.as(2, 'Max', BASE, DH, SUPPORT_ROLE), out = await w.as(3, 'Out', SUPPORT_ROLE);
+  assert.equal((await mia.get(url('marketplace'))).status, 403);
+  await put('role', SUPPORT_ROLE); await put('user', mia.id);
+  assert.match((await mia.get('/')).text, /Marketplace Staff/); assert.equal((await mia.get(url('marketplace'))).status, 200);
+  assert.doesNotMatch((await mia.get('/')).text, /Head Marketplace/); assert.match((await lead.get('/')).text, /Head Marketplace Staff/);
+  assert.equal((await mia.get(url('support'))).status, 403); assert.match((await out.get(url('marketplace'))).text, /Login with Discord/);
+  assert.match((await lead.get(url('marketplace'))).html, /name="title"/);
+});
+
 test('trials get training and their own team’s trial rooms, and nothing else', async () => {
   const w = await start(), INTERN = R.access.INTERN;
   const trial = await w.as(1, 'Tia', INTERN, d('EVENT_ORGANIZER', 'TRIAL')), sup = await w.as(2, 'Sid', INTERN, TRIAL_SUPPORT), staff = await w.as(3, 'Bo', BASE, d('EVENT_ORGANIZER', 'BASE')), lead = await w.as(4, 'Lena', BASE, DH, d('EVENT_ORGANIZER', 'BASE'));

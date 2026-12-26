@@ -3,7 +3,7 @@
  * The first few go out right away and the rest every minute, because one run may only make 50 requests.
  */
 import { memberRooms, principalFrom, roomOf, canTalk } from './staff-permissions.mjs';
-import { resolveStaff } from './staff-identity.mjs';
+import { resolveStaff, COMMAND_TEAMS } from './staff-identity.mjs';
 import { teamsOf } from './staff-data.mjs';
 
 const TOGETHER = 5, GIVE_UP = 3600, UNSEEN = 20, NEW = 300, DAY = 86400; // Google calls a device expired for its first seconds, so a NEW one gets another try.
@@ -14,7 +14,7 @@ const TOGETHER = 5, GIVE_UP = 3600, UNSEEN = 20, NEW = 300, DAY = 86400; // Goog
 export async function stillIn(ctx, userId, room, chat = false) {
   const member = roomOf(room) && await ctx.discord.getMember(ctx.config.guildId, userId);
   if (!member) return false;
-  const identity = resolveStaff(member.roles ?? [], ctx.staff, roomOf(room).team === 'support' ? await teamsOf(ctx, userId, member.roles) : []);
+  const identity = resolveStaff(member.roles ?? [], ctx.staff, Object.values(COMMAND_TEAMS).includes(roomOf(room).team) ? await teamsOf(ctx, userId, member.roles) : []);
   if (!identity.authorized) return false;
   const p = principalFrom(identity, { id: userId }, { managementIds: ctx.config.managementUserIds });
   return chat ? canTalk(p, room) : memberRooms(p).includes(`room:${room}`);

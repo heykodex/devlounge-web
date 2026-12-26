@@ -22,6 +22,7 @@ export const DEPARTMENT_ROLES = {
     SENIOR: "CONFIGURE_ROLE_ID",
     HEAD: "CONFIGURE_ROLE_ID",
   },
+  // The DevLounge bot's /staff command can add people here too.
   MARKETPLACE_STAFF: {
     TRIAL: "1586356720559591544",
     BASE: "1224752299684008036",

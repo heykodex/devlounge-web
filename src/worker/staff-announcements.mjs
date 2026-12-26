@@ -1,6 +1,7 @@
 /** Announcements: a team's head writes one for the team or its trials, they get a notification, and the DevLounge bot can post it in Discord with pings. */
 import { esc } from './web.mjs';
 import { roomOf, canAnnounce, canReadRoom } from './staff-permissions.mjs';
+import { COMMAND_TEAMS } from './staff-identity.mjs';
 import { auditStmt, notifyStmt, directory } from './staff-data.mjs';
 import { view, done, missing, text, intParam, UserError } from './staff-kit.mjs';
 import { empty, pill, when, csrfField, notice } from './staff-ui.mjs';
@@ -12,14 +13,14 @@ const GROUPS = { BASE: 'Staff', TRIAL: 'Trials', SENIOR: 'Seniors', TEAM: 'Every
 const isId = v => /^\d{17,20}$/.test(v ?? '');
 const path = room => `/team/${room}/announcements`;
 
-/** Who can be pinged: { BASE: { roles, users }, … }. The Support team's list comes from the DevLounge bot's /staff command. */
+/** Who can be pinged: { BASE: { roles, users }, … }. For Support and Marketplace, that includes who was added with the DevLounge bot's /staff command. */
 async function targets(ctx, id) {
   const room = roomOf(id), out = {};
   if (!room.team) return isId(ctx.staff.access.INTERN) ? { INTERN: { roles: [ctx.staff.access.INTERN], users: [] } } : out;
   const roles = ctx.staff.departments[room.role] ?? {};
   for (const rank of room.trial ? ['TRIAL'] : ['BASE', 'SENIOR']) if (isId(roles[rank])) out[rank] = { roles: [roles[rank]], users: [] };
-  if (id === 'support') {
-    const rows = await ctx.db.all("SELECT subject_type, subject_id FROM staff_teams WHERE team='support'", []);
+  if (!room.trial && Object.values(COMMAND_TEAMS).includes(room.team)) {
+    const rows = await ctx.db.all("SELECT subject_type, subject_id FROM staff_teams WHERE team=?", [room.team]);
     const of = type => rows.filter(r => r.subject_type === type && isId(r.subject_id)).map(r => r.subject_id);
     if (rows.length) out.TEAM = { roles: of('role').slice(0, 20), users: of('user').slice(0, 50) };
   }
