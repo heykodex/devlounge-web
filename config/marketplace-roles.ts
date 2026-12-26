@@ -71,7 +71,7 @@ export const BADGE_ROLES = {
  */
 export const LISTING_CHANNELS = {
   LFD: {
-    "scripter": "1583575780515127490", // #lfd-scripter
+    "scripter": "1586270243989495919", // #lfd-scripter
     "ui": "1583575780515127490", // #lfd-ui
     "vfx": "1583575780515127490", // #lfd-vfx
     "sfx": "1583575780515127490", // #lfd-sfx
