@@ -12,6 +12,7 @@ import {
   text, parseAmount, money, oneOf, links, cleanLink, isYoutube, images, mediaStmts, dedupeHash, newId,
   postPosition, appPosition, audit, userNotice, staffNotice, marketStaff, deliverDms, pingStaff, verifiedSkills, skillList, heldTiers, removePost, listingUrl,
 } from './marketplace-data.mjs';
+import { rulesHtml } from './market-rules.mjs';
 
 const FLASH = '__Host-dl_mk', BASE = '/marketplace', PAGE = 12;
 const flashOf = request => { try { const f = JSON.parse(decodeURIComponent(cookies(request)[FLASH] ?? '')); return f?.m ? { t: f.t === 'err' ? 'err' : 'ok', m: String(f.m).slice(0, 300) } : null; } catch { return null; } };
@@ -23,7 +24,7 @@ const day = ts => new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeri
 async function show(ctx, request, session, title, body, status = 200) {
   const site = { ...ctx, shell: async () => (await ctx.shell()).replace('</head>', '<link rel="stylesheet" href="/marketplace.css">\n</head>').replace('class="app-main wrap"', 'class="app-main wrap mk-main"') };
   const flash = flashOf(request);
-  const bar = `<nav class="mk-nav" aria-label="Marketplace"><a href="${BASE}">Browse</a><a href="${BASE}/new">Post a listing</a><a href="${BASE}/skill">Skill roles</a><a href="${BASE}/mine">${session ? 'My listings' : 'Sign in'}</a></nav>`;
+  const bar = `<nav class="mk-nav" aria-label="Marketplace"><a href="${BASE}">Browse</a><a href="${BASE}/new">Post a listing</a><a href="${BASE}/skill">Skill roles</a><a href="${BASE}/rules">Rules</a><a href="${BASE}/mine">${session ? 'My listings' : 'Sign in'}</a></nav>`;
   const note = flash ? `<p class="mk-flash is-${flash.t}" role="${flash.t === 'err' ? 'alert' : 'status'}">${esc(flash.m)}</p>` : '';
   const res = await web.page(site, `${title} | Marketplace`, `<div class="mk">${bar}${note}${body}</div>`, { status, session });
   if (flash) res.headers.append('set-cookie', cookie(FLASH, '', 0));
@@ -227,6 +228,7 @@ function postForm(session, type, v = {}) {
     <label>${fh ? 'Past work images' : 'Reference images (optional)'}<input type="file" name="images" accept="image/png,image/jpeg,image/webp,image/gif" multiple${fh ? ' required' : ''}><small>${fh ? `Add at least one. Up to ${LIMITS.images} images, ${LIMITS.imageBytes / 1048576} MB each.` : `Up to ${LIMITS.images} images, ${LIMITS.imageBytes / 1048576} MB each.`} PNG, JPEG, WebP or GIF.</small></label>
     <label>${fh ? 'Past work links (optional)' : 'Reference links (optional)'}<textarea name="links" rows="3" maxlength="2000" placeholder="https://">${esc(v.links)}</textarea><small>One link per line, up to ${LIMITS.links}. Links must start with https://</small></label>
     ${fh ? '<p class="mk-fine">Your verified skill roles are read from Discord when you submit. You can’t add or change them here.</p>' : ''}
+    <p class="mk-fine">By posting, you agree to the <a href="${BASE}/rules">Market Rules</a>.</p>
     <button class="mk-btn" type="submit">Submit for review</button>
   </form>`;
 }
@@ -438,6 +440,7 @@ export async function handleMarketplace(ctx, request, url, path) {
     if (path === `${BASE}/new`) return chooser(ctx, request, session);
     if ((m = path.match(/^\/marketplace\/new\/(lfd|fh)$/))) return postFormPage(ctx, request, session, m[1].toUpperCase(), path);
     if (path === `${BASE}/mine`) return mine(ctx, request, session, path);
+    if (path === `${BASE}/rules`) return show(ctx, request, session, 'Market Rules', `<header class="mk-hero"><h1>Market Rules</h1></header><article class="mk-rules">${rulesHtml}</article>`);
     if (path === `${BASE}/skill`) return skillPage(ctx, request, session, path);
     return web.notFound(ctx);
   }
