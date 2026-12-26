@@ -1,5 +1,5 @@
 /** Marketplace rules shared by the public site, the staff dashboard and the bot's signed API: validation, queue positions, Discord publishing, skill roles. */
-import { SKILLS, TIERS, SKILL_ROLES, LISTING_CHANNELS, POSTING_LOGS_CHANNEL_ID, MARKETPLACE_STAFF_CHANNEL_ID, PERMISSIONS } from '../../config/marketplace-roles.ts';
+import { SKILLS, TIERS, SKILL_ROLES, LISTING_CHANNELS, POSTING_LOGS_CHANNEL_ID, MARKETPLACE_STAFF_CHANNEL_ID, PERMISSIONS, BADGE_ROLES } from '../../config/marketplace-roles.ts';
 import { UserError, randomId } from './util.mjs';
 import { esc } from './web.mjs';
 import { notifyStmt } from './staff-data.mjs';
