@@ -296,3 +296,14 @@ test('config/marketplace-roles.ts is complete: every skill, tier and channel is 
   assert.ok(ok(cfg.POSTING_LOGS_CHANNEL_ID));
   for (const r of ['TRIAL', 'BASE', 'SENIOR', 'HEAD']) assert.ok(cfg.PERMISSIONS[r]);
 });
+
+test('the Market Rules are public, linked from the form, and replace the old Network pages', async () => {
+  const t = await boot(), res = await t.h.request('/marketplace/rules'), html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /<h1>Market Rules<\/h1>/); assert.match(html, /What isn’t allowed/); assert.doesNotMatch(html, /DevLounge Network|\*\*/);
+  for (const path of ['', '/policy', '/docs/tutorial']) {
+    const old = await t.h.request(`/cross-posting${path}`);
+    assert.equal(old.headers.get('location'), '/marketplace/rules');
+  }
+  assert.match((await (await t.member('other')).get('/marketplace/new/lfd')).html, /href="\/marketplace\/rules">Market Rules/);
+});

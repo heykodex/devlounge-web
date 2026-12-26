@@ -47,4 +47,5 @@ summary.mk-btn::-webkit-details-marker{display:none}
 .mk td b{display:block}.mk-reason{color:var(--bad)!important}
 .mk-tiers td,.mk-tiers th[scope=row]{white-space:nowrap}
 .mk-notices{list-style:none;display:grid;gap:.6rem}.mk-notices li{padding:.7rem 1rem;background:var(--surface);border:1px solid var(--hair);border-radius:6px}.mk-notices li.is-new{border-left:3px solid var(--blue)}.mk-notices p{color:var(--dim)}
+.mk-rules{max-width:44rem}.mk-rules p,.mk-rules ul{margin-bottom:.9rem;color:#c8d1e0}.mk-rules ul{padding-left:1.3rem}.mk-rules li{margin-block:.3rem}.app-main .mk-rules h2{font-size:1.2rem;margin:1.8rem 0 .5rem}.mk-rules strong{color:#fff}.mk-rules p:has(+ul){margin-bottom:.3rem}
 @media(max-width:760px){.mk-cols{grid-template-columns:1fr}.mk h1{font-size:1.6rem}}

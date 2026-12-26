@@ -28,7 +28,6 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
     calls: [], dms: [], replies: [], channel: [], posts: [], closedDms: new Set(), failures: new Map(), oauthUser: null,
     members: new Map(Object.entries({ owner: [], boss: [], mod: [ROLES.mod], senior: [ROLES.senior], troll: [], other: [] }).map(([k, roles]) => [USERS[k][0], roles])),
     timeouts: new Map(), bans: new Set(), files: new Map(), profiles: new Map(), botCalls: [], botReply: () => Response.json({ ok: true, modlogId: 'a'.repeat(32), dm: true }),
-    network: () => Response.json({ error: { code: 'internal', message: 'no stub' } }, { status: 500 }),
     did: (method, pattern) => discord.calls.filter(c => c.method === method && pattern.test(c.path)),
   };
   const reply = (body, status = 200) => status === 204 ? new Response(null, { status }) : Response.json(body, { status });
@@ -41,7 +40,6 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
       discord.botCalls.push(call);
       return discord.botReply(call);
     }
-    if (target.hostname === 'network.test') return discord.network(new Request(target, init)); // the DevLounge Network API
     if (target.hostname === 'cdn.discordapp.com') {
       const file = discord.files.get(target.pathname);
       return file ? new Response(file) : new Response('gone', { status: 404 });

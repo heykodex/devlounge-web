@@ -1,7 +1,7 @@
 /** Routing. Dependencies are injected so the same code runs in Workers and in tests. */
 import { wrap } from './db.mjs';
 import { createDiscord } from './discord.mjs';
-import { startLogin, finishLogin, logout, AuthError } from './auth.mjs';
+import { startLogin, finishLogin, logout, redirect, AuthError } from './auth.mjs';
 import * as web from './web.mjs';
 import { housekeeping } from './housekeeping.mjs';
 import { sha256 } from './util.mjs';
@@ -12,12 +12,11 @@ import { handleAppeals, appealOrigin, APPEAL_STATIC } from './appeals-portal.mjs
 import { handleMarketplace } from './marketplace.mjs';
 import { marketConfig } from './marketplace-data.mjs';
 import { handleMarketApi } from './marketplace-api.mjs';
-import { handleNetwork, isVideo, networkConfig, video } from './network.mjs';
 import { defaultStaffConfig } from './staff-identity.mjs';
 import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
 const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET', 'DISCORD_GUILD_ID', 'TURSO_DATABASE_URL', 'SITE_URL'];
-const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 30, network: 120, networkWrite: 40, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20 }; // requests per minute per address
+const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 30, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20 }; // requests per minute per address
 
 export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig, marketplaceConfig }) {
   function context(env, origin) {
@@ -29,7 +28,6 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), appealUrl: appealOrigin(env), appealsChannelId: /^\d{5,25}$/.test(env.APPEALS_CHANNEL_ID ?? '') ? env.APPEALS_CHANNEL_ID : null, managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
       botApiUrl: env.BOT_API_URL, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
-      network: networkConfig(env),
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
@@ -54,10 +52,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const get = request.method === 'GET' || request.method === 'HEAD';
     if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
     if (path === '/spin' && request.method === 'POST') return verify.spinAction(ctx, request);
-    if (/^\/cross-posting(\/|$)/.test(path)) {
-      if (await limited(ctx, request, get ? 'network' : 'networkWrite')) return web.message(ctx, 429, 'Slow down', 'Too many requests. Try again in a minute.');
-      return handleNetwork(ctx, request, url, path);
-    }
+    if (get && /^\/cross-posting(\/|$)/.test(path)) return redirect('/marketplace/rules'); // the DevLounge Network pages, which are gone
     if (path === '/internal/marketplace' && request.method === 'POST') return handleMarketApi(ctx, request);
     if (/^\/marketplace(\/|$)/.test(path)) {
       if (await limited(ctx, request, get ? 'market' : 'marketWrite')) return web.message(ctx, 429, 'Slow down', 'Too many requests. Try again in a minute.');
@@ -136,7 +131,6 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
           return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
         }
       }
-      if (isVideo(url.pathname)) return video(request, env.ASSETS);
       if (!/^\/(auth|api|modlogs|blogs|history|signup|connections|spin|inventory|adminlogs|cross-posting|marketplace|internal|app-shell)(\/|$)/.test(url.pathname)) return env.ASSETS.fetch(request);
       const ctx = context(env, url.origin);
       if (ctx.missing) {
