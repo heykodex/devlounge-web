@@ -15,6 +15,7 @@ import { handlePortfolios } from './portfolios.mjs';
 import { marketConfig } from './marketplace-data.mjs';
 import { handleMarketApi } from './marketplace-api.mjs';
 import { handleTickets, handleTicketApi } from './tickets.mjs';
+import { handleDonation } from './donations.mjs';
 import { defaultStaffConfig } from './staff-identity.mjs';
 import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
@@ -30,7 +31,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), appealUrl: appealOrigin(env), appealsChannelId: /^\d{5,25}$/.test(env.APPEALS_CHANNEL_ID ?? '') ? env.APPEALS_CHANNEL_ID : null, ticketsChannelId: /^\d{5,25}$/.test(env.TICKETS_CHANNEL_ID ?? '') ? env.TICKETS_CHANNEL_ID : null, managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
-      botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
+      botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, donationKey: env.DONATION_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
@@ -57,6 +58,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     if (path === '/spin' && request.method === 'POST') return verify.spinAction(ctx, request);
     if (get && /^\/cross-posting(\/|$)/.test(path)) return redirect('/marketplace/rules'); // the DevLounge Network pages, which are gone
     if (path === '/internal/marketplace' && request.method === 'POST') return handleMarketApi(ctx, request);
+    if (path === '/api/donations' && request.method === 'POST') return handleDonation(ctx, request);
     if (path === '/internal/tickets' && request.method === 'POST') return handleTicketApi(ctx, request);
     if (/^\/tickets(\/|$)/.test(path)) {
       if (await limited(ctx, request, get ? 'tickets' : 'ticketsWrite')) return web.message(ctx, 429, 'Slow down', 'Too many requests. Try again in a minute.');
