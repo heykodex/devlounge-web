@@ -203,3 +203,14 @@ test('Markdown is rendered once, on the server, and is safe', async () => {
   assert.equal((await post('x', { origin: 'https://evil.example' })).status, 403);
   assert.equal((await post('x'.repeat(70000))).status, 413);
 });
+
+test('a Department Head runs the team they are in, and only that one', async () => {
+  const { as } = await world(), HEAD = [BASE, R.access.DEPARTMENT_HEAD];
+  const lead = await as(40, 'Lena', ...HEAD, d('EVENT_ORGANIZER', 'BASE'));
+  assert.equal((await lead.get('/event/approval')).status, 200);
+  const home = await lead.get('/');
+  assert.match(home.text, /Head Event Team/); assert.match(home.html, /href="\/event\/assign"/); assert.doesNotMatch(home.html, /href="\/mod\/assign"/);
+  assert.doesNotMatch(home.html, /appeals/, 'no moderator powers');
+  const none = await as(41, 'Nora', ...HEAD), trial = await as(42, 'Tim', ...HEAD, d('EVENT_ORGANIZER', 'TRIAL')), admin = await as(43, 'Abe', ...HEAD, d('ADMINISTRATOR', 'TRIAL'));
+  for (const who of [none, trial, admin]) assert.equal((await who.get('/event/approval')).status, 403, who.name);
+});

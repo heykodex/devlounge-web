@@ -1,9 +1,12 @@
-// The ticket chat: sends without reloading and shows new messages by itself. Without this script the page still works as a form.
+// The chat in tickets and staff rooms: sends without reloading and shows new messages by itself. Without this script the page still works as a form.
 (() => {
   const thread = document.querySelector('[data-chat]'), form = document.querySelector('[data-chat-form]');
   if (!thread || !form) return;
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   let after = Number(thread.dataset.after) || 0, busy = false, again = false;
+
+  const bottom = () => { thread.scrollTop = thread.scrollHeight; };
+  bottom();
 
   function add(m) {
     const li = make('li', `msg ${m.type}`), who = make('div', 'who');
@@ -14,7 +17,9 @@
       for (const id of m.pics) { const a = make('a'), img = make('img'); a.href = img.src = thread.dataset.image + id; a.target = '_blank'; a.rel = 'noopener'; img.alt = 'Attached picture'; a.append(img); p.append(a); }
       li.append(p);
     }
+    const low = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 80; // don't pull someone away from older messages
     thread.append(li);
+    if (low) bottom();
   }
   async function tick() {
     if (busy) { again = true; return; }
