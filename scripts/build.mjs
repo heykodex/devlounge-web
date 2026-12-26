@@ -32,7 +32,7 @@ const fill = (html, vars) => html
 // Frame for the pages the Worker renders (sign-up, history, modlogs).
 writeFileSync(join(out, 'app-shell.html'), fill(read('src/shell.html'), config));
 
-const paths = [];
+const paths = ['/marketplace/rules', '/marketplace/skill']; // the Worker's pages that search engines may list (forSearch in web.mjs)
 for (const file of readdirSync(join(root, 'src/pages'))) {
   const source = read(`src/pages/${file}`);
   const meta = JSON.parse(source.match(/^<!--meta (.*) -->/)[1]);

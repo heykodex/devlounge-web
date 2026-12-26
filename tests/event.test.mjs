@@ -248,6 +248,7 @@ test('the blog: review before publishing, then public under the author’s name'
   assert.match(pub.headers.get('content-security-policy'), /img-src 'self' data: https:;/);
   assert.equal((await publicGet('/blogs/..%2Fetc')).status, 404);
   assert.equal((await publicGet('/blogs/nope')).status, 404);
+  assert.doesNotMatch(index, /noindex/); assert.match(await (await publicGet('/blogs/nope')).text(), /noindex/);
   assert.ok(!(await (await publicGet('/')).text()).includes('staff.devlounge'), 'the public site never links the staff portal');
 
   // Only reviewers unpublish, and the post and its history stay on file.

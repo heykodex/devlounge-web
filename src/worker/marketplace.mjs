@@ -442,8 +442,9 @@ export async function handleMarketplace(ctx, request, url, path) {
     if (path === `${BASE}/new`) return chooser(ctx, request, session);
     if ((m = path.match(/^\/marketplace\/new\/(lfd|fh)$/))) return postFormPage(ctx, request, session, m[1].toUpperCase(), path);
     if (path === `${BASE}/mine`) return mine(ctx, request, session, path);
-    if (path === `${BASE}/rules`) return show(ctx, request, session, 'Market Rules', `<header class="mk-hero"><h1>Market Rules</h1></header><article class="mk-rules">${rulesHtml}</article>`);
-    if (path === `${BASE}/skill`) return skillPage(ctx, request, session, path);
+    const listed = async (res, about) => (session ? res : web.forSearch(ctx, await res, path, about)); // the signed-out version is the one search engines see
+    if (path === `${BASE}/rules`) return listed(show(ctx, request, session, 'Market Rules', `<header class="mk-hero"><h1>Market Rules</h1></header><article class="mk-rules">${rulesHtml}</article>`), 'The rules for hiring and getting hired on the DevLounge Marketplace: what you can post, what isn’t allowed, and how to stay safe.');
+    if (path === `${BASE}/skill`) return listed(skillPage(ctx, request, session, path), 'How Roblox developers earn Starter, Evolving and Master skill roles on DevLounge: send in your work, and staff review it.');
     return web.notFound(ctx);
   }
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
