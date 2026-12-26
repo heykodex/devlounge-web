@@ -196,6 +196,10 @@ test('the bot API: /status shows only your own items; contact, report and remove
   assert.equal((await t.h.request(`/marketplace/p/${mine}`)).status, 404);
   assert.ok(t.h.discord.posts.some(x => x.method === 'PATCH' && /was removed/.test(JSON.stringify(x.body))));
   assert.equal((await t.h.query("SELECT status FROM marketplace_reports WHERE post_id=?", [mine]))[0].status, 'actioned');
+  const ana = await t.staff(3, 'Ana', BASE); await mod.post(`/market/lfd/${theirs}/approve`);
+  assert.match((await call({ action: 'remove', userId: ana.id, postId: theirs })).error, /Only Marketplace Staff/);
+  await t.h.query("INSERT INTO staff_teams VALUES ('user',?,'marketplace','test',0)", [ana.id]);
+  assert.equal((await call({ action: 'remove', userId: ana.id, postId: theirs })).removed, true, 'added with /staff');
 });
 
 const skillForm = (o = {}, n = 3) => ({ target: 'scripter:1', experience: 'Four years building Roblox systems in Luau.', ai: 'none', example_links: Array.from({ length: n }, (_, i) => `https://example.com/work${i}`).join('\n'), proof_links: 'https://create.roblox.com/store/asset/1', ...o });

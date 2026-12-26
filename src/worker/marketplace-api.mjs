@@ -6,6 +6,7 @@
 import { hex } from './util.mjs';
 import { UserError } from './util.mjs';
 import { resolveStaff } from './staff-identity.mjs';
+import { teamsOf } from './staff-data.mjs';
 import { principalFrom } from './staff-permissions.mjs';
 import { ID, marketAccess, removePost, postPosition, appPosition, categoryLabel, skillLabel, STATUS_LABEL, TYPES, LIMITS, text, audit } from './marketplace-data.mjs';
 
@@ -37,7 +38,7 @@ async function status(ctx, userId) {
 async function staffAccess(ctx, userId) {
   const member = await ctx.discord.getMember(ctx.config.guildId, userId);
   if (!member) return null;
-  const identity = resolveStaff(member.roles ?? [], ctx.staff);
+  const identity = resolveStaff(member.roles ?? [], ctx.staff, await teamsOf(ctx, userId, member.roles));
   if (!identity?.authorized) return null;
   const p = principalFrom(identity, { id: userId, name: member.user?.global_name ?? member.user?.username ?? userId }, { managementIds: ctx.config.managementUserIds });
   return { p, access: marketAccess(p, ctx.market) };
