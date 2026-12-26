@@ -46,6 +46,7 @@ For the staff dashboard's moderation Commands, also add:
 | Name | Value |
 | --- | --- |
 | `BOT_API_URL` | LoungeBot's address, for example `https://loungebot.<your-workers-subdomain>.workers.dev` |
+| `KLIPY_API_KEY` | Optional. A key from partner.klipy.com for the GIF search in the staff chats. Without it, people can still paste GIF links |
 | `STAFF_API_SECRET` | A long random string. Set the same value on LoungeBot |
 
 Set `VERIFIED_ROLE_ID` to the ID of your **Community Verified** role: real accounts get it when they sign in (alts don't). LoungeBot's role must sit above it with Manage Roles. Optional: `KODEX_DISCORD_ID` (your Discord user ID, which turns "Contact Kodex on Discord" on a prize into a direct link; without it the page just tells the member to message you), and `STAFF_WELCOME_HOURS` (hours away before the "Welcome Back" screen shows again, default 4.5). Without the two settings above everything else works, and the Commands page says what's missing.

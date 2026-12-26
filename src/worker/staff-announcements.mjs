@@ -4,7 +4,7 @@ import { roomOf, canAnnounce, canReadRoom } from './staff-permissions.mjs';
 import { auditStmt, notifyStmt, directory } from './staff-data.mjs';
 import { view, done, missing, text, intParam, UserError } from './staff-kit.mjs';
 import { empty, pill, when, csrfField, notice } from './staff-ui.mjs';
-import { DM_KIND, FIRST, sendDms } from './announcement-dms.mjs';
+import { deliverNow } from './staff-delivery.mjs';
 import { roomTabs, activeId } from './staff-chat.mjs';
 
 const WAIT = 120, LIMIT = 30; // seconds between two announcements for one room: a double click can't ping everyone twice
@@ -92,10 +92,10 @@ async function post(c) {
   const people = await readers(c, room);
   await ctx.db.batch([
     auditStmt(p, 'announcement.post', 'announcement', a.id, null, { title, room, pings, dm }, now),
-    ...people.map(u => notifyStmt(u.user_id, dm ? DM_KIND : 'announcement', `${roomOf(room).name}: ${title}`, body.length > 200 && !dm ? `${body.slice(0, 199)}…` : body, `${path(room)}#a${a.id}`, `announcement:${a.id}:${u.user_id}`, now)),
+    ...people.map(u => notifyStmt(u.user_id, dm ? 'announcement-dm' : 'announcement', `${roomOf(room).name}: ${title}`, body.length > 200 && !dm ? `${body.slice(0, 199)}…` : body, `${path(room)}#a${a.id}`, `announcement:${a.id}:${u.user_id}`, now)),
   ]);
   const ok = !channel || await toDiscord(ctx, a);
-  if (dm) await sendDms(ctx, FIRST).catch(e => console.error('announcement DMs', e.message)); // the rest follow within minutes
+  await deliverNow(ctx); // the rest follow within minutes
   return result(room, ok);
 }
 

@@ -3,6 +3,8 @@ import { esc, stamp } from './web.mjs';
 import { navFor } from './staff-permissions.mjs';
 
 const ICON = {
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.01M15 9.5v.01"/>', reply: '<path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', send: '<path d="M4 12 20 4l-5 16-3-7-8-1Z"/>',
   bell: '<path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
@@ -51,7 +53,7 @@ export function layout(c, { title, active, body, status = 200, markdown = false,
   <div class="w-hello"><img src="${esc(c.p.avatar)}" width="104" height="104" alt=""><h2>Welcome Back, ${esc(c.p.name)}!</h2></div></div>` : '';
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080A0E"><meta name="robots" content="noindex, nofollow">
-<title>${esc(title)} | DevLounge Staff</title><link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="stylesheet" href="/staff.css"><link rel="stylesheet" href="/staff-app.css"><script src="/staff.js" defer></script>${script ? `<script src="${esc(script)}" defer></script>` : ''}</head>
+<title>${esc(title)} | DevLounge Staff</title><link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="manifest" href="/staff.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="stylesheet" href="/staff.css"><link rel="stylesheet" href="/staff-app.css"><script src="/staff.js" defer></script>${script ? `<script src="${esc(script)}" defer></script>` : ''}</head>
 <body class="app">${welcome}<input class="sr" type="checkbox" id="nav-toggle" aria-label="Open menu">
 <div class="shell">${sidebar(c, active)}<div class="work">
   <header class="top"><label class="icon-btn burger" for="nav-toggle" aria-label="Menu">${icon('menu')}</label><h1>${esc(title)}</h1>

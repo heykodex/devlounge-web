@@ -1,3 +1,4 @@
+import { dropOldDms } from './staff-delivery.mjs';
 import { retryDms } from './appeals-data.mjs';
 import { retryDms as retryTicketDms } from './tickets-data.mjs';
 import { retryDms as retryMarketDms, retryLogs, publishWaiting } from './marketplace-data.mjs';
@@ -11,6 +12,7 @@ export async function housekeeping(ctx) {
     ['DELETE FROM oauth_states WHERE expires_at<?', [now]],
     ['DELETE FROM rate_limits WHERE window_start<?', [now - 3600]],
   ]);
+  await dropOldDms(ctx).catch(e => console.error('old staff DMs', e.message));
   await retryDms(ctx).catch(e => console.error('appeal DM retry failed', e.message));
   await retryTicketDms(ctx).catch(e => console.error('ticket DM retry failed', e.message));
   await retryMarketDms(ctx).catch(e => console.error('marketplace DM retry failed', e.message));
