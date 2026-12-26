@@ -34,6 +34,16 @@ export async function page(ctx, title, content, { status = 200, session = null }
   return new Response(html, { status, headers: { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8' } });
 }
 
+/** Lets search engines list a page, which they may not by default. Never for a listing, a portfolio or anything else with a member's name. */
+export async function forSearch(ctx, res, path, description = '') {
+  if (res.status !== 200) return res;
+  const url = esc(`${ctx.config.siteUrl}${path}`), html = (await res.text()).replace('<meta name="robots" content="noindex, nofollow">',
+    () => `<link rel="canonical" href="${url}">${description ? `\n<meta name="description" content="${esc(description)}">` : ''}`);
+  const headers = new Headers(res.headers);
+  headers.delete('x-robots-tag');
+  return new Response(html, { status: 200, headers });
+}
+
 export const message = (ctx, status, heading, text, action = '<a class="btn" href="/">Back to DevLounge</a>') =>
   page(ctx, heading, `<div class="center panel-msg"><h1>${esc(heading)}</h1><p>${esc(text)}</p>${action}</div>`, { status });
 export const notFound = ctx => message(ctx, 404, 'Nothing here', 'That page doesn’t exist, or you don’t have access to it.');

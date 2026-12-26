@@ -365,3 +365,19 @@ test('the Market Rules are public, linked from the form, and replace the old Net
   }
   assert.match((await (await t.member('other')).get('/marketplace/new/lfd')).html, /href="\/marketplace\/rules">Market Rules/);
 });
+
+test('search engines may list the rules and skill roles, but nothing with a member in it', async () => {
+  const t = await boot(), p = await t.member('other');
+  const mine = idOf(await p.post('/marketplace/new/lfd', lfd())), mod = await t.staff(1, 'Maya', BASE, d('MARKETPLACE_STAFF', 'BASE'));
+  await mod.post(`/market/lfd/${mine}/approve`);
+  for (const path of ['/marketplace/rules', '/marketplace/skill']) {
+    const res = await t.h.request(path), html = await res.text();
+    assert.equal(res.status, 200); assert.equal(res.headers.get('x-robots-tag'), null, path); assert.doesNotMatch(html, /noindex/, path);
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE}${path}">`)); assert.match(html, /name="description" content="[^"]{50,200}"/);
+    assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+    assert.match((await p.get(path)).headers.get('x-robots-tag'), /noindex/, 'signed in');
+  }
+  for (const path of ['/marketplace', `/marketplace/p/${mine}`, '/portfolios', '/marketplace/p/MK-NOTHING1']) {
+    const res = await t.h.request(path); assert.match(res.headers.get('x-robots-tag'), /noindex/, path); assert.match(await res.text(), /noindex/, path);
+  }
+});
