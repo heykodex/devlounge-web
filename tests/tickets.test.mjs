@@ -138,7 +138,7 @@ test('each team sees its own tickets, and a taken ticket is private to its owner
   assert.ok((await sue.get(`/tickets/${ids.help}`)).text.includes('taken by Sue'));
 });
 
-test('Clover opens tickets with a signed request, within the same limits', async () => {
+test('The DevLounge bot opens tickets with a signed request, within the same limits', async () => {
   const w = await world(ENV);
   const send = async (body, secret = ENV.STAFF_API_SECRET) => {
     const raw = JSON.stringify(body), ts = String(w.h.now());

@@ -22,7 +22,7 @@ export function notifyStmt(userId, kind, title, body, link, dedupeKey, now) {
     [userId, kind, title, body, ...la, ...da, now]];
 }
 
-/** The teams someone was put in with Clover's /staff command, directly or through a role. */
+/** The teams someone was put in with the DevLounge bot's /staff command, directly or through a role. */
 export const teamsOf = async (ctx, userId, roleIds = []) => (await ctx.db.all(
   "SELECT DISTINCT team FROM staff_teams WHERE (subject_type='user' AND subject_id=?) OR (subject_type='role' AND subject_id IN (SELECT value FROM json_each(?)))",
   [userId, JSON.stringify(roleIds)])).map(r => r.team);

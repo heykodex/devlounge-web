@@ -49,7 +49,7 @@ export const appealsAccess = p => appealsFull(p) || rankIn(p, 'moderator') >= 1;
 
 /**
  * Support tickets: which teams handle each kind. Administrators, founders and management handle all of them, and are the only
- * ones who see partnerships and reports about staff. The support team is the one set with Clover's /staff command.
+ * ones who see partnerships and reports about staff. The support team is the one set with the DevLounge bot's /staff command.
  */
 export const TICKET_TEAMS = { help: ['support', 'moderator'], scam: ['scam', 'moderator'], report: ['moderator'], market: ['marketplace', 'moderator'], partner: [], staff: [] };
 export const ticketsFull = p => p.managementIds.includes(p.id) || isAdmin(p) || p.access.has('EQUITY');

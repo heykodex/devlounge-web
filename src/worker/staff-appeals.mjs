@@ -118,10 +118,10 @@ async function ticket(c) {
   const decision = act && !closed && !t.decision ? `<form class="stack wide panel" method="post" action="${back(t)}/decide">${csrfField(c)}<h3>Decision</h3>
     <label class="check"><input type="radio" name="decision" value="accepted" required> Accept the appeal</label>
     <label class="check"><input type="radio" name="decision" value="rejected"> Reject the appeal</label>
-    <label>If accepted, outcome<select name="outcome"><option value="none">Accept without changing the record</option>${live ? `<option value="removed">${esc(CATEGORIES[t.category].label)} removed (LoungeBot lifts it)</option>` : ''}</select>
+    <label>If accepted, outcome<select name="outcome"><option value="none">Accept without changing the record</option>${live ? `<option value="removed">${esc(CATEGORIES[t.category].label)} removed (the DevLounge bot lifts it)</option>` : ''}</select>
       ${live ? '' : '<span class="hint">The original action is no longer active, so there’s nothing to lift.</span>'}</label>
     <label>Explanation <span class="hint">Required when rejecting. The member sees this.</span><textarea name="explanation" maxlength="${MAX.explanation}"></textarea></label>
-    ${live ? `<label class="check"><input type="checkbox" name="confirm_lift"> I confirm LoungeBot should lift this ${esc(lower(t.category))} now. Choosing “removed” without this does nothing.</label>` : ''}
+    ${live ? `<label class="check"><input type="checkbox" name="confirm_lift"> I confirm the DevLounge bot should lift this ${esc(lower(t.category))} now. Choosing “removed” without this does nothing.</label>` : ''}
     <label class="check"><input type="checkbox" name="close" checked> Close the ticket after deciding</label>
     <div><button class="btn sm" type="submit">Record decision</button></div></form>`
     : decided ? `<div class="panel"><h3>Decision: ${decisions[0].decision === 'accepted' ? 'Accepted' : 'Rejected'}</h3><p class="hint">${esc(decisions[0].decided_by_name)} · ${when(decisions[0].at)}${decisions[0].outcome === 'removed' ? ' · action lifted' : ''}</p>${decisions[0].explanation ? `<p class="prose">${esc(decisions[0].explanation)}</p>` : ''}</div>` : '';
@@ -254,11 +254,11 @@ async function decide(c) {
   if (outcome === 'removed') {
     // Lifting an action is a moderation action in its own right: it needs a moderation rank and an explicit tick.
     if (!moderationRank(p)) throw new UserError('Your role can’t lift moderation actions. Accept without changing the record, or ask a moderator with that permission.');
-    if (f.get('confirm_lift') !== 'on') throw new UserError('Tick the confirmation box to let LoungeBot lift the action.');
-    if (!botConfigured(ctx)) throw new UserError('The dashboard isn’t connected to LoungeBot yet, so the action can’t be lifted.');
+    if (f.get('confirm_lift') !== 'on') throw new UserError('Tick the confirmation box to let the DevLounge bot lift the action.');
+    if (!botConfigured(ctx)) throw new UserError('The dashboard isn’t connected to the DevLounge bot yet, so the action can’t be lifted.');
     const record = await ctx.db.one('SELECT id, action, status, expires_at FROM moderation_records WHERE id=?', [t.record_id]);
     if (!record || statusOf(record, now) !== 'active') throw new UserError('The original action is no longer active, so there is nothing to lift. Accept without changing the record.');
-    // LoungeBot does the lifting (unban, unmute, withdraw). The original record is kept and marked lifted.
+    // The DevLounge bot does the lifting (unban, unmute, withdraw). The original record is kept and marked lifted.
     await bot(c, { kind: 'edit', action: record.action, modlogId: record.id, revoke: true, editReason: `Appeal ${t.id} accepted` });
     lifted = true;
   }

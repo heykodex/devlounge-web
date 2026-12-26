@@ -1,4 +1,4 @@
-/** Moderator: Commands (run by LoungeBot), Modlogs, the staff view of a modlog, and Appeals. */
+/** Moderator: Commands (run by the DevLounge bot), Modlogs, the staff view of a modlog, and Appeals. */
 import { esc } from './web.mjs';
 import { statusOf } from './web.mjs';
 import { formatDuration } from './duration.mjs';
@@ -16,7 +16,7 @@ const PER_PAGE = 20;
 export const durationText = r => (r.action === 'warn' ? 'Not applicable' : r.action === 'ban' && r.duration_seconds == null ? 'Permanent' : formatDuration(r.duration_seconds, r.action));
 const statusPill = (r, now) => { const s = statusOf(r, now), [label, tone] = STATUS[s] ?? [s, '']; return pill(label, tone); };
 
-// --- Talking to LoungeBot ----------------------------------------------------------------------------------
+// --- Talking to the DevLounge bot ----------------------------------------------------------------------------------
 const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
 const hmac = async (secret, data) => {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -24,11 +24,11 @@ const hmac = async (secret, data) => {
 };
 export const botConfigured = ctx => !!(ctx.config.botApiUrl && ctx.config.staffApiSecret);
 
-/** Runs a moderation action through LoungeBot, so the dashboard and the slash commands share one set of rules. */
+/** Runs a moderation action through the DevLounge bot, so the dashboard and the slash commands share one set of rules. */
 export async function bot(c, payload) {
   const { ctx } = c, rank = moderationRank(c.p);
   if (!rank) throw new UserError('Your role can view moderation but not issue it.');
-  if (!botConfigured(ctx)) throw new UserError('The dashboard isn’t connected to LoungeBot yet. An administrator needs to set BOT_API_URL and STAFF_API_SECRET.');
+  if (!botConfigured(ctx)) throw new UserError('The dashboard isn’t connected to the DevLounge bot yet. An administrator needs to set BOT_API_URL and STAFF_API_SECRET.');
   const body = JSON.stringify({ ...payload, actor: { id: c.p.id, username: c.p.name, rank } }), ts = String(ctx.now());
   let res;
   try {
@@ -36,10 +36,10 @@ export async function bot(c, payload) {
       method: 'POST', body,
       headers: { 'content-type': 'application/json', 'x-staff-timestamp': ts, 'x-staff-signature': await hmac(ctx.config.staffApiSecret, `${ts}.${body}`) },
     });
-  } catch (e) { console.error('bot unreachable', e.message); throw new UserError('LoungeBot couldn’t be reached. Nothing was changed. Try again in a moment.'); }
+  } catch (e) { console.error('bot unreachable', e.message); throw new UserError('The DevLounge bot couldn’t be reached. Nothing was changed. Try again in a moment.'); }
   const out = await res.json().catch(() => null);
   if (res.status === 422 && out?.error) throw new UserError(out.error);
-  if (!res.ok || !out?.ok) { console.error('bot refused', res.status, out?.error); throw new UserError('LoungeBot didn’t accept that request. Nothing was changed.'); }
+  if (!res.ok || !out?.ok) { console.error('bot refused', res.status, out?.error); throw new UserError('The DevLounge bot didn’t accept that request. Nothing was changed.'); }
   return out;
 }
 
@@ -133,8 +133,8 @@ function formFor(c, tab) {
 async function commands(c) {
   const tab = TABS.find(([k]) => k === c.url.searchParams.get('tab'))?.[0] ?? 'warn';
   const can = moderationRank(c.p), connected = botConfigured(c.ctx);
-  const body = `<h2>Commands</h2><p class="sub">The same actions as the Discord slash commands, run by LoungeBot with the same rules and the same records.</p>
-  ${!can ? notice('Your role can view moderation but can’t issue it, so the forms are turned off.') : !connected ? notice('The dashboard isn’t connected to LoungeBot yet. Set <code>BOT_API_URL</code> and <code>STAFF_API_SECRET</code> on the website Worker, and <code>STAFF_API_SECRET</code> on LoungeBot. Until then these forms can’t run.') : ''}
+  const body = `<h2>Commands</h2><p class="sub">The same actions as the Discord slash commands, run by the DevLounge bot with the same rules and the same records.</p>
+  ${!can ? notice('Your role can view moderation but can’t issue it, so the forms are turned off.') : !connected ? notice('The dashboard isn’t connected to the DevLounge bot yet. Set <code>BOT_API_URL</code> and <code>STAFF_API_SECRET</code> on the website Worker, and <code>STAFF_API_SECRET</code> on the DevLounge bot. Until then these forms can’t run.') : ''}
   <nav class="tabs" aria-label="Commands">${TABS.map(([k, l]) => `<a href="/mod/commands?tab=${k}"${k === tab ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
   ${can || tab === 'timeline' ? formFor(c, tab) : ''}`;
   return view('Commands', 'commands', body);

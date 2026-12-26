@@ -35,7 +35,7 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
 
   async function fetcher(input, init = {}) {
     const target = new URL(input), method = init.method ?? 'GET';
-    if (target.hostname === 'bot.test') { // LoungeBot's staff API, as the dashboard sees it
+    if (target.hostname === 'bot.test') { // the DevLounge bot's staff API, as the dashboard sees it
       const body = String(init.body ?? ''), headers = init.headers ?? {};
       const call = { path: target.pathname, body: JSON.parse(body), timestamp: headers['x-staff-timestamp'], signature: headers['x-staff-signature'], raw: body };
       discord.botCalls.push(call);
@@ -125,7 +125,7 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
     return { res: done, state, jar, cookie: cookiePairs(done).filter(c => !c.endsWith('=')).join('; ') };
   }
 
-  /** Writes a moderation record the way LoungeBot would, with optional evidence, notes and edits. */
+  /** Writes a moderation record the way the DevLounge bot would, with optional evidence, notes and edits. */
   let seq = 0;
   async function seed({ action = 'warn', target = 'troll', moderator = 'mod', reason = 'Spamming invite links', status = 'active', duration = null, issuedAt = clock, evidence = ['link'], note, edits = [], removed = [] } = {}) {
     const id = (++seq).toString(16).padStart(32, 'a'), when = issuedAt;

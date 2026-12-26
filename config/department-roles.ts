@@ -15,7 +15,7 @@ export const DEPARTMENT_ROLES = {
     SENIOR: "1584109480042430576",
     HEAD: "1357087238105731287",
   },
-  // Full Support members come from Clover's /staff command. A role ID here works too.
+  // Full Support members come from the DevLounge bot's /staff command. A role ID here works too.
   SUPPORT: {
     TRIAL: "1586201648106315828",
     BASE: "CONFIGURE_ROLE_ID",

@@ -1,5 +1,5 @@
 /**
- * The bot's door into the Marketplace. LoungeBot holds no marketplace data: slash commands and listing buttons call this signed
+ * The bot's door into the Marketplace. The DevLounge bot holds no marketplace data: slash commands and listing buttons call this signed
  * endpoint, so the website and Discord always read and change the same records. Requests carry an HMAC of the body made with
  * STAFF_API_SECRET, and are only valid for a few minutes. Who is asking comes from the signed body, which only the bot can produce.
  */

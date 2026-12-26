@@ -1,4 +1,4 @@
-/** /tickets: pick what it's about, fill in the form, and chat with staff. Also Clover's door in (/internal/tickets). */
+/** /tickets: pick what it's about, fill in the form, and chat with staff. Also the DevLounge bot's door in (/internal/tickets). */
 import { cookie, cookies, currentSession, redirect } from './auth.mjs';
 import { fromOwnSite, randomId, UserError } from './util.mjs';
 import * as web from './web.mjs';
@@ -78,7 +78,7 @@ async function chat(c, t) {
     <header class="tk-head"><div><h1>${esc(t.subject)}</h1><p>${esc(CATEGORIES[t.category].label)} · ${esc(t.id)}</p></div><span id="chat-status">${pill(t.status)}</span></header>
     <details class="tk-form"${messages.length ? '' : ' open'}><summary>What you sent</summary><dl>${JSON.parse(t.answers_json).map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>${pics.length ? `<p class="tk-pics">${pics.map(p => img(p.id)).join('')}</p>` : ''}</details>
     <ol class="tk-thread" data-chat data-poll="${BASE}/${t.id}/poll" data-image="${BASE}/${t.id}/image/" data-after="${messages.at(-1)?.id ?? 0}" aria-live="polite">${messages.map(m => `<li class="msg ${m.author_type}"><div class="who"><b>${nameOf(m)}</b><time>${esc(stamp(m.created_at))}</time></div>${m.body ? `<div class="body">${esc(m.body)}</div>` : ''}${m.pics.length ? `<p class="tk-pics">${m.pics.map(img).join('')}</p>` : ''}</li>`).join('')}</ol>
-    ${messages.length ? '' : '<p class="mk-fine" data-chat-empty>Staff have your ticket. Their reply shows up here, and Clover messages you on Discord if you’ve left the page.</p>'}
+    ${messages.length ? '' : '<p class="mk-fine" data-chat-empty>Staff have your ticket. Their reply shows up here, and the DevLounge bot messages you on Discord if you’ve left the page.</p>'}
     ${closed ? '' : `<form class="tk-reply" data-chat-form method="post" action="${BASE}/${t.id}/reply" enctype="multipart/form-data">${csrf(c.session)}
       <label><span class="sr">Your message</span><textarea name="body" rows="3" maxlength="${MESSAGE_MAX}" placeholder="Write a message"></textarea></label>
       <div><label class="tk-file"><span class="sr">Add pictures</span>${filePicker}</label><button class="mk-btn" type="submit">Send</button></div></form>
@@ -148,7 +148,7 @@ export async function handleTickets(ctx, request, url, path) {
   }
 }
 
-/** Clover opens tickets here from its form in Discord. Who is asking comes from the signed body. */
+/** The DevLounge bot opens tickets here from its form in Discord. Who is asking comes from the signed body. */
 export const handleTicketApi = (ctx, request) => signedApi(ctx, request, async body => {
   if (body.action !== 'create') throw new UserError('Unknown action.');
   const id = String(body.userId ?? '');
