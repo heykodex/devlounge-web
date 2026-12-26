@@ -16,32 +16,32 @@ import { rulesHtml } from './market-rules.mjs';
 
 const FLASH = '__Host-dl_mk', BASE = '/marketplace', PAGE = 12;
 const flashOf = request => { try { const f = JSON.parse(decodeURIComponent(cookies(request)[FLASH] ?? '')); return f?.m ? { t: f.t === 'err' ? 'err' : 'ok', m: String(f.m).slice(0, 300) } : null; } catch { return null; } };
-const go = (location, message, kind = 'ok') => redirect(location, message ? [cookie(FLASH, encodeURIComponent(JSON.stringify({ t: kind, m: message })), 60)] : []);
-const like = q => `%${q.replace(/[\\%_]/g, c => `\\${c}`)}%`;
+export const go = (location, message, kind = 'ok') => redirect(location, message ? [cookie(FLASH, encodeURIComponent(JSON.stringify({ t: kind, m: message })), 60)] : []);
+export const like = q => `%${q.replace(/[\\%_]/g, c => `\\${c}`)}%`;
 const day = ts => new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 // --- Page frame --------------------------------------------------------------------------------------------------
-async function show(ctx, request, session, title, body, status = 200) {
+export async function show(ctx, request, session, title, body, status = 200, area = 'Marketplace') {
   const site = { ...ctx, shell: async () => (await ctx.shell()).replace('</head>', '<link rel="stylesheet" href="/marketplace.css">\n</head>').replace('class="app-main wrap"', 'class="app-main wrap mk-main"') };
   const flash = flashOf(request);
-  const bar = `<nav class="mk-nav" aria-label="Marketplace"><a href="${BASE}">Browse</a><a href="${BASE}/new">Post a listing</a><a href="${BASE}/skill">Skill roles</a><a href="${BASE}/rules">Rules</a><a href="${BASE}/mine">${session ? 'My listings' : 'Sign in'}</a></nav>`;
+  const bar = `<nav class="mk-nav" aria-label="Marketplace"><a href="${BASE}">Browse</a><a href="${BASE}/new">Post a listing</a><a href="/portfolios">Portfolios</a><a href="/portfolios/matches">Find a match</a><a href="${BASE}/skill">Skill roles</a><a href="${BASE}/rules">Rules</a><a href="${BASE}/mine">${session ? 'My listings' : 'Sign in'}</a></nav>`;
   const note = flash ? `<p class="mk-flash is-${flash.t}" role="${flash.t === 'err' ? 'alert' : 'status'}">${esc(flash.m)}</p>` : '';
-  const res = await web.page(site, `${title} | Marketplace`, `<div class="mk">${bar}${note}${body}</div>`, { status, session });
+  const res = await web.page(site, title === area ? title : `${title} | ${area}`, `<div class="mk">${bar}${note}${body}</div>`, { status, session });
   if (flash) res.headers.append('set-cookie', cookie(FLASH, '', 0));
   return res;
 }
-const needLogin = path => redirect(`/signup?return=${encodeURIComponent(path)}`);
-const csrfField = s => `<input type="hidden" name="csrf" value="${esc(s.csrf_token)}">`;
-const pill = (label, tone = '') => `<span class="mk-pill${tone ? ` is-${tone}` : ''}">${esc(label)}</span>`;
+export const needLogin = path => redirect(`/signup?return=${encodeURIComponent(path)}`);
+export const csrfField = s => `<input type="hidden" name="csrf" value="${esc(s.csrf_token)}">`;
+export const pill = (label, tone = '') => `<span class="mk-pill${tone ? ` is-${tone}` : ''}">${esc(label)}</span>`;
 const TONE = { queued: 'warn', reviewing: 'blue', approved: 'ok', rejected: 'bad', removed: '' };
 const statusPill = status => pill(STATUS_LABEL[status] ?? status, TONE[status]);
-const opt = (list, chosen) => list.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(chosen ?? '') ? ' selected' : ''}>${esc(t)}</option>`).join('');
+export const opt = (list, chosen) => list.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(chosen ?? '') ? ' selected' : ''}>${esc(t)}</option>`).join('');
 const catOptions = chosen => opt(SKILLS.map(s => [s.slug, s.label]), chosen);
 const methodOptions = chosen => opt(Object.entries(METHODS), chosen);
 const payTypeOptions = chosen => opt(Object.entries(PAY_TYPES).map(([k, v]) => [k, v[0]]), chosen);
-const empty = (title, text, action = '') => `<div class="mk-empty"><h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</div>`;
+export const empty = (title, text, action = '') => `<div class="mk-empty"><h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</div>`;
 const safeUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : '#'; } catch { return '#'; } };
-const extLink = (u, label) => `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(label)}</a>`;
+export const extLink = (u, label) => `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(label)}</a>`;
 
 // --- Browse ------------------------------------------------------------------------------------------------------
 const SORTS = { new: ['Newest first', 'p.reviewed_at DESC, p.id'], old: ['Oldest first', 'p.reviewed_at ASC, p.id'], high: ['Highest pay', 'p.amount_hundredths DESC, p.id'], low: ['Lowest pay', 'p.amount_hundredths ASC, p.id'] };
@@ -60,7 +60,7 @@ function card(p, thumb) {
     </div></article>`;
 }
 
-function pager(url, page, total) {
+export function pager(url, page, total) {
   const last = Math.max(1, Math.ceil(total / PAGE));
   if (last < 2) return '';
   const at = n => { const u = new URL(url); u.searchParams.set('page', n); return `${u.pathname}${u.search}`; };
@@ -125,6 +125,7 @@ async function listing(ctx, request, session, id) {
   const p = await ctx.db.one("SELECT * FROM marketplace_posts WHERE id=? AND status='approved'", [id]);
   if (!p) return web.notFound(ctx);
   const media = await ctx.db.all('SELECT id, kind, url FROM marketplace_post_media WHERE post_id=? ORDER BY created_at, id', [id]);
+  const folio = await ctx.db.one("SELECT p.id FROM portfolios p WHERE p.user_discord_id=? AND p.hidden_at IS NULL AND EXISTS (SELECT 1 FROM portfolio_projects x WHERE x.portfolio_id=p.id AND x.status='approved')", [p.user_discord_id]);
   const pics = media.filter(m => m.kind === 'image'), refs = media.filter(m => m.kind === 'link'), skills = JSON.parse(p.skills_json || '[]'), badges = JSON.parse(p.badges_json || '[]'), fh = p.type === 'FH';
   const body = `
     <article class="mk-listing">
@@ -145,7 +146,7 @@ async function listing(ctx, request, session, id) {
             <div><dt>Category</dt><dd>${esc(categoryLabel(p.category))}</dd></div>
             ${badges.length ? `<div><dt>Badges</dt><dd>${badges.map(b => pill(b, 'ok')).join(' ')}</dd></div>` : ''}
             ${skills.length ? `<div><dt>Verified skills</dt><dd>${skills.map(s => pill(s, 'blue')).join(' ')}</dd></div>` : ''}
-            <div><dt>Contact on Discord</dt><dd>${esc(p.user_username)}</dd></div>
+            <div><dt>Contact on Discord</dt><dd>${esc(p.user_username)}</dd></div>${folio ? `<div><dt>Portfolio</dt><dd><a href="/portfolios/${folio.id}">See their work</a></dd></div>` : ''}
           </dl>
           <p class="mk-fine">Agree the details before any payment, and don’t pay outside what you’ve agreed. DevLounge doesn’t hold funds.</p>
           ${session ? `<details class="mk-report"><summary class="mk-btn is-quiet">Report this listing</summary>
@@ -193,7 +194,7 @@ async function media(ctx, session, id) {
 
 // --- Posting -----------------------------------------------------------------------------------------------------
 /** Every POST: our own site, a signed-in member, a matching CSRF token. Returns the form, or the response to send back. */
-async function post(ctx, request, session) {
+export async function post(ctx, request, session) {
   if (!fromOwnSite(request, ctx.config.siteUrl)) return new Response('Forbidden', { status: 403, headers: web.SECURITY_HEADERS });
   if (!session) return needLogin(new URL(request.url).pathname);
   if (Number(request.headers.get('content-length') ?? 0) > 30 * 1048576) return new Response('Too large', { status: 413, headers: web.SECURITY_HEADERS });

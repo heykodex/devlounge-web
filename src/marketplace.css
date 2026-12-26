@@ -54,3 +54,11 @@ summary.mk-btn::-webkit-details-marker{display:none}
 .mk input::file-selector-button{margin-right:.7rem;padding:.4rem .8rem;border:1px solid #2a364b;border-radius:6px;background:#141b27;color:#e2e8f2;font:800 .88rem/1.4 "Nunito Sans",system-ui,sans-serif;cursor:pointer}
 .mk .mk-info{padding:1.1rem 1.25rem}.mk-pill{white-space:nowrap}.mk td>a+details{margin-top:.5rem}
 @media(max-width:760px){.mk-scroll table{min-width:38rem}}
+/* Portfolios and matchmaking */
+.mk input[type=checkbox]{width:auto;flex:none}.mk .mk-choice{display:flex}
+.pf-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.5rem 1rem}
+.pf-projects{display:grid;gap:1rem;margin-top:1.4rem}.mk .pf-project{display:block;background:var(--surface);border:1px solid var(--hair);border-radius:8px;overflow:hidden}.pf-project img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0a0e15}.pf-project>div{display:grid;gap:.45rem;padding:1rem 1.2rem}.pf-project p{color:#c8d1e0;overflow-wrap:anywhere}
+.pf-list{list-style:none;display:grid;gap:.6rem}.pf-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.7rem;background:var(--surface);border:1px solid var(--hair);border-radius:8px}.pf-list img{display:block;width:120px;height:75px;object-fit:cover;border-radius:5px}.pf-list b{display:block;overflow-wrap:anywhere;margin-bottom:.2rem}
+.pf-why{padding-left:1.1rem;color:#c8d1e0;font-size:.9rem;display:grid;gap:.15rem}.mk-card h3{overflow-wrap:anywhere}.mk-facts .mk-pill{margin:.1rem .15rem .1rem 0}
+@media(max-width:560px){.pf-list li{grid-template-columns:84px minmax(0,1fr)}.pf-list img{width:84px;height:56px}.pf-list form{grid-column:2}}
+.mk-side{align-self:start}.mk-side p{margin:0}

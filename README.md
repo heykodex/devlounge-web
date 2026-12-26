@@ -46,7 +46,9 @@ npm run check:worker  # builds and bundles the Worker without deploying it
 
 The Marketplace (`/marketplace`) lets members post Looking For Developers and For Hire listings and apply for skill roles; Marketplace Staff review them in the staff dashboard under **Marketplace** (`/market/...`). `marketplace.mjs` is the public site, `marketplace-data.mjs` the shared rules (validation, queue positions, Discord publishing, skill roles, evidence deletion), `staff-marketplace.mjs` the review pages, `marketplace-api.mjs` the signed endpoint LoungeBot calls, and `config/marketplace-roles.ts` the one place for skill roles, listing channels and `#posting-logs`. Queue positions are counted, never stored. Setup is in `docs/SETUP.md`.
 
-The rules at `/marketplace/rules` are in `market-rules.mjs`. LoungeBot's `/marketrules` message has a short version, so change them together. Old `/cross-posting` links lead there.
+Portfolios and matchmaking (`/portfolios`) are in `portfolios.mjs`, and `staff-portfolios.mjs` is where Marketplace Staff check projects (`/market/portfolios`). A portfolio is public once one of its projects is approved. `fit()` decides who matches and why.
+
+The rules at `/marketplace/rules` are in `market-rules.mjs`. LoungeBot's `/panel` market rules message has a short version, so change them together. Old `/cross-posting` links lead there.
 
 ## Staff portal
 

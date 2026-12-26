@@ -36,7 +36,7 @@ test('no unfilled placeholders or template tags', () => {
 
 test('every link goes somewhere real', () => {
   for (const p of pages) for (const href of hrefs(read(p))) {
-    if (href.startsWith('https://') || href === '/signup' || href === '/marketplace' || href.startsWith('/tickets')) continue; // rendered by the Worker
+    if (href.startsWith('https://') || href === '/signup' || href === '/marketplace' || href.startsWith('/tickets') || href.startsWith('/portfolios')) continue; // rendered by the Worker
     const [path, hash] = href.split('#');
     const target = path === '' ? p : path === '/' ? 'index.html' : path === '/scams' ? 'scams.html' : path.slice(1);
     assert.ok(existsSync(join(out, target)), `${p}: ${href}`);
