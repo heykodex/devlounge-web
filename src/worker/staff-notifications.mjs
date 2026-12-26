@@ -6,7 +6,7 @@ import { empty, csrfField, when } from './staff-ui.mjs';
 async function list(c) {
   const rows = await c.ctx.db.all('SELECT * FROM staff_notifications WHERE user_id=? ORDER BY created_at DESC, id DESC LIMIT 60', [c.p.id]);
   const unread = rows.filter(n => !n.read_at).length;
-  const body = `<h2>Notifications</h2><p class="sub">Tasks, approvals and updates that involve you.</p>
+  const body = `<h2>Notifications</h2><p class="sub">Tasks, approvals and updates that involve you. <a href="/notifications/settings">Notification settings</a></p>
   ${unread ? `<form method="post" action="/notifications/read" class="bar-actions">${csrfField(c)}<button class="ghost sm" type="submit">Mark all as read</button></form>` : ''}
   ${rows.length ? `<div class="panel flush"><ul class="list">${rows.map(n => `<li><form method="post" action="/notifications/${n.id}/open">${csrfField(c)}<button class="row${n.read_at ? '' : ' unread'} linkbtn" type="submit"><span><span class="t">${esc(n.title)}</span><br><span class="m">${esc(n.body)}</span></span><span class="r">${when(n.created_at)}</span></button></form></li>`).join('')}</ul></div>`
     : empty('bell', 'You’re all caught up', 'New tasks and approval updates will show up here.')}`;

@@ -4,6 +4,7 @@ import { createDiscord } from './discord.mjs';
 import { startLogin, finishLogin, logout, redirect, AuthError } from './auth.mjs';
 import * as web from './web.mjs';
 import { housekeeping } from './housekeeping.mjs';
+import { deliverWaiting } from './staff-delivery.mjs';
 import { sha256 } from './util.mjs';
 import { handleStaff, staffOrigin, STATIC } from './staff.mjs';
 import { blogIndex, blogPost } from './blogs.mjs';
@@ -18,7 +19,7 @@ import { defaultStaffConfig } from './staff-identity.mjs';
 import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
 const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET', 'DISCORD_GUILD_ID', 'TURSO_DATABASE_URL', 'SITE_URL'];
-const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 30, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20, tickets: 120, ticketsWrite: 30 }; // requests per minute per address
+const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 60, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20, tickets: 120, ticketsWrite: 30 }; // requests per minute per address
 
 export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig, marketplaceConfig }) {
   function context(env, origin) {
@@ -29,7 +30,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), appealUrl: appealOrigin(env), appealsChannelId: /^\d{5,25}$/.test(env.APPEALS_CHANNEL_ID ?? '') ? env.APPEALS_CHANNEL_ID : null, ticketsChannelId: /^\d{5,25}$/.test(env.TICKETS_CHANNEL_ID ?? '') ? env.TICKETS_CHANNEL_ID : null, managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
-      botApiUrl: env.BOT_API_URL, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
+      botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
@@ -151,9 +152,11 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
         return new Response('Something went wrong. Please try again.', { status: 500, headers: web.SECURITY_HEADERS });
       }
     },
-    async scheduled(_event, env, execution) {
+    async scheduled(event, env, execution) {
       const ctx = context(env, env.SITE_URL);
-      if (!ctx.missing) execution.waitUntil(housekeeping(ctx));
+      if (ctx.missing) return;
+      if (event.cron === '* * * * *') execution.waitUntil(deliverWaiting(ctx));
+      else execution.waitUntil(housekeeping(ctx));
     },
   };
 }

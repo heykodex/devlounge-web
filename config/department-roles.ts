@@ -15,9 +15,16 @@ export const DEPARTMENT_ROLES = {
     SENIOR: "1584109480042430576",
     HEAD: "1357087238105731287",
   },
+  // Full Support members come from Clover's /staff command. A role ID here works too.
+  SUPPORT: {
+    TRIAL: "1586201648106315828",
+    BASE: "CONFIGURE_ROLE_ID",
+    SENIOR: "CONFIGURE_ROLE_ID",
+    HEAD: "CONFIGURE_ROLE_ID",
+  },
   MARKETPLACE_STAFF: {
     TRIAL: "CONFIGURE_ROLE_ID",
-    BASE: "CONFIGURE_ROLE_ID",
+    BASE: "1224752299684008036",
     SENIOR: "CONFIGURE_ROLE_ID",
     HEAD: "CONFIGURE_ROLE_ID",
   },
@@ -42,6 +49,7 @@ export const DEPARTMENT_ROLES = {
 export const DEPARTMENT_DISPLAY_NAMES = {
   MODERATOR: "Moderator",
   EVENT_ORGANIZER: "Event Team",
+  SUPPORT: "Support",
   MARKETPLACE_STAFF: "Marketplace Staff",
   SCAM_ASSISTANCE: "Scam Assistance",
   ADMINISTRATOR: "Administrator",

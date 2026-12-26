@@ -77,7 +77,7 @@ async function showPost(c) {
   const pos = await postPosition(ctx, post), mine = post.reviewer_id === p.id, open = ['queued', 'reviewing'].includes(post.status);
   const blocked = post.status === 'reviewing' && !mine && !a.all;
   const base = `/market/${type.toLowerCase()}/${post.id}`;
-  const skills = JSON.parse(post.skills_json || '[]');
+  const skills = JSON.parse(post.skills_json || '[]'), badges = JSON.parse(post.badges_json || '[]');
   const actions = [];
   if (open && !blocked) {
     if (post.status === 'queued') actions.push(`<form method="post" action="${base}/review" class="inline">${csrfField(c)}<button class="btn sm ghost">Start review</button></form>`);
@@ -93,6 +93,7 @@ async function showPost(c) {
       ${blocked ? `<p class="notice-bar">${esc(post.reviewer_name)} is reviewing this. Senior staff can take it over.</p>` : ''}
       <dl class="facts"><div><dt>Posted by</dt><dd>${esc(post.user_username)} <span class="hint">${esc(post.user_discord_id)}</span></dd></div><div><dt>ID</dt><dd>${esc(post.id)}</dd></div>
       <div><dt>Payment</dt><dd>${esc(money(post.amount_hundredths, post.payment_method))} via ${esc(METHODS[post.payment_method])}, ${esc(PAY_TYPES[post.payment_type][0])}</dd></div>
+      ${badges.length ? `<div><dt>Badges (from Discord)</dt><dd>${esc(badges.join(', '))}</dd></div>` : ''}
       ${skills.length ? `<div><dt>Verified skills (from Discord)</dt><dd>${esc(skills.join(', '))}</dd></div>` : ''}
       <div><dt>Sent</dt><dd>${when(post.created_at)}</dd></div>
       ${post.reviewer_name ? `<div><dt>${post.status === 'reviewing' ? 'Reviewing' : 'Reviewed by'}</dt><dd>${esc(post.reviewer_name)} ${post.reviewed_at ? `<span class="hint">${when(post.reviewed_at)}</span>` : ''}</dd></div>` : ''}

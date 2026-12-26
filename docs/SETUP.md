@@ -46,6 +46,7 @@ For the staff dashboard's moderation Commands, also add:
 | Name | Value |
 | --- | --- |
 | `BOT_API_URL` | LoungeBot's address, for example `https://loungebot.<your-workers-subdomain>.workers.dev` |
+| `KLIPY_API_KEY` | Optional. A key from partner.klipy.com for the GIF search in the staff chats. Without it, people can still paste GIF links |
 | `STAFF_API_SECRET` | A long random string. Set the same value on LoungeBot |
 
 Set `VERIFIED_ROLE_ID` to the ID of your **Community Verified** role: real accounts get it when they sign in (alts don't). LoungeBot's role must sit above it with Manage Roles. Optional: `KODEX_DISCORD_ID` (your Discord user ID, which turns "Contact Kodex on Discord" on a prize into a direct link; without it the page just tells the member to message you), and `STAFF_WELCOME_HOURS` (hours away before the "Welcome Back" screen shows again, default 4.5). Without the two settings above everything else works, and the Commands page says what's missing.
@@ -54,7 +55,7 @@ Set `VERIFIED_ROLE_ID` to the ID of your **Community Verified** role: real accou
 The Marketplace needs no new secrets, but it does need real IDs and one migration.
 
 1. **Migration:** run `npm run db:migrate` (applies `0006_marketplace.sql`) before the new code goes live.
-2. **`config/marketplace-roles.ts`:** replace each `CONFIGURE_ROLE_ID` (21 skill roles: seven skills, three tiers) and `CONFIGURE_CHANNEL_ID` (14 listing channels, `#lfd-…` and `#fh-…`, plus `#posting-logs`) with the real Discord IDs. Optionally set `MARKETPLACE_STAFF_CHANNEL_ID` to be pinged about new submissions and reports. Anything left as a placeholder is reported in the dashboard rather than failing silently: a skill without a role can't be granted, and a category without a channel can't be published.
+2. **`config/marketplace-roles.ts`:** replace each `CONFIGURE_ROLE_ID` (21 skill roles: seven skills, three tiers) and `CONFIGURE_CHANNEL_ID` (14 listing channels, `#lfd-…` and `#fh-…`, plus `#posting-logs`) with the real Discord IDs. Set the two badge roles in `BADGE_ROLES` (Trusted Developer, and Famous Developer which shows “Contributed to 5M+ Visits”). Optionally set `MARKETPLACE_STAFF_CHANNEL_ID` to be pinged about new submissions and reports. Anything left as a placeholder is reported in the dashboard rather than failing silently: a skill without a role can't be granted, and a category without a channel can't be published.
 3. **Marketplace Staff roles:** fill the four `MARKETPLACE_STAFF` role IDs in `config/department-roles.ts`, and give those people one of the staff access roles so they can sign in at staff.devlounge.cc.
 4. **Permissions in Discord:** LoungeBot needs Send Messages and Embed Links in the 14 listing channels and `#posting-logs`, and Manage Roles with its role **above** the 21 skill roles. Nothing else is needed.
 5. **LoungeBot:** it must have the same `STAFF_API_SECRET` as this site (already needed for the dashboard). Run **Register Discord commands** so `/post`, `/apply` and `/status` appear. LoungeBot has no migration for this.
