@@ -302,7 +302,7 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 
 /* Early Member welcome: one orchestrated sequence, then it rests. */
 .welcome{position:relative;isolation:isolate;min-height:min(44rem,86vh);display:grid;place-content:center;justify-items:center;text-align:center;gap:.9rem;padding:3rem 1.25rem;overflow:hidden}
-.w-glow{position:absolute;inset:-20% -10%;z-index:-2;background:radial-gradient(40% 36% at 50% 38%,#0a9bff55,transparent 70%),radial-gradient(60% 50% at 50% 100%,#0b5ed733,transparent 70%);animation:w-glow 2.4s ease-out both}
+.w-glow{position:absolute;inset:-20% -10%;z-index:-2;background:radial-gradient(40% 36% at 50% 38%,#0a9bff55,transparent 70%);animation:w-glow 2.4s ease-out both}
 .w-sparks{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .w-sparks i{position:absolute;bottom:-1rem;left:calc(var(--n,1) * 7%);width:5px;height:5px;border-radius:50%;background:var(--sky);box-shadow:0 0 12px var(--cyan);opacity:0;animation:w-rise 5s ease-in infinite}
 .w-sparks i:nth-child(1){--n:1;animation-delay:1.2s}.w-sparks i:nth-child(2){--n:2;animation-delay:2.4s;width:3px;height:3px}.w-sparks i:nth-child(3){--n:3;animation-delay:1.8s}.w-sparks i:nth-child(4){--n:4;animation-delay:3.1s;width:7px;height:7px}
