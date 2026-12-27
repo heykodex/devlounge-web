@@ -77,7 +77,7 @@ What's in the dashboard (the brief is in [docs/roadmap/STAFF_DASHBOARD.md](docs/
 
 | Area | Pages |
 | --- | --- |
-| Everyone | Assigned Tasks (counts, task window, details, Mark done), Documents (placeholder), notifications |
+| Everyone | Assigned Tasks (counts, task window, details, Mark done), Documents (guides per team and for all staff, in Markdown), notifications |
 | Moderator | Commands (warn, mute, ban, note, edit, edit note, timeline, run by the DevLounge bot), Modlogs (search, member history, staff view with timeline), Appeals (placeholder), Assign Tasks |
 | Event Team | Event Calendar, Events (propose, approve, schedule, assign, conclude), QOTDs, Winner Log, Blog (Markdown, review, public `/blogs`), Assign Tasks, Approval |
 
@@ -86,7 +86,7 @@ How it is built:
 - `staff-permissions.mjs` answers every "may this person…?" question; `staff-app.mjs` is the one router, which re-checks roles, permissions and the CSRF token for every request. Pages are server-rendered; the one script (`staff.js`) only remembers collapsed categories, closes the mobile menu and drives the Markdown preview.
 - Actions and their audit rows are written together. The audit log, winner payment history and event winners cannot be updated or deleted, even directly in the database.
 - Moderation actions are not duplicated here: the dashboard calls the DevLounge bot's signed `/internal/staff-action`, so the slash commands and the dashboard share one set of rules and one database.
-- **Documents** is a placeholder. Documents will be written in a separate management site (`manage.devlounge.cc`) and this portal will only display what's published there. `loadDocuments` in `staff-documents.mjs` is the one place to connect it.
+- **Documents** are written in the portal (`staff-documents.mjs`). A team's head writes for their team; Administrators, founders and management write for every team and for all staff. The team (trials included) and everyone with a global view role can read them. Drafts are only visible to people who can edit them. The rules are `DOCUMENT_AUDIENCES` in `staff-permissions.mjs`.
 - The "Welcome Back" screen is decided on the server from the time since the person's last page view (`STAFF_WELCOME_HOURS`, default 4.5), not from the login session.
 
 Assumptions you can change in `config/staff-permissions.ts`: Department Heads, Equity and Administrators can open every department's pages (read-only unless another rule gives them more); only Administrators see winner payment details or mark winners paid; Senior and above can assign tasks and approve.
