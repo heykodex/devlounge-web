@@ -1083,6 +1083,8 @@ Every department should work independently while sharing the same authentication
 
 # Part 2: Addition, Universal Documents section
 
+> **Update (27 December 2026):** Documents are now written in the staff portal itself, not on `manage.devlounge.cc`. See the README.
+
 Add a **Documents** page to the sidebar for every authenticated staff member, regardless of department or rank. Place it directly under **Assigned Tasks** and above the departmental categories:
 
 ```

@@ -85,6 +85,19 @@ export const canAnnounce = (p, id) => {
 /** The rooms whose announcements this person is notified about: who each one is meant for. */
 export const memberRooms = p => Object.entries(ROOMS).filter(([, r]) => (!r.team ? isTrial(p) : r.trial ? p.ranks[r.role] === RANK_VALUE.TRIAL : belongs(p, r))).map(([id]) => `room:${id}`);
 
+/**
+ * Documents: who each one can be for. A team's own people read theirs (trials too), and so does anyone who can open every team's pages.
+ * A team's head writes for that team. Administrators, founders and management write for every team, and only they write for all staff.
+ */
+export const DOCUMENT_AUDIENCES = {
+  all: { name: 'All staff', role: null },
+  ...Object.fromEntries(Object.entries(TEAMS).map(([team, [role, name]]) => [team, { name, role }])),
+  scam: { name: 'Scam Assistance', role: 'SCAM_ASSISTANCE' },
+};
+const documentRank = (p, id) => p.ranks[DOCUMENT_AUDIENCES[id].role] ?? 0;
+export const canReadDocuments = (p, id) => id === 'all' || documentRank(p, id) >= RANK_VALUE.TRIAL || hasGlobalView(p) || ticketsFull(p);
+export const canWriteDocuments = (p, id) => ticketsFull(p) || (id !== 'all' && documentRank(p, id) >= RANK_VALUE.HEAD);
+
 /** The names this person's activity is saved under, so new tickets can notify the right people. */
 export const ticketTeams = p => [...Object.keys(TEAM_RANK).filter(t => TEAM_RANK[t](p) > 0), ...(ticketsFull(p) ? ['admin'] : [])];
 

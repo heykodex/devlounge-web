@@ -206,3 +206,8 @@ input::file-selector-button{margin-right:.7rem;padding:.35rem .8rem;border:1px s
 .pop-foot{border-top:1px solid var(--hair);padding:.35rem .8rem;font-size:.78rem;color:var(--dim);font-weight:700;min-height:1.9rem}
 @media(hover:none){.m .tools{position:static;opacity:1;pointer-events:auto;border:0;background:none;box-shadow:none;padding:0;margin-left:-.4rem}.m .tools .quick{display:none}.m .tools button{width:2.4rem;height:2rem;color:var(--dim)}.m.more>time{display:none}}
 @media(max-width:640px){.room{height:calc(100dvh - 21rem);min-height:18rem}.m{padding-left:3.7rem;padding-right:.8rem}.m .pfp{left:.7rem}.m .re::before{left:-1.75rem;width:1.5rem}.page .composer{padding:0 .6rem .6rem}.pop{left:.5rem!important;top:auto!important;bottom:.5rem}}
+/* Documents */
+.prose.doc{white-space:normal}.page article.doc{max-width:52rem;padding:1.5rem 1.7rem}.doc>:first-child{margin-top:0}.doc>:last-child{margin-bottom:0}.doc li+li{margin-top:.25rem}
+.page .hint:has(+h2){margin-bottom:.5rem}.page h2+form.stack{margin-top:1.1rem}
+/* The small line in a list is also called .m, like a chat message. It must not get the chat's spacing. */
+.row span.m,.row span.m:hover{position:static;min-height:0;margin:0;padding:0;background:none}.list>li+li>.row{border-top:1px solid var(--hair)}

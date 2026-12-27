@@ -27,22 +27,6 @@ test('the sidebar shows exactly the pages each person may open', async () => {
   assert.ok(page.indexOf('DevLounge Staff') < page.indexOf('>Moderator<'));
 });
 
-test('Documents is a placeholder for every staff member, with nothing to edit', async () => {
-  const { as, h } = await world();
-  for (const [n, roles] of [[1, [BASE]], [2, TRIAL_MOD], [3, SENIOR_EVENT], [4, ADMIN]]) {
-    const c = await as(n, `Person${n}`, ...roles);
-    const res = await c.get('/documents');
-    assert.equal(res.status, 200);
-    assert.ok(res.text.includes('Coming Soon'));
-    assert.ok(res.text.includes('This space is being prepared. Staff documents, guidelines and internal resources will be available here soon.'));
-    assert.ok(!/<(form|textarea|table)\b/.test(res.html.replace(/<aside[\s\S]*?<\/aside>/, '')), 'no editor, no fake documents');
-    assert.equal((await c.post('/documents', { title: 'x' })).status, 405);
-  }
-  assert.equal(Number((await h.query("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE '%document%'"))[0].n), 0, 'no document tables here');
-  assert.equal((await h.request(`${STAFF}/documents`)).status, 200, 'anonymous people get the login page, not the content');
-  assert.ok(!(await (await h.request(`${STAFF}/documents`)).text()).includes('Coming Soon'));
-});
-
 test('pages outside a person’s department are refused on the server, not just hidden', async () => {
   const { as } = await world();
   const trial = await as(1, 'Tris', ...TRIAL_MOD), none = await as(2, 'Nobody', BASE);
