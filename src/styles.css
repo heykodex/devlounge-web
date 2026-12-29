@@ -28,7 +28,18 @@ h1,h2,h3{line-height:1.02;font-weight:900;text-wrap:balance}
 .btn-sm{padding:.55rem 1.1rem;box-shadow:0 4px 0 #073b80;font-size:.95rem}
 .btn-lg{padding:1.25rem 2.6rem;font-size:1.25rem}
 
-.nav{position:fixed;z-index:50;top:.8rem;left:50%;translate:-50%;width:min(1220px,100% - 1.6rem);display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem .7rem .55rem 1rem;background:#0b0f16e8;border:1px solid var(--line);border-radius:10px}
+.nav{position:fixed;z-index:50;top:.8rem;left:50%;translate:-50%;width:min(1220px,100% - 1.6rem);display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem .7rem .55rem 1rem;background:#0b0f16;border:1px solid var(--line);border-radius:10px}
+/* Winter: snow lying on the bar and falling behind the menu. For the rest of the year set barClass to "nav" and barLogo to "/assets/logo.webp" in site.config.json. */
+.flakes{display:none}
+.snowy::before{content:"";position:absolute;z-index:1;inset:-11px -3px auto;height:24px;pointer-events:none;background:url("/assets/snow-left.svg") 0 0/60px 24px no-repeat,url("/assets/snow-right.svg") 100% 0/60px 24px no-repeat}
+.snowy::after{content:"";position:absolute;z-index:1;inset:-11px 56px auto;height:24px;pointer-events:none;background:url("/assets/snow-mid.svg") 0 0/300px 24px round}
+.snowy .flakes{display:block;position:absolute;z-index:-1;inset:0;overflow:hidden;border-radius:9px;pointer-events:none}
+.flakes::before,.flakes::after{content:"";position:absolute;inset:-140px -14px 0;animation:snow-fall 15s linear infinite,snow-sway 5s ease-in-out infinite alternate}
+.flakes::before{opacity:.5;background:radial-gradient(circle at 120px 98px,#fff 1.1px,#fff0 1.8px),radial-gradient(circle at 196px 36px,#fff 0.9px,#fff0 1.6px),radial-gradient(circle at 102px 15px,#fff 0.9px,#fff0 1.6px),radial-gradient(circle at 130px 133px,#fff 1.0px,#fff0 1.7px),radial-gradient(circle at 19px 121px,#fff 1.0px,#fff0 1.7px),radial-gradient(circle at 297px 53px,#fff 1.1px,#fff0 1.8px),radial-gradient(circle at 252px 63px,#fff 1.0px,#fff0 1.7px),radial-gradient(circle at 14px 72px,#fff 0.8px,#fff0 1.5px),radial-gradient(circle at 270px 108px,#fff 1.1px,#fff0 1.8px),radial-gradient(circle at 53px 20px,#fff 1.2px,#fff0 1.9px),radial-gradient(circle at 303px 117px,#fff 1.2px,#fff0 1.9px),radial-gradient(circle at 276px 84px,#fff 1.2px,#fff0 1.9px),radial-gradient(circle at 162px 42px,#fff 1.2px,#fff0 1.9px),radial-gradient(circle at 186px 76px,#fff 0.9px,#fff0 1.6px),radial-gradient(circle at 217px 48px,#fff 1.0px,#fff0 1.7px),radial-gradient(circle at 21px 25px,#fff 1.0px,#fff0 1.7px),radial-gradient(circle at 178px 102px,#fff 0.9px,#fff0 1.6px);background-size:310px 140px}
+.flakes::after{opacity:.85;background:radial-gradient(circle at 106px 61px,#fff 1.9px,#fff0 2.6px),radial-gradient(circle at 258px 125px,#fff 2.1px,#fff0 2.8px),radial-gradient(circle at 408px 43px,#fff 1.8px,#fff0 2.5px),radial-gradient(circle at 199px 35px,#fff 2.2px,#fff0 2.9px),radial-gradient(circle at 59px 119px,#fff 2.0px,#fff0 2.7px),radial-gradient(circle at 267px 27px,#fff 1.9px,#fff0 2.6px),radial-gradient(circle at 292px 104px,#fff 2.1px,#fff0 2.8px),radial-gradient(circle at 422px 96px,#fff 1.9px,#fff0 2.6px),radial-gradient(circle at 30px 54px,#fff 1.8px,#fff0 2.5px),radial-gradient(circle at 61px 31px,#fff 1.7px,#fff0 2.4px),radial-gradient(circle at 112px 5px,#fff 1.7px,#fff0 2.4px),radial-gradient(circle at 366px 9px,#fff 1.8px,#fff0 2.5px);background-size:430px 140px;animation-duration:9s,3.7s}
+@keyframes snow-fall{to{transform:translateY(140px)}}
+@keyframes snow-sway{from{translate:-7px}to{translate:7px}}
+@media(prefers-reduced-motion:reduce){.flakes::before,.flakes::after{animation:none}}
 .brand{display:inline-flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none;font-weight:900;font-size:1.3rem;letter-spacing:-.02em}
 .brand b{color:var(--blue)}
 .nav nav{display:flex;align-items:center;gap:1.6rem}
