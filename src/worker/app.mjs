@@ -20,7 +20,7 @@ import { defaultStaffConfig } from './staff-identity.mjs';
 import { WELCOME_AFTER_HOURS } from '../../config/staff-permissions.ts';
 
 const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET', 'DISCORD_GUILD_ID', 'TURSO_DATABASE_URL', 'SITE_URL'];
-const LIMITS = { auth: 15, modlogs: 120, api: 60, staff: 120, staffWrite: 60, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20, tickets: 120, ticketsWrite: 30 }; // requests per minute per address
+const LIMITS = { auth: 15, modlogs: 120, api: 60, verify: 6, staff: 120, staffWrite: 60, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20, tickets: 120, ticketsWrite: 30 }; // requests per minute per address
 
 export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig, marketplaceConfig }) {
   function context(env, origin) {
@@ -31,7 +31,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), appealUrl: appealOrigin(env), appealsChannelId: /^\d{5,25}$/.test(env.APPEALS_CHANNEL_ID ?? '') ? env.APPEALS_CHANNEL_ID : null, ticketsChannelId: /^\d{5,25}$/.test(env.TICKETS_CHANNEL_ID ?? '') ? env.TICKETS_CHANNEL_ID : null, managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
-      botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, donationKey: env.DONATION_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
+      botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, bloxlinkKey: env.BLOXLINK_API_KEY || null, requireRoblox: !!env.BLOXLINK_API_KEY && env.REQUIRE_ROBLOX === 'true', donationKey: env.DONATION_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
@@ -55,6 +55,10 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const path = url.pathname.replace(/(.)\/$/, '$1');
     const get = request.method === 'GET' || request.method === 'HEAD';
     if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
+    if (path === '/connections' && request.method === 'POST') {
+      if (await limited(ctx, request, 'verify')) return web.message(ctx, 429, 'Slow down', 'Wait a minute, then check again.');
+      return verify.connectionsAction(ctx, request);
+    }
     if (path === '/spin' && request.method === 'POST') return verify.spinAction(ctx, request);
     if (get && /^\/cross-posting(\/|$)/.test(path)) return redirect('/marketplace/rules'); // the DevLounge Network pages, which are gone
     if (path === '/internal/marketplace' && request.method === 'POST') return handleMarketApi(ctx, request);
@@ -82,7 +86,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
         return web.message(ctx, 400, 'Sign-in didn’t finish', e.message, '<a class="btn" href="/signup">Try again</a>');
       }
     }
-    if (path === '/connections') return verify.connectionsPage(ctx, request);
+    if (path === '/connections') return verify.connectionsPage(ctx, request, url);
     if (path === '/spin') return verify.spinPage(ctx, request, url);
     if (path === '/inventory') return verify.inventoryPage(ctx, request);
     if (path === '/adminlogs') return verify.adminLogs(ctx, request);

@@ -1,6 +1,7 @@
-/** Verification: alt detection, the launch spin, inventory, connections and the admin logs. */
+/** Verification pages: the steps, the launch spin, inventory, connections and the admin logs. */
 import { randomId, fromOwnSite } from './util.mjs';
-import { currentSession, cookies } from './auth.mjs';
+import { currentSession } from './auth.mjs';
+import { browserFrom, checkAccount, currentRoblox, isVerified, giveVerifiedRole } from './verify-checks.mjs';
 import { page, message, esc, stamp, SECURITY_HEADERS, notFound } from './web.mjs';
 import { resolveStaff } from './staff-identity.mjs';
 import { principalFrom, isAdmin } from './staff-permissions.mjs';
@@ -22,33 +23,6 @@ export function drawPrize(roll = () => { const b = new Uint32Array(1); do crypto
   return PRIZES[0];
 }
 
-/**
- * Called on every sign-in with the address Cloudflare saw.
- * The first account seen on an address is the real one and keeps it. A different account arriving
- * from that address becomes its alt, and the alt's own address is never stored.
- */
-export async function recordLogin(ctx, discordId, ip, now) {
-  if (!ip) return { alt: false };
-  const known = await ctx.db.one('SELECT main_discord_id FROM alt_links WHERE alt_discord_id=?', [discordId]);
-  if (known) return { alt: true };
-  const owner = await ctx.db.one('SELECT discord_id FROM member_ips WHERE ip=? AND discord_id<>?', [ip, discordId]);
-  if (owner) {
-    await ctx.db.batch([
-      ['INSERT OR IGNORE INTO alt_links (alt_discord_id, main_discord_id, detected_at) VALUES (?,?,?)', [discordId, owner.discord_id, now]],
-      ['DELETE FROM member_ips WHERE discord_id=?', [discordId]],
-      ['INSERT INTO admin_logs (kind, discord_id, other_discord_id, detail, created_at) VALUES (?,?,?,?,?)', ['alt-detected', discordId, owner.discord_id, 'Signed in from the same address as the main account. Its address was not kept.', now]],
-    ]);
-    return { alt: true };
-  }
-  const had = await ctx.db.one('SELECT ip FROM member_ips WHERE discord_id=?', [discordId]);
-  await ctx.db.batch([
-    ['INSERT INTO member_ips (discord_id, ip, first_seen_at, last_seen_at) VALUES (?,?,?,?) ON CONFLICT (discord_id) DO UPDATE SET ip=excluded.ip, last_seen_at=excluded.last_seen_at', [discordId, ip, now, now]],
-    ...(had ? (had.ip === ip ? [] : [['INSERT INTO admin_logs (kind, discord_id, detail, created_at) VALUES (?,?,?,?)', ['ip-changed', discordId, 'Address updated on sign-in.', now]]])
-      : [['INSERT INTO admin_logs (kind, discord_id, detail, created_at) VALUES (?,?,?,?)', ['ip-saved', discordId, 'First sign-in. Address saved for the main account.', now]]]),
-  ]);
-  return { alt: false };
-}
-
 /** One spin for each of the first 100 real accounts. Losing a race for the last slots simply means no slot. */
 export async function grantSpin(ctx, discordId, now) {
   await ctx.db.exec(
@@ -60,16 +34,45 @@ export const pendingSpin = (ctx, discordId) => ctx.db.one('SELECT slot FROM spin
 const needLogin = path => new Response(null, { status: 303, headers: { location: `/signup?return=${encodeURIComponent(path)}`, 'cache-control': 'no-store' } });
 const spinBanner = pending => pending ? '<p class="notice-bar"><b>You have a spin.</b> You were one of the first 100 members. <a href="/spin">Spin now</a></p>' : '';
 
-export async function connectionsPage(ctx, request) {
+const BLOXLINK = 'https://blox.link/verify';
+const step = (done, title, text, action = '') => `<li class="connect-card${done ? ' is-done' : ''}"><div><h2>${done ? '<span class="tick" aria-hidden="true">✓</span> ' : ''}${title}</h2><p>${text}</p></div>${action}</li>`;
+const checkAgain = (s, label, style = 'btn-ghost') => `<form method="post" action="/connections"><input type="hidden" name="csrf" value="${esc(s.csrf_token)}"><button class="btn btn-sm ${style}" type="submit">${label}</button></form>`;
+
+export async function connectionsPage(ctx, request, url) {
   const s = await currentSession(ctx, request);
   if (!s) return needLogin('/connections');
-  return page(ctx, 'Connections', `<div class="center panel-msg wide">
-    <h1>You’re verified</h1><p>Your Discord account is signed in to DevLounge. Next you’ll be able to link your Roblox account here.</p>
-    ${spinBanner(await pendingSpin(ctx, s.discord_id))}
-    <div class="connect-card"><div><h2>Roblox</h2><p>Link your Roblox account to your Discord account.</p></div>
-    <button class="btn btn-ghost" type="button" disabled>Coming soon</button></div>
-    <p class="fine">Roblox linking is still being built. It isn’t available yet and there’s no date for it.</p>
+  const [row, alt, link] = await Promise.all([
+    ctx.db.one('SELECT status FROM verify_checks WHERE discord_id=?', [s.discord_id]),
+    ctx.db.one('SELECT 1 found FROM alt_links WHERE alt_discord_id=?', [s.discord_id]), currentRoblox(ctx, s.discord_id)]);
+  const held = !!alt || ['held', 'denied'].includes(row?.status), done = isVerified(ctx, { held, link }), on = !!ctx.config.bloxlinkKey;
+  const result = { none: 'Bloxlink doesn’t know your Roblox account yet. Finish linking there, then check again.', busy: 'We couldn’t reach Bloxlink just now. Try again in a few minutes.' }[url?.searchParams.get('roblox')];
+  // What was noticed, and about whom, is for staff only.
+  const [title, text] = row?.status === 'denied' ? ['We couldn’t verify this account', 'Staff looked at this account and didn’t verify it. If you think that’s wrong, open a ticket and tell us.']
+    : held ? ['Almost there', 'Staff need to take a quick look at your account before you get the Verified role. This also happens to real members, for example if you share a computer or Wi-Fi with someone here. You don’t have to do anything, and we message you once you’re in.']
+    : done ? ['You’re verified', on && !link ? 'You’re all set. You can also link your Roblox account.' : 'You’re all set. Welcome to DevLounge.']
+    : ['One step left', 'Link your Roblox account to finish.'];
+  const roblox = !on ? step(false, 'Roblox', 'Link your Roblox account to your Discord account.', '<button class="btn btn-sm btn-ghost" type="button" disabled>Coming soon</button>')
+    : link ? step(true, 'Roblox', `Linked to <b>${esc(link.username ?? link.roblox_id)}</b> through Bloxlink.`, checkAgain(s, 'Refresh'))
+    : step(false, 'Roblox', 'If you use Bloxlink in any server, we find your account for you. You log in on roblox.com, never here.',
+      `<div class="card-actions"><a class="btn btn-sm" href="${BLOXLINK}" target="_blank" rel="noopener noreferrer">Link with Bloxlink</a>${checkAgain(s, 'I’ve linked it')}</div>`);
+  return page(ctx, title, `<div class="center panel-msg wide">
+    <h1>${title}</h1><p>${text}</p>
+    ${result && !link ? `<p class="notice-bar" role="status">${result}</p>` : ''}${done ? spinBanner(await pendingSpin(ctx, s.discord_id)) : ''}
+    <ul class="steps">${step(true, 'Discord', `Signed in as <b>${esc(s.username)}</b>.`)}${roblox}</ul>
+    ${held ? '<a class="btn btn-sm btn-ghost" href="/tickets/new/help">Open a ticket</a>' : ''}
+    <p class="fine">DevLounge staff never ask for your password, cookie or login code.</p>
     <p><a href="/inventory">Your inventory</a></p></div>`, { session: s });
+}
+
+/** "I've linked it": asks Bloxlink again and runs the same checks as signing in. */
+export async function connectionsAction(ctx, request) {
+  const s = await currentSession(ctx, request);
+  if (!s) return needLogin('/connections');
+  const form = await request.formData().catch(() => null);
+  if (!fromOwnSite(request, new URL(request.url).origin) || form?.get('csrf') !== s.csrf_token) return message(ctx, 403, 'This page is out of date', 'Go back, reload it and try again.', '<a class="btn" href="/connections">Go back</a>');
+  const browser = browserFrom(request), check = await checkAccount(ctx, { id: s.discord_id, username: s.username }, request, browser.id, { force: true });
+  if (isVerified(ctx, check)) { await grantSpin(ctx, s.discord_id, ctx.now()); await giveVerifiedRole(ctx, s.discord_id); }
+  return new Response(null, { status: 303, headers: { location: `/connections${check.failed ? '?roblox=busy' : check.link ? '' : '?roblox=none'}`, 'cache-control': 'no-store', 'set-cookie': browser.setCookie } });
 }
 
 export async function spinPage(ctx, request, url) {
@@ -146,7 +149,7 @@ export async function adminLogs(ctx, request) {
   ]);
   const row = cells => `<tr>${cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`;
   const table = (head, rows) => `<table border="1" cellpadding="4"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
-  return plain(200, `<h1>Admin logs</h1><p>Only main accounts keep an address. Alt accounts are linked to their main one and their address is deleted.</p>
+  return plain(200, `<h1>Admin logs</h1><p>Only main accounts keep an address. Alt accounts are linked to their main one and their address is deleted. Moderators decide about held accounts in the staff portal, under Verification.</p>
     <h2>Main accounts and saved addresses (${ips.length})</h2>${table(['Discord ID', 'Address', 'First seen', 'Last seen'], ips.map(r => row([r.discord_id, r.ip, stamp(r.first_seen_at), stamp(r.last_seen_at)])))}
     <h2>Alt accounts (${alts.length})</h2>${table(['Alt', 'Main account', 'Detected'], alts.map(r => row([r.alt_discord_id, r.main_discord_id, stamp(r.detected_at)])))}
     <h2>Log</h2>${table(['When', 'Event', 'Account', 'Related', 'Detail'], logs.map(r => row([stamp(r.created_at), r.kind, r.discord_id ?? '', r.other_discord_id ?? '', r.detail ?? ''])))}`);
@@ -154,11 +157,15 @@ export async function adminLogs(ctx, request) {
 
 /** verify.<domain>: where the Discord button points. */
 export function verifyLanding(ctx) {
-  const start = `${ctx.config.siteUrl}/auth/discord?return=${encodeURIComponent('/connections')}`;
+  const start = `${ctx.config.siteUrl}/auth/discord?return=${encodeURIComponent('/connections')}`, on = !!ctx.config.bloxlinkKey;
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verify | DevLounge</title>
 <link rel="icon" href="/assets/favicon.png"><link rel="stylesheet" href="/styles.css"></head>
-<body class="app"><main class="app-main wrap"><div class="center panel-msg"><img src="/assets/logo.webp" width="54" height="47" alt="">
-<h1>Verify your account</h1><p>Sign in with Discord to confirm you’re a real member. We read your Discord ID, username and avatar, and the network address you sign in from, to spot duplicate accounts.</p>
-<a class="btn btn-lg" href="${esc(start)}">Start verification</a><p class="fine">By continuing you agree to the <a href="${ctx.config.siteUrl}/terms">Terms</a> and <a href="${ctx.config.siteUrl}/privacy">Privacy Policy</a>.</p></div></main></body></html>`,
+<body class="app"><main class="app-main wrap"><div class="center panel-msg wide"><img src="/assets/logo.webp" width="54" height="47" alt="">
+<h1>Verify your account</h1><p>${on ? 'Log in with Discord, and we find your Roblox account through Bloxlink.' : 'Log in with Discord to show us you’re a real member.'}</p>
+<a class="btn btn-lg" href="${esc(start)}">Log in with Discord</a>
+<div class="safety"><section><h2>What we see</h2><ul><li>Your Discord ID, username and avatar</li>${on ? '<li>Your Roblox username and when you joined</li>' : ''}<li>Your IP address and a cookie for this browser, to spot alt accounts</li></ul></section>
+<section><h2>What we never see</h2><ul><li>Your passwords or email</li><li>Your private messages or friends list</li><li>Anything that lets us use your account</li></ul></section></div>
+<p class="fine"><b>Check the address before you log in.</b> Discord’s login is always on discord.com${on ? ' and Roblox’s is always on roblox.com' : ''}. This page is verify.${esc(new URL(ctx.config.siteUrl).hostname)}.</p>
+<p class="fine">By continuing you agree to the <a href="${ctx.config.siteUrl}/terms">Terms</a> and <a href="${ctx.config.siteUrl}/privacy">Privacy Policy</a>.</p></div></main></body></html>`,
   { headers: { ...SECURITY_HEADERS, 'content-security-policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'", 'content-type': 'text/html; charset=utf-8' } });
 }

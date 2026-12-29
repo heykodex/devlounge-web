@@ -19,7 +19,7 @@ test('the verify host sends people to Discord sign-in, with no account code of i
   const res = await h.request('https://verify.devlounge.cc/');
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /Start verification/);
+  assert.match(html, /Log in with Discord/);
   assert.match(html, /auth\/discord\?return=%2Fconnections/);
 });
 
@@ -43,6 +43,7 @@ test('the first account on an address keeps it; another account there becomes it
   assert.deepEqual(alts.map(r => [r.alt_discord_id, r.main_discord_id]), [[USERS.troll[0], USERS.other[0]]]);
   await h.signIn('troll', { ip: '192.0.2.99' }); // an alt stays an alt and its new address is not kept either
   assert.equal((await h.query('SELECT * FROM member_ips')).length, 1);
+  assert.deepEqual((await h.query('SELECT DISTINCT discord_id FROM seen_networks UNION SELECT discord_id FROM seen_browsers')).map(r => r.discord_id), [USERS.other[0]]);
   assert.equal((await h.query("SELECT * FROM admin_logs WHERE kind='alt-detected'")).length, 1);
 });
 

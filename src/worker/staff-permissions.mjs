@@ -47,6 +47,10 @@ export const canSeePayments = p => isAdmin(p);
 export const appealsFull = p => p.managementIds.includes(p.id) || isAdmin(p) || rankIn(p, 'moderator') >= RANK_VALUE.SENIOR;
 export const appealsAccess = p => appealsFull(p) || rankIn(p, 'moderator') >= 1;
 
+/** Accounts held at verification: moderators see them, and everyone above a trial decides. */
+export const canReviewVerification = appealsAccess;
+export const canDecideVerification = p => appealsFull(p) || rankIn(p, 'moderator') >= RANK_VALUE.BASE;
+
 /**
  * Support tickets: which teams handle each kind. Administrators, founders and management handle all of them, and are the only
  * ones who see partnerships and reports about staff. The support team is the one set with the DevLounge bot's /staff command.
@@ -125,6 +129,7 @@ export function navFor(p) {
   const mod = [
     ...rooms('moderator'),
     { id: 'commands', label: 'Commands', href: '/mod/commands' }, { id: 'modlogs', label: 'Modlogs', href: '/mod/modlogs' },
+    ...(canReviewVerification(p) ? [{ id: 'verification', label: 'Verification', href: '/mod/verification' }] : []),
     ...(appealsAccess(p) ? [{ id: 'appeals-ban', label: 'Ban Appeals', href: '/mod/appeals/ban' }, { id: 'appeals-mute', label: 'Mute Appeals', href: '/mod/appeals/mute' }, { id: 'appeals-warn', label: 'Warning Appeals', href: '/mod/appeals/warn' }] : []),
     canAssign(p, 'moderator') && { id: 'assign-moderator', label: 'Assign Tasks', href: '/mod/assign' }].filter(Boolean);
   const ev = [
