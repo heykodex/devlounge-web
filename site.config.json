@@ -3,5 +3,7 @@
   "siteUrl": "https://devlounge.cc",
   "marketplaceUrl": "/marketplace",
   "shopUrl": "/shop.html",
-  "verifyUrl": "https://verify.devlounge.cc"
+  "verifyUrl": "https://verify.devlounge.cc",
+  "barClass": "nav snowy",
+  "barLogo": "/assets/logo-winter.webp"
 }
