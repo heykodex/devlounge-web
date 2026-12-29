@@ -54,7 +54,7 @@ a.row:hover{background:#101622}
 .bar-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
 .btn.sm,.ghost.sm{margin:0;padding:.55rem 1rem;font-size:.92rem;box-shadow:0 3px 0 #073b80;border:0;display:inline-block}
 .btn.sm:hover{transform:translateY(-1px);box-shadow:0 4px 0 #073b80}.btn.sm:active{transform:translateY(2px);box-shadow:0 1px 0 #073b80}
-.ghost.sm{box-shadow:none;border:1px solid var(--line);background:#10141c}
+.ghost.sm{box-shadow:0 3px 0 #182234}.ghost.sm:hover{box-shadow:0 4px 0 #182234}.ghost.sm:active{box-shadow:0 1px 0 #182234}
 .btn.danger{background:linear-gradient(95deg,#e0334f,#a8203a);box-shadow:0 3px 0 #5e1020}
 form.stack{display:grid;gap:1rem;max-width:42rem}
 label{display:grid;gap:.35rem;font-weight:800;font-size:.88rem}
