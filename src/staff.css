@@ -21,8 +21,9 @@ h1{font-size:clamp(2.4rem,7.5vw,5.2rem);line-height:1;font-weight:900;letter-spa
 .btn{display:inline-block;margin-top:2.2rem;padding:1rem 1.9rem;border-radius:6px;background:linear-gradient(95deg,var(--blue),var(--deep));box-shadow:0 6px 0 #073b80}
 .btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 #073b80}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #073b80}
-.ghost{padding:.55rem 1.1rem;border-radius:6px;background:#10141c;border:1px solid var(--line)}
-.ghost:hover{background:#171d29}
+.ghost{padding:.55rem 1.1rem;border-radius:6px;background:linear-gradient(95deg,#34425c,#263248);border:0;box-shadow:0 4px 0 #182234}
+.ghost:hover{transform:translateY(-1px);box-shadow:0 5px 0 #182234}
+.ghost:active{transform:translateY(2px);box-shadow:0 2px 0 #182234}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 .rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
 .d1{animation-delay:.09s}.d2{animation-delay:.18s}.d3{animation-delay:.27s}
