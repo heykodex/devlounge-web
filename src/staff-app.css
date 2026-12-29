@@ -211,3 +211,4 @@ input::file-selector-button{margin-right:.7rem;padding:.35rem .8rem;border:1px s
 .page .hint:has(+h2){margin-bottom:.5rem}.page h2+form.stack{margin-top:1.1rem}
 /* The small line in a list is also called .m, like a chat message. It must not get the chat's spacing. */
 .row span.m,.row span.m:hover{position:static;min-height:0;margin:0;padding:0;background:none}.list>li+li>.row{border-top:1px solid var(--hair)}
+.verify-card{margin-top:1rem}.verify-card h3{margin:0 0 .3rem}.verify-card .why{margin:.7rem 0;padding-left:1.2rem}.verify-card .why li+li{margin-top:.25rem}.verify-card .bar-actions{margin:.8rem 0 0}

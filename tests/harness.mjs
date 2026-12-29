@@ -26,6 +26,8 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
 
   const discord = {
     pushes: [], pushStatus: 201, roles: [], emojis: [{ id: '900000000000000001', name: 'lounge' }, { id: '900000000000000002', name: 'party_cat', animated: true }], klipy: () => ({}),
+    bloxlink: [], links: new Map(), roblox: new Map(), // Discord ID to Roblox ID, and Roblox profiles
+    bloxlinkReply: id => (discord.links.has(id) ? Response.json({ robloxID: discord.links.get(id), resolved: {} }) : Response.json({ error: 'User not found' }, { status: 404 })),
     calls: [], dms: [], replies: [], channel: [], posts: [], closedDms: new Set(), failures: new Map(), oauthUser: null,
     members: new Map(Object.entries({ owner: [], boss: [], mod: [ROLES.mod], senior: [ROLES.senior], troll: [], other: [] }).map(([k, roles]) => [USERS[k][0], roles])),
     timeouts: new Map(), bans: new Set(), files: new Map(), profiles: new Map(), botCalls: [], botReply: () => Response.json({ ok: true, modlogId: 'a'.repeat(32), dm: true }),
@@ -41,6 +43,11 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
       discord.botCalls.push(call);
       return discord.botReply(call);
     }
+    if (target.hostname === 'api.blox.link') {
+      discord.bloxlink.push({ path: target.pathname, key: init.headers?.authorization });
+      return discord.bloxlinkReply(target.pathname.split('/').pop());
+    }
+    if (target.hostname === 'users.roblox.com') { const id = target.pathname.split('/').pop(), u = discord.roblox.get(id); return u ? Response.json({ id: Number(id), ...u }) : new Response('{}', { status: 500 }); }
     if (target.hostname === 'api.klipy.com') return Response.json(discord.klipy(target));
     if (target.hostname === 'tenor.com') return new Response(null, { status: 302, headers: { location: target.pathname.includes('bad') ? 'https://evil.test/x.gif' : 'https://media1.tenor.com/m/abc/cat.gif' } });
     if (target.hostname === 'fcm.googleapis.com') { discord.pushes.push({ url: target.href, headers: init.headers, body: init.body }); return new Response(null, { status: discord.pushStatus }); }
@@ -109,19 +116,21 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
 
   const user = key => ({ id: USERS[key][0], username: USERS[key][1], avatar: null });
 
-  const request = async (path, { cookie, ...init } = {}) => {
-    const res = await app.fetch(new Request(path.startsWith('http') ? path : SITE + path, { ...init, headers: { ...init.headers, ...(cookie && { cookie }) } }), env, execution);
+  const request = async (path, { cookie, network, ...init } = {}) => {
+    const req = new Request(path.startsWith('http') ? path : SITE + path, { ...init, headers: { ...init.headers, ...(cookie && { cookie }) } });
+    if (network) Object.defineProperty(req, 'cf', { value: { asOrganization: network } });
+    const res = await app.fetch(req, env, execution);
     await settle();
     return res;
   };
   const cookiePairs = res => res.headers.getSetCookie().map(c => c.split(';')[0]);
 
-  async function signIn(key, { cookie, ip } = {}) {
+  async function signIn(key, { cookie, ip, network } = {}) {
     discord.oauthUser = user(key);
     const start = await request('/auth/discord', { cookie });
     const state = new URL(start.headers.get('location')).searchParams.get('state');
     const jar = [...cookiePairs(start), cookie].filter(Boolean).join('; ');
-    const done = await request(`/auth/callback?code=abc&state=${state}`, { cookie: jar, headers: ip ? { 'cf-connecting-ip': ip } : {} });
+    const done = await request(`/auth/callback?code=abc&state=${state}`, { cookie: jar, network, headers: ip ? { 'cf-connecting-ip': ip } : {} });
     return { res: done, state, jar, cookie: cookiePairs(done).filter(c => !c.endsWith('=')).join('; ') };
   }
 

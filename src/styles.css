@@ -299,3 +299,6 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 .cards{list-style:none;display:grid;gap:.7rem;margin-top:1rem}.cards a{display:grid;gap:.15rem;padding:.95rem 1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:#c3cbd9;text-decoration:none}.cards a:hover{border-color:var(--blue)}.cards b{color:#fff}.cards small{color:var(--muted)}
 .safe-go{padding-top:.8rem}.soon-tag+h1{margin-top:.9rem}
 @media(max-width:560px){.connect-card{flex-wrap:wrap}.connect-card .btn{white-space:nowrap}}
+.steps{list-style:none;padding:0;margin:1.6rem 0}.steps .connect-card{margin:.8rem 0}.steps .connect-card.is-done{border-color:#1f6b45}.tick{color:#5fe0a0}.card-actions{display:grid;gap:.7rem;flex:none;text-align:center}.connect-card form{flex:none}.connect-card .btn{white-space:nowrap}
+.safety{display:grid;grid-template-columns:1fr 1fr;gap:1rem;text-align:left;margin:2.4rem 0 0}.safety section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem}.safety h2{font-size:1.05rem;margin:0 0 .5rem}.safety ul{padding-left:1.1rem;color:#c3cbd9;font-size:.95rem}.safety li+li{margin-top:.35rem}
+@media(max-width:560px){.safety{grid-template-columns:1fr}.card-actions,.card-actions .btn{width:100%}}

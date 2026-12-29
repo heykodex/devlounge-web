@@ -12,6 +12,7 @@ import { routes as taskRoutes } from './staff-tasks.mjs';
 import { routes as documentRoutes } from './staff-documents.mjs';
 import { routes as notificationRoutes } from './staff-notifications.mjs';
 import { routes as moderatorRoutes } from './staff-moderator.mjs';
+import { routes as verificationRoutes } from './staff-verification.mjs';
 import { routes as eventRoutes } from './staff-event.mjs';
 import { routes as qotdRoutes } from './staff-qotd.mjs';
 import { routes as winnerRoutes } from './staff-winners.mjs';
@@ -26,7 +27,7 @@ import { routes as emojiRoutes } from './staff-emoji.mjs';
 import { pushApi } from './staff-delivery.mjs';
 import { routes as marketRoutes } from './staff-marketplace.mjs';
 
-export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes, ...appealRoutes, ...marketRoutes, ...ticketRoutes, ...announcementRoutes, ...chatRoutes, ...notifySettingsRoutes, ...gifRoutes, ...emojiRoutes];
+export const ROUTES = [...taskRoutes, ...documentRoutes, ...notificationRoutes, ...moderatorRoutes, ...verificationRoutes, ...eventRoutes, ...qotdRoutes, ...winnerRoutes, ...blogRoutes, ...approvalRoutes, ...appealRoutes, ...marketRoutes, ...ticketRoutes, ...announcementRoutes, ...chatRoutes, ...notifySettingsRoutes, ...gifRoutes, ...emojiRoutes];
 export const registerRoutes = more => ROUTES.push(...more);
 
 export const knownPath = path => ROUTES.some(r => r[0] === 'GET' && matcher(r[1]).test(path));
