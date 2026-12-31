@@ -1,9 +1,9 @@
-<!--meta {"title":"DevLounge: the Roblox developer community","description":"DevLounge is a Discord community for Roblox developers. Hire developers or get hired, show your portfolio, earn skill roles and find people to build with.","path":"/"} -->
+<!--meta {"title":"DevLounge: portfolios and matchmaking for Roblox developers","description":"Show your Roblox work in a portfolio, get matched with developers who fit your project, and find work or hire in the DevLounge community.","path":"/"} -->
 <!doctype html>
 <html lang="en">
 <head>
 {{> head}}
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{siteUrl}}/#organization","name":"DevLounge","alternateName":"Dev Lounge","url":"{{siteUrl}}/","logo":"{{siteUrl}}/assets/logo.png","description":"A Discord community for Roblox developers, with a hiring marketplace, portfolios and skill roles.","sameAs":["{{discordInvite}}"] },{"@type":"WebSite","@id":"{{siteUrl}}/#website","name":"DevLounge","alternateName":"Dev Lounge","url":"{{siteUrl}}/","publisher":{"@id":"{{siteUrl}}/#organization"} }]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{siteUrl}}/#organization","name":"DevLounge","alternateName":"Dev Lounge","url":"{{siteUrl}}/","logo":"{{siteUrl}}/assets/logo.png","description":"A community for Roblox developers, with portfolios, matchmaking, skill roles and a hiring marketplace.","sameAs":["{{discordInvite}}"] },{"@type":"WebSite","@id":"{{siteUrl}}/#website","name":"DevLounge","alternateName":"Dev Lounge","url":"{{siteUrl}}/","publisher":{"@id":"{{siteUrl}}/#organization"} }]}</script>
 </head>
 <body>
 {{> nav}}
@@ -23,11 +23,11 @@
   </div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1 id="hero-title"><span class="line"><span>Where</span></span> <span class="line"><span>developers</span></span> <span class="line blue"><span>come together.</span></span></h1>
-      <p class="lede">Find your people, build your team and get your next project moving.</p>
+      <h1 id="hero-title"><span class="line"><span>Your work.</span></span> <span class="line"><span>Your match.</span></span> <span class="line blue"><span>Your network.</span></span></h1>
+      <p class="lede">Show what you make, get matched with Roblox developers who fit, and soon reach many servers with one post.</p>
       <div class="actions">
         <a class="btn" href="{{discordInvite}}" data-invite>Join DevLounge</a>
-        <a class="btn btn-ghost" href="#features">Explore the ecosystem</a>
+        <a class="btn btn-ghost" href="/portfolios">See portfolios</a>
       </div>
     </div>
     <div class="hero-mark" data-depth="-0.08">
@@ -44,13 +44,13 @@
     <h2 id="about-title" class="huge reveal">More than a <br>Discord server.</h2>
     <div class="about-stage">
       <p class="lede reveal">Developers, teams and opportunities, together in one place.</p>
-      <div class="orbit reveal" role="img" aria-label="A Discord server at the centre, surrounded by the marketplace, shop, portfolios, teams and events">
+      <div class="orbit reveal" role="img" aria-label="A Discord server at the centre, surrounded by portfolios, matchmaking, the network, skill roles and the marketplace">
         <div class="server" data-depth="0.05"><b># lounge</b><i></i><i></i><i></i><i></i></div>
-        <span class="sat s1" data-depth="-0.14">Marketplace</span>
-        <span class="sat s2" data-depth="0.16">Shop</span>
-        <span class="sat s3" data-depth="-0.2">Portfolios</span>
-        <span class="sat s4" data-depth="0.11">Teams</span>
-        <span class="sat s5" data-depth="-0.09">Game jams</span>
+        <span class="sat s1" data-depth="-0.14">Portfolios</span>
+        <span class="sat s2" data-depth="0.16">Network</span>
+        <span class="sat s3" data-depth="-0.2">Matchmaking</span>
+        <span class="sat s4" data-depth="0.11">Skill roles</span>
+        <span class="sat s5" data-depth="-0.09">Marketplace</span>
       </div>
     </div>
   </div>
@@ -58,17 +58,36 @@
 
 <section id="features" class="features" aria-labelledby="features-title">
   <div class="wrap">
-    <h2 id="features-title" class="huge reveal">Everything you need to build something great.</h2>
-    <p class="lede center under-work">Some of this is still in development.</p>
+    <h2 id="features-title" class="huge reveal">What makes us different.</h2>
+
+    <article class="f f-folio reveal">
+      <div class="art fan"><div class="sheet"><img class="scene" src="/assets/portfolio-shrine.webp" width="568" height="352" alt="A glowing shrine lantern on a mossy hill with cherry blossoms" loading="lazy"></div><div class="sheet"><img class="scene" src="/assets/portfolio-tower.webp" width="544" height="367" alt="A tall brick tower with balconies and a prayer-flag pole" loading="lazy"></div><div class="sheet"><img class="scene" src="/assets/portfolio-cottage.webp" width="428" height="467" alt="A half-timbered cottage with a stone chimney" loading="lazy"></div><span class="skill" aria-hidden="true">Master Builder</span></div>
+      <div class="f-text"><h3>Developer Portfolios</h3><p>One page for your best work, your skills and the skill roles our staff have checked. Send it to anyone who might hire you.</p><a class="more" href="/portfolios">Browse portfolios</a></div>
+    </article>
 
     <article class="f f-match reveal">
-      <div class="f-text"><h3>Developer Matchmaking</h3><p>Find people who fit your project.</p><a class="more" href="/portfolios/matches">Find a match</a></div>
+      <div class="f-text"><h3>Developer Matchmaking</h3><p>Say what you do and who you need, and we’ll show you people who fit. You’re only matched when you both say yes.</p><a class="more" href="/portfolios/matches">Find a match</a></div>
       <div class="art match" aria-hidden="true">
         <div class="piece a"><b>You</b><em>Luau</em><em>Systems</em></div>
-        <div class="link"></div>
+        <div class="link"><span>It’s a match!</span></div>
         <div class="piece b"><b>Them</b><em>Building</em><em>Lighting</em></div>
       </div>
     </article>
+
+    <article class="f f-net reveal" id="network">
+      <div class="f-text"><h3>DevLounge Network</h3><p class="soon-tag">Coming soon</p><p>Post once and reach many Roblox developer servers. Each server’s own staff decide what gets posted there.</p><a class="more" href="{{discordInvite}}" data-invite>Get updates on Discord</a></div>
+      <div class="art net" aria-hidden="true">
+        <div class="net-post"><b>Your listing</b><i></i><i></i><i></i></div>
+        <ul><li class="yes">Studio server<em>Posted</em></li><li class="yes">Builder server<em>Posted</em></li><li>Scripter server<em>Staff checking</em></li></ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="features extras" aria-labelledby="extras-title">
+  <div class="wrap">
+    <h2 id="extras-title" class="huge reveal">And the rest of the toolbox.</h2>
+    <p class="lede center under-work">Some of this is still in development.</p>
 
     <div class="f-split">
       <article class="f f-hire reveal">
@@ -82,16 +101,6 @@
         <div class="art blocks" aria-hidden="true"><i class="cube"></i><i class="cube"></i><i class="cube"></i></div>
       </article>
     </div>
-
-    <article class="f f-folio reveal">
-      <div class="art fan"><div class="sheet"><img class="scene" src="/assets/portfolio-shrine.webp" width="568" height="352" alt="A glowing shrine lantern on a mossy hill with cherry blossoms" loading="lazy"></div><div class="sheet"><img class="scene" src="/assets/portfolio-tower.webp" width="544" height="367" alt="A tall brick tower with balconies and a prayer-flag pole" loading="lazy"></div><div class="sheet"><img class="scene" src="/assets/portfolio-cottage.webp" width="428" height="467" alt="A half-timbered cottage with a stone chimney" loading="lazy"></div></div>
-      <div class="f-text"><h3>Developer Portfolios</h3><p>Show your work to people who might hire you.</p><a class="more" href="/portfolios">See portfolios</a></div>
-    </article>
-
-    <article class="f f-team reveal">
-      <div class="f-text"><h3>Team Recruitment</h3><p>Publish openings and build your team.</p></div>
-      <ul class="art lineup" aria-hidden="true"><li>Scripter</li><li>Builder</li><li>Animator</li><li class="open">Your spot</li></ul>
-    </article>
 
     <div class="f-split f-split-b">
       <article class="f f-events reveal">
@@ -108,45 +117,6 @@
       <div class="f-text"><h3>Trust &amp; Safety</h3><p>Reporting and appeals, so people can work together safely.</p></div>
       <ol class="flow"><li><b>Report</b>Flag a problem</li><li><b>Review</b>Staff look into it</li><li><b>Appeal</b>Contest a decision</li></ol>
     </article>
-  </div>
-</section>
-
-<section class="market" aria-labelledby="market-title">
-  <div class="wrap">
-    <h2 id="market-title" class="huge reveal">Talent meets <span class="blue">opportunity.</span></h2>
-    <p class="lede reveal">Find your next developer, or your next project.</p>
-  </div>
-  <div class="paths">
-    <a class="path hire reveal" href="{{marketplaceUrl}}"><h3>Looking for a Developer</h3><p>Describe the project and meet people who can build it.</p><span>Find a developer</span></a>
-    <a class="path work reveal" href="{{marketplaceUrl}}"><h3>Looking for Work</h3><p>Put your skills in front of teams ready to start.</p><span>Find work</span></a>
-  </div>
-  <p class="center"><a class="btn" href="{{marketplaceUrl}}">Open the marketplace</a></p>
-</section>
-
-<section class="shop" aria-labelledby="shop-title">
-  <div class="wrap">
-    <div class="shop-head">
-      <h2 id="shop-title" class="huge reveal">Good work deserves to be discovered.</h2>
-      <div class="reveal"><p class="lede">Assets and tools made by developers.</p><a class="btn" href="{{shopUrl}}">Explore the Shop</a></div>
-    </div>
-    <ul class="shelf">
-      <li class="item models reveal"><svg viewBox="0 0 300 220" aria-hidden="true"><path fill="#062a52" d="M40 170L150 205 270 165 160 135Z"/><g class="float"><path fill="#62c4ff" d="M95 70l55-22 55 22-55 22z"/><path fill="#0a7fe0" d="M95 70l55 22v68l-55-22z"/><path fill="#0b5ed7" d="M205 70l-55 22v68l55-22z"/><path fill="#3fe0e8" d="M150 12l62 40-62 12-62-12z"/><path fill="#dff4ff" d="M112 98l18 7v22l-18-7z"/><path fill="#080a0e" d="M165 113l22-9v43l-22 9z"/></g></svg><h3>Models</h3><p>Builds, props and characters</p></li>
-      <li class="item scripts reveal"><pre aria-hidden="true"><code><b>local</b> Dash = {}
-
-<b>function</b> Dash.start(player)
-  <b>local</b> root = getRoot(player)
-  <b>if not</b> root <b>then return end</b>
-  root:ApplyImpulse(
-    root.CFrame.LookVector * <i>900</i>)
-<b>end</b>
-
-<b>return</b> Dash</code></pre><h3>Scripts</h3><p>Drop-in Luau systems</p></li>
-      <li class="item plugins reveal"><div class="plugin" aria-hidden="true"><b>Terrain brush</b><span>Size <u style="--v:70%"></u></span><span>Strength <u style="--v:40%"></u></span><span>Scatter <u style="--v:85%"></u></span><em>Apply</em></div><h3>Plugins</h3><p>Tools that live in Studio</p></li>
-      <li class="item ui reveal"><div class="hud" aria-hidden="true"><i class="bar hp"></i><i class="bar xp"></i><div><i></i><i class="on"></i><i></i><i></i></div><em>Play</em></div><h3>UI Kits</h3><p>Menus, HUDs and shops</p></li>
-      <li class="item templates reveal"><svg viewBox="0 0 300 160" aria-hidden="true"><path d="M20 130h60v-30h55v-30h55V40h90" fill="none" stroke="#3fe0e8" stroke-width="3" stroke-dasharray="7 7"/><g fill="#0a9bff"><rect x="10" y="122" width="44" height="18" rx="3"/><rect x="92" y="92" width="34" height="16" rx="3"/><rect x="150" y="62" width="34" height="16" rx="3"/><rect x="238" y="26" width="48" height="28" rx="3" fill="#62c4ff"/></g></svg><h3>Templates</h3><p>Starter games to build on</p></li>
-      <li class="item other reveal"><p class="others" aria-hidden="true"><span>Animations</span><span>VFX</span><span>Audio</span><span>Icons</span><span>Shaders</span></p><h3>Other resources</h3><p>Everything else Roblox devs make</p></li>
-    </ul>
-    <p class="fine">Artwork above illustrates categories, not specific listings.</p>
   </div>
 </section>
 
