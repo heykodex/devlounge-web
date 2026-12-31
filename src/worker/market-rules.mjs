@@ -13,11 +13,11 @@ export const RULES = `These rules apply to everyone who posts or answers a listi
 ## 1. Posting a listing
 
 - **Looking For Developers** is for paid work you need someone to do.
-- **For Hire** is for work you offer. Add at least one picture of something you made.
+- **For Hire** is for work you offer. The website form needs at least one picture of something you made. In Discord it’s optional, and staff check listings with a picture first.
 
 There are two ways to post:
 
-- **In Discord:** type it in the right market channel, in your own words. The bot deletes your message, checks it and posts it as a clean listing with **Contact**, **Delete** and **Report** buttons.
+- **In Discord:** type it in our Hiring or For Hire channel, in your own words. The bot deletes your message, checks it and posts it as a clean listing with **Contact**, **Delete** and **Report** buttons.
 - **On this website:** fill in the form.
 
 Every listing needs a clear title, a category, a description that says what you want or offer, and a real price.

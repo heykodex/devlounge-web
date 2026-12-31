@@ -66,29 +66,15 @@ export const BADGE_ROLES = {
   FAMOUS_DEVELOPER: { role: "CONFIGURE_ROLE_ID", label: "Contributed to 5M+ Visits" }, // the "Famous Developer" role
 } as const;
 
+const HIRING = "1586270243989495919"; // #hiring (was #lfd-scripter)
+const FOR_HIRE = "1586361318011699331"; // #for-hire (was #fh-scripter)
 /**
  * Where approved listings are posted. Text and forum channels both work. Every line is its own channel: today all LFD categories
  * share one channel and all FH categories share another, so to split one out, paste that category's own channel ID on its line.
  */
 export const LISTING_CHANNELS = {
-  LFD: {
-    "scripter": "1586270243989495919", // #lfd-scripter
-    "ui": "1586357936035463319", // #lfd-ui
-    "vfx": "1586358064813047808", // #lfd-vfx
-    "sfx": "1586358064813047808", // #lfd-sfx
-    "modeler": "1586358213765234779", // #lfd-modeler
-    "programmer": "1586358064813047808", // #looking-for-other
-    "gfx-maker": "1586358064813047808", // #lfd-gfx-maker
-  },
-  FH: {
-    "scripter": "1586361318011699331", // #fh-scripter
-    "ui": "1586362628672851989", // #fh-ui
-    "vfx": "1586364107429515455", // #fh-vfx
-    "sfx": "1586364107429515455", // #fh-sfx
-    "modeler": "1586362683538804796", // #fh-modeler
-    "programmer": "1586364107429515455", // #other-for-hire
-    "gfx-maker": "1586364107429515455", // #fh-gfx-maker
-  },
+  LFD: { "scripter": HIRING, "ui": HIRING, "vfx": HIRING, "sfx": HIRING, "modeler": HIRING, "programmer": HIRING, "gfx-maker": HIRING },
+  FH: { "scripter": FOR_HIRE, "ui": FOR_HIRE, "vfx": FOR_HIRE, "sfx": FOR_HIRE, "modeler": FOR_HIRE, "programmer": FOR_HIRE, "gfx-maker": FOR_HIRE },
 } as const;
 
 /** #posting-logs: a record of every skill decision. Evidence is deleted only after the record is posted. */

@@ -46,10 +46,9 @@ export async function typedListing(ctx, body) {
   if (before) { if (before.status === 'approved') await publishPost(ctx, id); return stateOf(before); }
 
   const [min, max] = LIMITS.description;
-  if (text.length < min) return fix(type === 'FH' ? 'Say what you make, your price, and add a picture of your work.' : 'Say what you need made and what you pay.');
+  if (text.length < min) return fix(type === 'FH' ? 'Say what you make and what you charge.' : 'Say what you need made and what you pay.');
   if (text.length > max) return fix(`It’s too long. Keep it under ${max} characters.`);
   if (files.length > LIMITS.images) return fix(`Add up to ${LIMITS.images} pictures.`);
-  if (type === 'FH' && !files.length) return fix('For Hire listings need at least one picture of something you made. Attach it to your message.');
   const { member, tiers, badges } = await verifiedSkills(ctx, user);
   if (!member) throw new UserError('They aren’t in the server any more.');
   try { await checkLimits(ctx, user, type); } catch (e) { if (e instanceof UserError) return fix(e.message); throw e; }

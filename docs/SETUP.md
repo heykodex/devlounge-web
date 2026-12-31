@@ -58,16 +58,16 @@ Set `VERIFIED_ROLE_ID` to the ID of your **Community Verified** role: real accou
 The Marketplace needs no new secrets, but it does need real IDs and one migration.
 
 1. **Migration:** run `npm run db:migrate` (applies `0006_marketplace.sql`) before the new code goes live.
-2. **`config/marketplace-roles.ts`:** replace each `CONFIGURE_ROLE_ID` (21 skill roles: seven skills, three tiers) and `CONFIGURE_CHANNEL_ID` (14 listing channels, `#lfd-…` and `#fh-…`, plus `#posting-logs`) with the real Discord IDs. Set the two badge roles in `BADGE_ROLES` (Trusted Developer, and Famous Developer which shows “Contributed to 5M+ Visits”). Optionally set `MARKETPLACE_STAFF_CHANNEL_ID` to be pinged about new submissions and reports. Anything left as a placeholder is reported in the dashboard rather than failing silently: a skill without a role can't be granted, and a category without a channel can't be published.
+2. **`config/marketplace-roles.ts`:** replace each `CONFIGURE_ROLE_ID` (21 skill roles: seven skills, three tiers) and `CONFIGURE_CHANNEL_ID` (`#posting-logs`) with the real Discord IDs. All categories share one Hiring and one For Hire channel (`HIRING` and `FOR_HIRE`); a category can also have its own channel in `LISTING_CHANNELS`. Set the two badge roles in `BADGE_ROLES` (Trusted Developer, and Famous Developer which shows “Contributed to 5M+ Visits”). Optionally set `MARKETPLACE_STAFF_CHANNEL_ID` to be pinged about new submissions and reports. Anything left as a placeholder is reported in the dashboard rather than failing silently: a skill without a role can't be granted, and a category without a channel can't be published.
 3. **Marketplace Staff roles:** fill the four `MARKETPLACE_STAFF` role IDs in `config/department-roles.ts`, and give those people one of the staff access roles so they can sign in at staff.devlounge.cc.
-4. **Permissions in Discord:** the DevLounge bot needs Send Messages and Embed Links in the 14 listing channels and `#posting-logs`, and Manage Roles with its role **above** the 21 skill roles. Nothing else is needed.
+4. **Permissions in Discord:** the DevLounge bot needs Send Messages and Embed Links in the listing channels and `#posting-logs`, and Manage Roles with its role **above** the 21 skill roles. Nothing else is needed.
 5. **The DevLounge bot:** it must have the same `STAFF_API_SECRET` as this site (already needed for the dashboard). Run **Register Discord commands** so `/post`, `/apply` and `/status` appear. The DevLounge bot has no migration for this.
 
 ### Listings typed in Discord
 People can type a listing in a market channel. The bot sends it to `/internal/marketplace` (action `typed`), and `src/worker/market-typed.mjs` checks, saves and posts it.
 
 - **Who decides:** `src/worker/market-check.mjs` asks an AI model on Cloudflare Workers AI (the `AI` binding in `wrangler.jsonc`). A listing goes live by itself only when the AI finds nothing wrong, the price is really in the text, no word is on the watch list, and it has no pictures and no links outside roblox.com. Everything else waits for staff, who see why. When the AI is down or over its limit, staff decide too.
-- **For Hire** needs a picture, so staff check all of those.
+- **For Hire:** a picture is optional here, unlike on the form. With one, staff check it first.
 - **Limit:** the free plan has 10,000 Neurons a day for the whole account. By our estimate that is about 150 listings.
 - **Staff first:** set `TYPED_LISTINGS` to `staff` in `wrangler.jsonc` and every typed listing waits for staff.
 - **Turning it on:** apply migration `0020_typed_listings.sql`, deploy this site, then the bot. In Discord, give the bot **Manage Messages** in the market channels and let members **Send Messages** there. Text channels only: in a forum, use the form.
