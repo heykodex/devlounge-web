@@ -25,7 +25,7 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
   for (const file of readdirSync(join(root, 'migrations')).sort()) await client.executeMultiple(readFileSync(join(root, 'migrations', file), 'utf8'));
 
   const discord = {
-    pushes: [], pushStatus: 201, roles: [], emojis: [{ id: '900000000000000001', name: 'lounge' }, { id: '900000000000000002', name: 'party_cat', animated: true }], klipy: () => ({}),
+    counts: { approximate_presence_count: 109, approximate_member_count: 1112 }, pushes: [], pushStatus: 201, roles: [], emojis: [{ id: '900000000000000001', name: 'lounge' }, { id: '900000000000000002', name: 'party_cat', animated: true }], klipy: () => ({}),
     bloxlink: [], links: new Map(), roblox: new Map(), // Discord ID to Roblox ID, and Roblox profiles
     bloxlinkReply: id => (discord.links.has(id) ? Response.json({ robloxID: discord.links.get(id), resolved: {} }) : Response.json({ error: 'User not found' }, { status: 404 })),
     calls: [], dms: [], replies: [], channel: [], posts: [], closedDms: new Set(), failures: new Map(), oauthUser: null,
@@ -74,7 +74,7 @@ export async function setup({ staffConfig, marketplaceConfig, env: extraEnv = {}
       const profile = discord.profiles.get(m[1]) ?? { username: `user${m[1].slice(-4)}`, global_name: null, avatar: null };
       return reply({ roles: discord.members.get(m[1]), user: { id: m[1], ...profile } });
     }
-    if (/^\/guilds\/\d+$/.test(path)) return reply({ owner_id: USERS.owner[0], roles: discord.roles, emojis: discord.emojis });
+    if (/^\/guilds\/\d+$/.test(path)) return reply({ owner_id: USERS.owner[0], roles: discord.roles, emojis: discord.emojis, ...(target.searchParams.get('with_counts') === 'true' && discord.counts) });
     if ((m = path.match(/^\/guilds\/\d+\/bans\/(\d+)$/))) {
       if (method === 'PUT') { discord.bans.add(m[1]); discord.members.delete(m[1]); } else discord.bans.delete(m[1]);
       return reply(null, 204);

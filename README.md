@@ -7,6 +7,7 @@ The moderation bot that creates the records lives in [`heykodex/loungebot`](http
 | Page | What it is |
 | --- | --- |
 | `/` | Landing page, privacy policy and terms |
+| `/api/online` | How many people are online in Discord, for the box on the landing page. Two numbers, no names |
 | `/signup`, `/history` | Sign in with Discord and see your own warnings, mutes and bans |
 | `/modlogs/<id>` | A private modlog, readable by anyone holding its random link. Staff see notes and edit history too |
 | `/tickets` | Private chat with staff. Members open one here or with the DevLounge bot in Discord; staff answer in the staff portal under Support |

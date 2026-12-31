@@ -28,6 +28,7 @@ export function createDiscord({ token, fetcher, sleep = ms => new Promise(r => s
     addRole: (guild, user, role, reason) => call('PUT', `/guilds/${guild}/members/${user}/roles/${role}`, { reason }),
     getUser: user => call('GET', `/users/${user}`).catch(orNull([10013])),
     getGuild: guild => call('GET', `/guilds/${guild}`),
+    getCounts: guild => call('GET', `/guilds/${guild}?with_counts=true`),
     timeout: (guild, user, until, reason) => call('PATCH', `/guilds/${guild}/members/${user}`, { body: { communication_disabled_until: until == null ? null : new Date(until * 1000).toISOString() }, reason }),
     ban: (guild, user, reason) => call('PUT', `/guilds/${guild}/bans/${user}`, { body: {}, reason }),
     unban: (guild, user, reason) => call('DELETE', `/guilds/${guild}/bans/${user}`, { reason }).catch(orNull([10026])),

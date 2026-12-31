@@ -27,6 +27,31 @@
     timer = setTimeout(() => { toast.hidden = true; }, 3500);
   }));
 
+  // How many people are online in Discord. Without an answer the box simply shows no numbers.
+  const live = $('[data-live]');
+  if (live) {
+    const now = $('[data-online]', live), all = $('[data-members]', live), number = n => n.toLocaleString('en');
+    let asked = 0;
+    const count = async () => {
+      if (document.hidden || Date.now() - asked < 55000) return;
+      asked = Date.now();
+      try {
+        const res = await fetch('/api/online');
+        if (!res.ok) return;
+        const { online, members } = await res.json();
+        if (!Number.isInteger(online) || !Number.isInteger(members)) return;
+        now.textContent = `${number(online)} online`;
+        now.hidden = false;
+        all.textContent = `${number(members)} members`;
+      } catch { /* offline, or the count isn't available */ }
+    };
+    const start = () => { count(); setInterval(count, 60000); document.addEventListener('visibilitychange', count); };
+    if ('IntersectionObserver' in window) {
+      const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '600px' });
+      near.observe(live);
+    } else start();
+  }
+
   // Scroll reveals
   const items = $$('.reveal');
   if ('IntersectionObserver' in window) {
