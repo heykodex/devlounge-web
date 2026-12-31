@@ -74,6 +74,10 @@ export function money(hundredths, method) {
   if (method === 'robux') return `${(hundredths / 100).toLocaleString('en-GB')} Robux`;
   return `$${(hundredths / 100).toLocaleString('en-GB', { minimumFractionDigits: hundredths % 100 ? 2 : 0 })} USD`;
 }
+/** How and when it's paid, as shown to people. Typed listings may not say; that is shown, never guessed. */
+const unstated = (post, what) => JSON.parse(post.unstated_json || '[]').includes(what);
+export const methodLabel = post => (unstated(post, 'method') ? 'Not said, ask first' : METHODS[post.payment_method]);
+export const payLabel = post => (unstated(post, 'pay') ? 'Not said, ask first' : PAY_TYPES[post.payment_type][0]);
 export function oneOf(form, key, allowed, label) {
   const v = String(form.get(key) ?? '');
   if (!Object.hasOwn(allowed, v)) throw new UserError(`Choose a valid ${label}.`);
@@ -202,8 +206,8 @@ export function listingMessage(ctx, post, media, { removed = false } = {}) {
   if (removed) return { embeds: [{ title: trim(post.title, 200), description: 'This listing was removed.', color: 0x3a4250, footer: { text: `Post ID: ${post.id} • Removed` } }], components: [], allowed_mentions: { parse: [] } };
   const fields = [
     { name: 'Payment', value: money(post.amount_hundredths, post.payment_method), inline: true },
-    { name: 'Payment Method', value: METHODS[post.payment_method], inline: true },
-    { name: 'Payment Type', value: PAY_TYPES[post.payment_type][0], inline: true },
+    { name: 'Payment Method', value: methodLabel(post), inline: true },
+    { name: 'Payment Type', value: payLabel(post), inline: true },
     { name: 'Category', value: categoryLabel(post.category), inline: true },
     ...(fh && badges.length ? [{ name: 'Badges', value: trim(badges.join('\n'), 1000), inline: true }] : []),
     ...(fh && skills.length ? [{ name: 'Verified Skills', value: trim(skills.join('\n'), 1000), inline: true }] : []),
@@ -215,9 +219,9 @@ export function listingMessage(ctx, post, media, { removed = false } = {}) {
   const extra = pics.slice(1).map(m => ({ url, image: { url: `${ctx.config.siteUrl}/marketplace/media/${m.id}` } }));
   if (extra.length) embed.url = url;
   const buttons = [
-    { type: 2, style: 4, label: 'Report Post', custom_id: `mk:report:${post.id}` },
-    { type: 2, style: 2, label: 'Contact', custom_id: `mk:contact:${post.id}` },
-    { type: 2, style: 4, label: 'Remove Post', custom_id: `mk:remove:${post.id}` },
+    { type: 2, style: 1, label: 'Contact', custom_id: `mk:contact:${post.id}` },
+    { type: 2, style: 2, label: 'Delete', custom_id: `mk:remove:${post.id}` },
+    { type: 2, style: 4, label: 'Report', custom_id: `mk:report:${post.id}` },
     { type: 2, style: 5, label: 'View on website', url },
   ];
   return { embeds: [embed, ...extra], components: [{ type: 1, components: buttons }], allowed_mentions: { parse: [] } };

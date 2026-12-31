@@ -50,6 +50,7 @@ async function perform(ctx, body) {
   const id = String(body.postId ?? '');
   switch (body.action) {
     case 'status': return status(ctx, user);
+    case 'typed': return (await import('./market-typed.mjs')).typedListing(ctx, body);
     case 'contact': {
       const p = ID.test(id) && await ctx.db.one("SELECT id, user_discord_id, user_username, title FROM marketplace_posts WHERE id=? AND status='approved'", [id]);
       if (!p) throw new UserError('That listing isn’t live any more.');
@@ -71,11 +72,12 @@ async function perform(ctx, body) {
       return { reported: true, already: Number(res.rowsAffected) !== 1 };
     }
     case 'remove': {
-      const p = ID.test(id) && await ctx.db.one('SELECT id FROM marketplace_posts WHERE id=?', [id]);
+      const p = ID.test(id) && await ctx.db.one('SELECT id, user_discord_id, user_username FROM marketplace_posts WHERE id=?', [id]);
       if (!p) throw new UserError('That listing doesn’t exist.');
+      if (p.user_discord_id === user) return { removed: true, discord: (await removePost(ctx, id, { id: user, name: p.user_username }, 'Removed by the person who posted it', { byOwner: true })).discord };
       // Permission is decided here from the person's live Discord roles, not from anything the button carried.
       const who = await staffAccess(ctx, user);
-      if (!who?.access.remove) throw new UserError('Only Marketplace Staff can remove posts.');
+      if (!who?.access.remove) throw new UserError('Only the person who posted it or Marketplace Staff can delete it.');
       const { discord } = await removePost(ctx, id, { id: user, name: who.p.name }, 'Removed from Discord by staff');
       return { removed: true, discord };
     }

@@ -15,9 +15,14 @@ export const RULES = `These rules apply to everyone who posts or answers a listi
 - **Looking For Developers** is for paid work you need someone to do.
 - **For Hire** is for work you offer. Add at least one picture of something you made.
 
+There are two ways to post:
+
+- **In Discord:** type it in the right market channel, in your own words. The bot deletes your message, checks it and posts it as a clean listing with **Contact**, **Delete** and **Report** buttons.
+- **On this website:** fill in the form.
+
 Every listing needs a clear title, a category, a description that says what you want or offer, and a real price.
 
-Staff check every listing before anyone sees it. Listings can’t be edited after you send them, so if something changes, take yours down and post it again. Take it down when it’s filled too, and don’t post the same listing twice while it’s still up.
+Every listing is checked before it’s posted. An automatic check reads the ones typed in Discord and can post them right away. If it isn’t sure, or there’s a picture or a link to look at, staff check it first. Staff check every listing sent on this website. Listings can’t be edited after you send them, so if something changes, take yours down and post it again. Take it down when it’s filled too, and don’t post the same listing twice while it’s still up.
 
 ## 2. What isn’t allowed
 
@@ -60,15 +65,15 @@ If anyone makes you uncomfortable, stop replying, report it, and tell an adult y
 
 ## 5. Your listing
 
-You still own what you post. By posting, you allow DevLounge to show your listing on this website and in our Discord server while it’s up. You can take it down at any time under My listings.
+You still own what you post. By posting, you allow DevLounge to show your listing on this website and in our Discord server while it’s up. You can take it down at any time with **Delete** in Discord or under My listings.
 
 ## 6. Reports and decisions
 
-Use **Report Post** in Discord or **Report this listing** on the website. Don’t send reports you know are false.
+Use **Report** in Discord or **Report this listing** on the website. Don’t send reports you know are false.
 
 Depending on how serious it is, staff can reject or remove your listing, or warn, mute or ban you in DevLounge. Serious cases, such as scams, threats or malware, can go straight to a ban.
 
-If your listing is rejected, you’re told why. If you think staff got it wrong, [open a ticket](/tickets/new/market).
+If your listing is refused or rejected, you’re told why. If you think that’s wrong, [open a ticket](/tickets/new/market).
 
 ## 7. Changes
 

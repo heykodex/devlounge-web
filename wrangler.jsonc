@@ -16,7 +16,10 @@
   // Public values. Secrets are added in the Cloudflare dashboard (or `npx wrangler secret put NAME`) and never committed.
   // SITE_URL must be the exact address people visit, without a trailing slash. It is the custom domain now.
   // STAFF_URL is optional: the staff portal needs its own hostname. Once you have a domain it defaults to staff.<your domain>.
-  "vars": { "SITE_URL": "https://devlounge.cc" },
+  // TYPED_LISTINGS: "auto" posts a listing typed in Discord when the check finds nothing wrong. "staff" sends every one to staff first.
+  "vars": { "SITE_URL": "https://devlounge.cc", "TYPED_LISTINGS": "auto" },
+  // Reads listings typed in Discord. The free plan has a daily limit; over it, staff check them instead.
+  "ai": { "binding": "AI" },
   // Branch builds on Cloudflare run `wrangler preview`, which wants its own values. Previews get no database or Discord
   // secrets on purpose, so a preview never touches production data: it only proves the branch builds.
   "previews": { "vars": { "SITE_URL": "https://preview.devlounge.invalid" } },

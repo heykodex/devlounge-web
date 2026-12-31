@@ -104,7 +104,7 @@ test('approval publishes once to the right channel, hides the approver, and reje
   const embed = sent[0].body.embeds[0];
   assert.match(embed.footer.text, new RegExp(`Post ID: ${id} • Approved`));
   assert.equal(sent[0].body.embeds.length, 2); // the second image rides along as a gallery embed
-  assert.deepEqual(sent[0].body.components[0].components.map(c => c.label), ['Report Post', 'Contact', 'Remove Post', 'View on website']);
+  assert.deepEqual(sent[0].body.components[0].components.map(c => c.label), ['Contact', 'Delete', 'Report', 'View on website']);
   assert.ok(!JSON.stringify(sent[0].body).includes('Maya'));
   const pub = await t.h.request(`/marketplace/p/${id}`); const html = await pub.text();
   assert.equal(pub.status, 200); assert.ok(!html.includes('Maya'));
@@ -189,15 +189,15 @@ test('the bot API: /status shows only your own items; contact, report and remove
   assert.equal((await call({ action: 'report', userId: USERS.troll[0], postId: mine, reason: 'looks like a scam' })).reported, true);
   assert.equal((await call({ action: 'report', userId: USERS.troll[0], postId: mine, reason: 'looks like a scam' })).already, true);
   assert.match((await mod.get('/market/reports')).text, /looks like a scam/);
-  assert.match((await call({ action: 'remove', userId: trial.id, postId: mine })).error, /Only Marketplace Staff/);
-  assert.match((await call({ action: 'remove', userId: USERS.troll[0], postId: mine })).error, /Only Marketplace Staff/);
+  assert.match((await call({ action: 'remove', userId: trial.id, postId: mine })).error, /or Marketplace Staff/);
+  assert.match((await call({ action: 'remove', userId: USERS.troll[0], postId: mine })).error, /or Marketplace Staff/);
   const gone = await call({ action: 'remove', userId: mod.id, postId: mine });
   assert.equal(gone.removed, true);
   assert.equal((await t.h.request(`/marketplace/p/${mine}`)).status, 404);
   assert.ok(t.h.discord.posts.some(x => x.method === 'PATCH' && /was removed/.test(JSON.stringify(x.body))));
   assert.equal((await t.h.query("SELECT status FROM marketplace_reports WHERE post_id=?", [mine]))[0].status, 'actioned');
   const ana = await t.staff(3, 'Ana', BASE); await mod.post(`/market/lfd/${theirs}/approve`);
-  assert.match((await call({ action: 'remove', userId: ana.id, postId: theirs })).error, /Only Marketplace Staff/);
+  assert.match((await call({ action: 'remove', userId: ana.id, postId: theirs })).error, /or Marketplace Staff/);
   await t.h.query("INSERT INTO staff_teams VALUES ('user',?,'marketplace','test',0)", [ana.id]);
   assert.equal((await call({ action: 'remove', userId: ana.id, postId: theirs })).removed, true, 'added with /staff');
 });

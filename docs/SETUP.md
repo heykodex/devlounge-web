@@ -63,6 +63,15 @@ The Marketplace needs no new secrets, but it does need real IDs and one migratio
 4. **Permissions in Discord:** the DevLounge bot needs Send Messages and Embed Links in the 14 listing channels and `#posting-logs`, and Manage Roles with its role **above** the 21 skill roles. Nothing else is needed.
 5. **The DevLounge bot:** it must have the same `STAFF_API_SECRET` as this site (already needed for the dashboard). Run **Register Discord commands** so `/post`, `/apply` and `/status` appear. The DevLounge bot has no migration for this.
 
+### Listings typed in Discord
+People can type a listing in a market channel. The bot sends it to `/internal/marketplace` (action `typed`), and `src/worker/market-typed.mjs` checks, saves and posts it.
+
+- **Who decides:** `src/worker/market-check.mjs` asks an AI model on Cloudflare Workers AI (the `AI` binding in `wrangler.jsonc`). A listing goes live by itself only when the AI finds nothing wrong, the price is really in the text, no word is on the watch list, and it has no pictures and no links outside roblox.com. Everything else waits for staff, who see why. When the AI is down or over its limit, staff decide too.
+- **For Hire** needs a picture, so staff check all of those.
+- **Limit:** the free plan has 10,000 Neurons a day for the whole account. By our estimate that is about 150 listings.
+- **Staff first:** set `TYPED_LISTINGS` to `staff` in `wrangler.jsonc` and every typed listing waits for staff.
+- **Turning it on:** apply migration `0020_typed_listings.sql`, deploy this site, then the bot. In Discord, give the bot **Manage Messages** in the market channels and let members **Send Messages** there. Text channels only: in a forum, use the form.
+
 **Verification site:** add `verify.devlounge.cc` as a third custom domain on the `devlounge-web` Worker (Settings, Domains and Routes). Then run `/verifymessage` in Discord, in the channel where people should verify. Migration `0004_verification.sql` must be applied first (`npm run db:migrate`). Re-register the bot's commands after deploying the DevLounge bot, because `/verifymessage` and `/view alts` are new.
 
 **Updating an existing deployment to the dashboard:** run `npm run db:migrate` (it applies `0003_staff_dashboard.sql`) **before** the new code goes live, otherwise the dashboard pages fail. The migration only adds tables.
