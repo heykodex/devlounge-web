@@ -129,6 +129,7 @@ section:not(.hero){padding-block:clamp(3.5rem,7vw,6rem)}
 .link{position:relative}.link span{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;white-space:nowrap;padding:.6rem 1.1rem;font-weight:900;color:#04121f;background:#fff;border-radius:99px;box-shadow:0 14px 30px #0009;transition:scale .5s .6s cubic-bezier(.2,1.6,.4,1)}
 .js .f-folio:not(.in) .skill,.js .f-match:not(.in) .link span{scale:0}
 .f-net{scroll-margin-top:6rem;margin-top:3rem;padding:3rem clamp(1.3rem,3vw,2.8rem);background:linear-gradient(150deg,#0b7fe6,#0843a8);border-radius:4px 40px}
+.net-name{display:flex;align-items:center;gap:clamp(.9rem,1.6vw,1.4rem);margin-bottom:1.1rem}.net-name h3{margin:0}.net-name img{flex:none;width:clamp(4.6rem,8.4vw,7.2rem);height:auto;aspect-ratio:1;object-fit:contain;padding:clamp(.6rem,1.1vw,.95rem);background:#04121f;border-radius:22%}
 .f-net p{color:#e3f2ff}.f-net .soon-tag{margin:0 0 .8rem;color:#fff;border-color:#fff}
 .net{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
 .net-post{position:relative;background:#fff;color:#04121f;padding:1.2rem;border-radius:12px;rotate:-4deg;box-shadow:0 20px 40px #0006}
