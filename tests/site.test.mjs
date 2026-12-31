@@ -16,7 +16,7 @@ const hrefs = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => 
 before(() => execFileSync('node', ['scripts/build.mjs', '--strict'], { cwd: root, env }));
 
 test('homepage has every required headline', () => {
-  const text = read('index.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const text = read('index.html').replace(/<span class="fi">(.*?)<\/span>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   for (const h of ['Find Roblox devs who fit your game.', 'Try a match', 'More than a Discord server.', 'And the rest of the toolbox.',
     'Your next big project starts here.'])
     assert.ok(text.includes(h), h);
