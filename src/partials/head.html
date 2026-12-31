@@ -15,5 +15,5 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/font.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>{const c=document.documentElement.classList;c.add('js');addEventListener('load',()=>c.contains('ready')||c.remove('js'))}</script>
 <script src="/app.js" defer></script>

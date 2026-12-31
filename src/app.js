@@ -77,7 +77,9 @@
     items.forEach(el => io.observe(el));
   } else items.forEach(el => el.classList.add('in'));
 
-  // Parallax and ribbon drawing
+  document.documentElement.classList.add('ready'); // without this, the page shows everything (see head.html)
+
+  // Parallax
   const layers = $$('[data-depth]');
   let queued = false;
   const onScroll = () => {

@@ -70,6 +70,11 @@ try {
   await noJs.goto(base);
   assert.ok(await noJs.locator('[data-online]').isHidden(), 'no empty count');
   assert.equal(await noJs.locator('.final .colossal').evaluate(el => getComputedStyle(el).opacity), '1');
+  const cut = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await cut.route('**/app.js', route => route.abort());
+  await cut.goto(await noJs.evaluate(() => location.href), { waitUntil: 'load' });
+  await cut.waitForTimeout(900);
+  assert.equal(await cut.evaluate(() => [...document.querySelectorAll('.reveal')].filter(el => getComputedStyle(el).opacity !== '1').length), 0, 'everything shows when app.js fails to load');
   assert.ok(await noJs.locator('#menu a').first().isVisible());
   console.log('ok without JavaScript');
 } finally {
