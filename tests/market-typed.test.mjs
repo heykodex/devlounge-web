@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SKILLS, TIERS, PERMISSIONS } from '../config/marketplace-roles.ts';
+import { LISTING_CHANNELS, SKILLS, TIERS, PERMISSIONS } from '../config/marketplace-roles.ts';
 import { world, d, BASE } from './dash-harness.mjs';
 import { USERS, PNG } from './harness.mjs';
 import { signMarketBody } from '../src/worker/marketplace-api.mjs';
@@ -77,7 +77,6 @@ test('something missing is explained, and a made-up price is never posted', asyn
   t.ai.answer = good({ amount: 20, currency: 'other' }); await says('need a scripter for my tycoon game, 20 euros', /Robux or US dollars/);
   t.ai.answer = good({ verdict: 'not_a_listing' }); await says('hey is this still open or did you find someone?', /only for listings/);
   t.ai.answer = good({ kind: 'for_hire' }); await says('I script tycoons, 5k robux each, message me', new RegExp(`For Hire.*<#${FH}>`));
-  await says('I script tycoons, 5k robux each, message me', /at least one picture/, { channelId: FH });
   assert.match((await t.type(TEXT, { channelId: '1234567890' })).error, /isn’t a market channel/);
   assert.equal(t.cards().length, 0);
 });
@@ -92,6 +91,17 @@ test('For Hire keeps the picture and waits for staff; files only come from Disco
   assert.equal(res.state, 'staff');
   assert.equal((await t.h.query("SELECT COUNT(*) n FROM marketplace_post_media WHERE post_id=? AND kind='image'", [res.id]))[0].n, 1);
   assert.deepEqual([(await t.row(res.id)).payment_type, (await t.row(res.id)).unstated_json], ['after', '[]']);
+});
+
+test('For Hire without a picture goes live when the check finds nothing wrong', async () => {
+  const t = await boot(); t.ai.answer = good({ kind: 'for_hire' });
+  const res = await t.type('I script tycoons, 5k robux each, message me', { channelId: FH });
+  assert.equal(res.state, 'live'); assert.equal(t.cards()[0].channel, FH);
+});
+
+test('all categories share one Hiring and one For Hire channel', () => {
+  for (const type of ['LFD', 'FH']) assert.equal(new Set(SKILLS.map(s => LISTING_CHANNELS[type][s.slug])).size, 1);
+  assert.notEqual(LISTING_CHANNELS.LFD.scripter, LISTING_CHANNELS.FH.scripter);
 });
 
 test('TYPED_LISTINGS=staff holds everything, and the usual daily limit applies', async () => {
