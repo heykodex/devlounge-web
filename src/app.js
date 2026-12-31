@@ -73,7 +73,7 @@
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { threshold: 0.12 });
+    }), { threshold: 0.12, rootMargin: '99999px 0px 0px 0px' }); // scrolled past too fast still counts
     items.forEach(el => io.observe(el));
   } else items.forEach(el => el.classList.add('in'));
 
