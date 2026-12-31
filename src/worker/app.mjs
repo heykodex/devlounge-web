@@ -3,6 +3,7 @@ import { wrap } from './db.mjs';
 import { createDiscord } from './discord.mjs';
 import { startLogin, finishLogin, logout, redirect, AuthError } from './auth.mjs';
 import * as web from './web.mjs';
+import { createOnline } from './online.mjs';
 import { housekeeping } from './housekeeping.mjs';
 import { deliverWaiting } from './staff-delivery.mjs';
 import { sha256 } from './util.mjs';
@@ -23,6 +24,7 @@ const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET'
 const LIMITS = { auth: 15, modlogs: 120, api: 60, verify: 6, staff: 120, staffWrite: 60, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20, tickets: 120, ticketsWrite: 30 }; // requests per minute per address
 
 export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig, marketplaceConfig }) {
+  const online = createOnline();
   function context(env, origin) {
     const missing = REQUIRED.filter(k => !env[k]);
     if (missing.length) return { missing };
@@ -54,6 +56,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
   async function route(ctx, request, url) {
     const path = url.pathname.replace(/(.)\/$/, '$1');
     const get = request.method === 'GET' || request.method === 'HEAD';
+    if (get && path === '/api/online') return online(ctx); // before the limits: it is remembered, so it never touches the database
     if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
     if (path === '/connections' && request.method === 'POST') {
       if (await limited(ctx, request, 'verify')) return web.message(ctx, 429, 'Slow down', 'Wait a minute, then check again.');

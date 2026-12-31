@@ -16,6 +16,7 @@ try {
     page.on('console', m => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+    await page.route('**/api/online', r => r.fulfill({ json: { online: 109, members: 1112 } })); // the Worker isn't running here
     await page.goto(base, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1200);
 
@@ -35,6 +36,10 @@ try {
       .filter(el => { const r = el.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; })
       .map(el => el.textContent.trim().slice(0, 40)));
     assert.deepEqual(clipped, [], `${name}: clipped text`);
+    assert.equal(await page.locator('[data-online]').innerText(), '109 online');
+    assert.equal(await page.locator('[data-members]').innerText(), '1,112 members');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.live-top,.live-foot')].every(el => el.scrollWidth <= el.clientWidth)), `${name}: the online box is cut off`);
+    await page.locator('.community').screenshot({ path: `screenshots/${name}-live.png` });
     await page.screenshot({ path: `screenshots/${name}-full.png`, fullPage: true });
 
     if (width <= 860) {
@@ -57,6 +62,7 @@ try {
 
   const noJs = await (await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })).newPage();
   await noJs.goto(base);
+  assert.ok(await noJs.locator('[data-online]').isHidden(), 'no empty count');
   assert.equal(await noJs.locator('.final .colossal').evaluate(el => getComputedStyle(el).opacity), '1');
   assert.ok(await noJs.locator('#menu a').first().isVisible());
   console.log('ok without JavaScript');

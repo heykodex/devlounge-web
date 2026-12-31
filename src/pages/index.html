@@ -152,11 +152,19 @@
 
 <section class="community" aria-labelledby="community-title">
   <svg class="ribbon ribbon-wave" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path class="back" d="M-60 210C260 40 500 60 760 150s480 90 740-80"/><path class="front draw" pathLength="1" d="M-60 250C250 90 520 100 780 190s470 80 720-60"/></svg>
-  <div class="wrap narrow">
-    <h2 id="community-title" class="huge reveal">Build alongside people who get it.</h2>
-    <p class="lede reveal">Share ideas, meet collaborators and learn something new.</p>
-    <ul class="channels reveal" aria-label="The kind of things you can do here"><li>share your build</li><li>get feedback</li><li>find a teammate</li><li>learn something</li><li>enter a jam</li></ul>
-    <a class="btn btn-lg reveal" href="{{discordInvite}}" data-invite>Join the Community</a>
+  <div class="wrap community-grid">
+    <div class="community-copy">
+      <h2 id="community-title" class="huge reveal">Build alongside people who get it.</h2>
+      <p class="lede reveal">Share ideas, meet collaborators and learn something new.</p>
+    </div>
+    <div class="live reveal" data-live>
+      <div class="live-top"><img src="{{barLogo}}" width="48" height="43" alt="" loading="lazy"><b>DevLounge</b><span class="live-now" data-online hidden></span></div>
+      <div class="live-body">
+        <p class="live-label">What you can do here</p>
+        <ul class="channels"><li>share your build</li><li>get feedback</li><li>find a teammate</li><li>learn something</li><li>enter a jam</li></ul>
+      </div>
+      <div class="live-foot"><span data-members>Come say hi</span><a class="btn btn-sm" href="{{discordInvite}}" data-invite>Join Discord</a></div>
+    </div>
   </div>
 </section>
 
