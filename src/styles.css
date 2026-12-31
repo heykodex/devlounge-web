@@ -137,7 +137,7 @@ section:not(.hero){padding-block:clamp(3.5rem,7vw,6rem)}
 .f-hire .more{margin-bottom:1.6rem}.listing b{display:block;font-size:1.5rem;font-weight:900;line-height:1.2}.listing span{display:block;font-weight:800;color:var(--deep)}
 .listing ul{gap:.5rem;margin-top:1rem;padding-top:1rem;border-top:2px solid #dbe7f5}.listing li{color:#24344a;font-weight:700}.listing li::before{border-color:var(--blue)}
 .net-name{display:flex;align-items:center;gap:1.1rem;margin-bottom:1rem}.net-name h3{margin:0;font-size:clamp(1.8rem,3vw,2.7rem);letter-spacing:-.015em}.net-name img{flex:none;width:clamp(4.4rem,6.6vw,5.8rem);height:auto;aspect-ratio:1;object-fit:contain;padding:.8rem;background:#04121f;border-radius:22%}
-.f-net p{color:#e3f2ff}.f-net .soon-tag{margin:0 0 .7rem;color:#fff;border-color:#fff}
+.f-net p{color:#e3f2ff}.f-net p a{color:#fff;font-weight:800;white-space:nowrap}.f-net .soon-tag{margin:0 0 .7rem;color:#fff;border-color:#fff}
 .net{display:grid;grid-template-columns:1fr 1.35fr;gap:clamp(2rem,5vw,4rem);align-items:center;width:100%;margin-top:auto;padding-top:1.8rem}
 .net-post{background:#fff;color:#04121f;padding:1.1rem;border-radius:10px;rotate:-4deg;box-shadow:0 16px 34px #0006}
 .net-post b{display:block;font-weight:900;font-size:1.1rem}.net-post i{display:block;height:9px;margin-top:.6rem;border-radius:5px;background:#c3dcf5}.net-post i:last-child{width:55%;background:var(--blue)}
@@ -283,4 +283,7 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 .steps{list-style:none;padding:0;margin:1.6rem 0}.steps .connect-card{margin:.8rem 0}.steps .connect-card.is-done{border-color:#1f6b45}.tick{color:#5fe0a0}.card-actions{display:grid;gap:.7rem;flex:none;text-align:center}.connect-card form{flex:none}.connect-card .btn{white-space:nowrap}
 .safety{display:grid;grid-template-columns:1fr 1fr;gap:1rem;text-align:left;margin:2.4rem 0 0}.safety section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem}.safety h2{font-size:1.05rem;margin:0 0 .5rem}.safety ul{padding-left:1.1rem;color:#c3cbd9;font-size:.95rem}.safety li+li{margin-top:.35rem}
 @media(max-width:560px){.safety{grid-template-columns:1fr}.card-actions,.card-actions .btn{width:100%}}
+/* the Network on the About page */
+.doc section.about-net.about-net{margin:2.6rem 0;padding:clamp(1.4rem,3.4vw,2.3rem)}.about-net{background:linear-gradient(150deg,#0b7fe6,#0843a8);border-radius:4px 40px}
+.doc .about-net h2{margin:0;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.05}.doc .about-net p,.about-net li{color:#e9f4ff}.about-net ul{margin-top:.9rem;padding-left:1.2rem}.about-net li+li{margin-top:.4rem}.about-net a{color:#fff;font-weight:800}.doc .about-net .soon-tag{margin:0;color:#fff;border-color:#fff}
 .doc>ul:not([class]){margin-top:.8rem;padding-left:1.3rem;color:#c3cbd9}.doc>ul:not([class]) li+li{margin-top:.4rem}.doc>ul:not([class]) li::marker{color:var(--blue)}
