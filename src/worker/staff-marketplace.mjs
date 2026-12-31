@@ -11,7 +11,7 @@ import { empty, pill, when, day, csrfField, confirm } from './staff-ui.mjs';
 import { change, guard } from './appeals-data.mjs';
 import { portfolioRoutes } from './staff-portfolios.mjs';
 import {
-  TYPES, METHODS, PAY_TYPES, AI_USAGE, STATUS_LABEL, LIMITS, ID, categoryLabel, skillLabel, money, marketAccess,
+  TYPES, methodLabel, payLabel, AI_USAGE, STATUS_LABEL, LIMITS, ID, categoryLabel, skillLabel, money, marketAccess,
   audit, userNotice, deliverDms, publishPost, removePost, grantRole, logAndPurge, postPosition, appPosition, listingUrl,
 } from './marketplace-data.mjs';
 
@@ -74,6 +74,7 @@ async function showPost(c) {
     ctx.db.one('SELECT * FROM marketplace_post_publications WHERE post_id=?', [post.id]),
     a.history ? ctx.db.all('SELECT * FROM marketplace_reports WHERE post_id=? ORDER BY created_at', [post.id]) : [],
   ]);
+  const note = await ctx.db.one("SELECT detail FROM marketplace_audit_logs WHERE ref=? AND action='post.held'", [post.id]), held = JSON.parse(note?.detail ?? '{}').why ?? [];
   const pos = await postPosition(ctx, post), mine = post.reviewer_id === p.id, open = ['queued', 'reviewing'].includes(post.status);
   const blocked = post.status === 'reviewing' && !mine && !a.all;
   const base = `/market/${type.toLowerCase()}/${post.id}`;
@@ -92,11 +93,12 @@ async function showPost(c) {
     <div class="panel"><h2>${esc(post.title)}</h2><p>${statusPill(post.status)} ${pill(TYPES[type].name)} ${pill(categoryLabel(post.category))}${pos ? ` ${pill(`Queue position ${pos}`)}` : ''}</p>
       ${blocked ? `<p class="notice-bar">${esc(post.reviewer_name)} is reviewing this. Senior staff can take it over.</p>` : ''}
       <dl class="facts"><div><dt>Posted by</dt><dd>${esc(post.user_username)} <span class="hint">${esc(post.user_discord_id)}</span></dd></div><div><dt>ID</dt><dd>${esc(post.id)}</dd></div>
-      <div><dt>Payment</dt><dd>${esc(money(post.amount_hundredths, post.payment_method))} via ${esc(METHODS[post.payment_method])}, ${esc(PAY_TYPES[post.payment_type][0])}</dd></div>
+      <div><dt>Payment</dt><dd>${esc(money(post.amount_hundredths, post.payment_method))} via ${esc(methodLabel(post))}, ${esc(payLabel(post))}</dd></div>
       ${badges.length ? `<div><dt>Badges (from Discord)</dt><dd>${esc(badges.join(', '))}</dd></div>` : ''}
       ${skills.length ? `<div><dt>Verified skills (from Discord)</dt><dd>${esc(skills.join(', '))}</dd></div>` : ''}
       <div><dt>Sent</dt><dd>${when(post.created_at)}</dd></div>
       ${post.reviewer_name ? `<div><dt>${post.status === 'reviewing' ? 'Reviewing' : 'Reviewed by'}</dt><dd>${esc(post.reviewer_name)} ${post.reviewed_at ? `<span class="hint">${when(post.reviewed_at)}</span>` : ''}</dd></div>` : ''}
+      ${held.length ? `<div><dt>Why you’re checking it</dt><dd>${esc(held.join(' '))}</dd></div>` : ''}
       ${post.reject_reason ? `<div><dt>Rejection reason</dt><dd>${esc(post.reject_reason)}</dd></div>` : ''}${post.removed_at ? `<div><dt>Removed</dt><dd>${esc(post.removed_by_name)}: ${esc(post.removed_reason ?? '')} <span class="hint">${when(post.removed_at)}</span></dd></div>` : ''}</dl>
       <p class="pre">${esc(post.description)}</p>
       ${pics.length ? `<div class="thumbs">${pics.map(m => `<a href="/market/file/post/${m.id}"><img src="/market/file/post/${m.id}" alt="" width="180" height="110" loading="lazy"></a>`).join('')}</div>` : ''}
@@ -322,7 +324,7 @@ async function reports(c) {
   const a = access(c);
   if (!a.history) return forbidden();
   const rows = await c.ctx.db.all(`SELECT r.id, r.post_id, r.reason, r.created_at, p.title, p.status, p.type, p.user_username FROM marketplace_reports r JOIN marketplace_posts p ON p.id=r.post_id WHERE r.status='open' ORDER BY r.created_at LIMIT 100`);
-  const body = `<h2>Reports</h2><p class="sub">Reports from the website and from the Report Post button in Discord. Removing a listing closes its reports.</p>
+  const body = `<h2>Reports</h2><p class="sub">Reports from the website and from the Report button in Discord. Removing a listing closes its reports.</p>
     ${rows.length ? `<div class="panel flush"><table class="tbl"><thead><tr><th>Listing</th><th>Reason</th><th>Sent</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="/market/${esc(r.type.toLowerCase())}/${esc(r.post_id)}">${esc(r.title)}</a><br><span class="hint">${esc(r.post_id)} · ${esc(r.user_username)} · ${esc(STATUS_LABEL[r.status])}</span></td><td class="pre">${esc(r.reason)}</td><td>${when(r.created_at)}</td>
       <td><form method="post" action="/market/reports/${r.id}/dismiss" class="inline">${csrfField(c)}<button class="btn sm ghost">Dismiss</button></form></td></tr>`).join('')}</tbody></table></div>` : empty('check', 'No open reports', 'Nothing has been reported.')}`;
   return view('Reports', 'm-reports', body);

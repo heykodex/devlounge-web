@@ -33,12 +33,12 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), appealUrl: appealOrigin(env), appealsChannelId: /^\d{5,25}$/.test(env.APPEALS_CHANNEL_ID ?? '') ? env.APPEALS_CHANNEL_ID : null, ticketsChannelId: /^\d{5,25}$/.test(env.TICKETS_CHANNEL_ID ?? '') ? env.TICKETS_CHANNEL_ID : null, managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
-      botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, bloxlinkKey: env.BLOXLINK_API_KEY || null, requireRoblox: !!env.BLOXLINK_API_KEY && env.REQUIRE_ROBLOX === 'true', donationKey: env.DONATION_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET,
+      botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, bloxlinkKey: env.BLOXLINK_API_KEY || null, requireRoblox: !!env.BLOXLINK_API_KEY && env.REQUIRE_ROBLOX === 'true', donationKey: env.DONATION_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET, typedListings: env.TYPED_LISTINGS === 'staff' ? 'staff' : 'auto',
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
     return {
-      config, discord, db, fetch: fetcher, now, staff: staffConfig, market: marketConfig(marketplaceConfig),
+      config, discord, db, ai: env.AI ?? null, fetch: fetcher, now, staff: staffConfig, market: marketConfig(marketplaceConfig),
       shell: async () => (await env.ASSETS.fetch(new Request(`${origin}/app-shell`))).text(),
     };
   }

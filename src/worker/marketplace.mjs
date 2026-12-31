@@ -9,7 +9,7 @@ import * as web from './web.mjs';
 import { esc, stamp, avatarUrl } from './web.mjs';
 import {
   SKILLS, TIERS, TYPES, METHODS, PAY_TYPES, AI_USAGE, STATUS_LABEL, LIMITS, ID, CATEGORY, categoryLabel, skillLabel,
-  text, parseAmount, money, oneOf, links, cleanLink, isYoutube, images, mediaStmts, dedupeHash, newId,
+  text, parseAmount, money, methodLabel, payLabel, oneOf, links, cleanLink, isYoutube, images, mediaStmts, dedupeHash, newId,
   postPosition, appPosition, audit, userNotice, staffNotice, marketStaff, deliverDms, pingStaff, verifiedSkills, skillList, heldTiers, removePost, listingUrl,
 } from './marketplace-data.mjs';
 import { rulesHtml } from './market-rules.mjs';
@@ -54,7 +54,7 @@ function card(p, thumb) {
       <p class="mk-tags">${pill(TYPES[p.type].short, p.type === 'FH' ? 'blue' : 'ok')}${pill(categoryLabel(p.category))}</p>
       <h3><a href="${BASE}/p/${p.id}">${esc(p.title)}</a></h3>
       <p class="mk-snip">${esc(p.description.length > 160 ? `${p.description.slice(0, 159)}…` : p.description)}</p>
-      <p class="mk-price">${esc(money(p.amount_hundredths, p.payment_method))} <span>${esc(PAY_TYPES[p.payment_type][0].split(':')[0])}</span></p>
+      <p class="mk-price">${esc(money(p.amount_hundredths, p.payment_method))} <span>${esc(payLabel(p).split(':')[0])}</span></p>
       ${badges.length || skills.length ? `<p class="mk-skills">${badges.map(b => pill(b, 'ok')).join('')}${skills.map(s => pill(s, 'blue')).join('')}</p>` : ''}
       <p class="mk-by">${esc(p.user_username)} · ${esc(day(p.reviewed_at))}</p>
     </div></article>`;
@@ -141,8 +141,8 @@ async function listing(ctx, request, session, id) {
         <aside class="mk-side">
           <dl class="mk-facts">
             <div><dt>Payment</dt><dd>${esc(money(p.amount_hundredths, p.payment_method))}</dd></div>
-            <div><dt>Payment method</dt><dd>${esc(METHODS[p.payment_method])}</dd></div>
-            <div><dt>Payment type</dt><dd>${esc(PAY_TYPES[p.payment_type][0])}</dd></div>
+            <div><dt>Payment method</dt><dd>${esc(methodLabel(p))}</dd></div>
+            <div><dt>Payment type</dt><dd>${esc(payLabel(p))}</dd></div>
             <div><dt>Category</dt><dd>${esc(categoryLabel(p.category))}</dd></div>
             ${badges.length ? `<div><dt>Badges</dt><dd>${badges.map(b => pill(b, 'ok')).join(' ')}</dd></div>` : ''}
             ${skills.length ? `<div><dt>Verified skills</dt><dd>${skills.map(s => pill(s, 'blue')).join(' ')}</dd></div>` : ''}
@@ -240,6 +240,16 @@ async function postFormPage(ctx, request, session, type, path) {
   return show(ctx, request, session, TYPES[type].name, postForm(session, type, Object.fromEntries(new URL(request.url).searchParams)));
 }
 
+/** The same limits for the form and for listings typed in Discord. */
+export async function checkLimits(ctx, userId, type) {
+  const [recent, waiting] = await Promise.all([
+    ctx.db.one('SELECT COUNT(*) n FROM marketplace_posts WHERE user_discord_id=? AND created_at>?', [userId, ctx.now() - 86400]),
+    ctx.db.one("SELECT COUNT(*) n FROM marketplace_posts WHERE user_discord_id=? AND type=? AND status IN ('queued','reviewing')", [userId, type]),
+  ]);
+  if (Number(recent.n) >= 6) throw new UserError('You’ve submitted 6 listings in the last day. Try again tomorrow.');
+  if (Number(waiting.n) >= 3) throw new UserError(`You already have 3 ${TYPES[type].short} listings waiting for review. Wait for a decision first.`);
+}
+
 async function submitListing(ctx, request, session, type) {
   const form = await post(ctx, request, session);
   if (form instanceof Response) return form;
@@ -253,13 +263,8 @@ async function submitListing(ctx, request, session, type) {
     if (type === 'FH' && !pics.length) throw new UserError('Add at least one image of your past work.');
     const { member, tiers, badges } = await verifiedSkills(ctx, session.discord_id);
     if (!member) throw new UserError('Join the DevLounge Discord server before posting. Your listing is posted there too.');
+    await checkLimits(ctx, session.discord_id, type);
     const now = ctx.now();
-    const [recent, waiting] = await Promise.all([
-      ctx.db.one('SELECT COUNT(*) n FROM marketplace_posts WHERE user_discord_id=? AND created_at>?', [session.discord_id, now - 86400]),
-      ctx.db.one("SELECT COUNT(*) n FROM marketplace_posts WHERE user_discord_id=? AND type=? AND status IN ('queued','reviewing')", [session.discord_id, type]),
-    ]);
-    if (Number(recent.n) >= 6) throw new UserError('You’ve submitted 6 listings in the last day. Try again tomorrow.');
-    if (Number(waiting.n) >= 3) throw new UserError(`You already have 3 ${TYPES[type].short} listings waiting for review. Wait for a decision first.`);
     const id = newId('MK'), hash = await dedupeHash(type, title, description);
     const skills = type === 'FH' ? skillList(tiers) : [];
     try {
