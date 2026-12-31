@@ -17,15 +17,17 @@ before(() => execFileSync('node', ['scripts/build.mjs', '--strict'], { cwd: root
 
 test('homepage has every required headline', () => {
   const text = read('index.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const h of ['Your work. Your match. Your network.', 'More than a Discord server.', 'What makes us different.', 'And the rest of the toolbox.',
-    'Build alongside people who get it.', 'Your next big project starts here.'])
+  for (const h of ['Find Roblox devs who fit your game.', 'Try a match', 'More than a Discord server.', 'And the rest of the toolbox.',
+    'Your next big project starts here.'])
     assert.ok(text.includes(h), h);
 });
 
-test('portfolios, matchmaking and the network come first, then the rest', () => {
-  const html = read('index.html'), start = html.indexOf('id="features"'), end = html.indexOf('class="community"');
+test('what only DevLounge has comes first, then the rest', () => {
+  const html = read('index.html'), start = html.indexOf('id="features"'), end = html.indexOf('class="final community"');
   const names = [...html.slice(start, end).matchAll(/<article class="f [^"]*"[^>]*>.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
-  assert.deepEqual(names, ['Developer Portfolios', 'Developer Matchmaking', 'DevLounge Network', 'Hiring Marketplace', 'DevLounge Shop', 'Community Events', 'Developer Showcase', 'Trust &amp; Safety']);
+  assert.deepEqual(names, ['Skill Roles', 'Developer Portfolios', 'Hiring Marketplace', 'DevLounge Network', 'Developer Showcase', 'Community Events', 'Trust &amp; Safety', 'DevLounge Shop']);
+  const facts = html.slice(html.indexOf('class="only"'), start);
+  for (const link of ['/portfolios/matches', '/marketplace/skill', '/marketplace', '#network']) assert.ok(facts.includes(`href="${link}"`), link);
   assert.doesNotMatch(html, /class="num"|hero-kicker/); // no eyebrows or numbering above headings
 });
 
@@ -89,4 +91,12 @@ test('production build refuses a missing or bogus invite', () => {
     const r = spawnSync('node', ['scripts/build.mjs', '--strict'], { cwd: root, env: { ...env, OUT_DIR: join(out, 'bad'), DISCORD_INVITE_URL: bad } });
     assert.notEqual(r.status, 0, bad);
   }
+});
+
+test('the match demo on the homepage uses the real skills and rules', async () => {
+  const html = read('index.html'), skills = readFileSync(join(root, 'config/marketplace-roles.ts'), 'utf8').matchAll(/slug: "[^"]+", label: "([^"]+)"/g);
+  const want = [...skills].map(m => m[1]).sort();
+  for (const id of ['try-me', 'try-need']) assert.deepEqual([...html.match(new RegExp(`id="${id}">(.*?)</select>`))[1].matchAll(/<option[^>]*>([^<]+)/g)].map(m => m[1]).sort(), want);
+  const { LIMITS } = await import('../src/worker/marketplace-data.mjs');
+  assert.ok(html.includes(`Send ${LIMITS.examples[0]} to ${LIMITS.examples[1]} examples`));
 });
