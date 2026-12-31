@@ -7,7 +7,12 @@
   if (/(^|; )dl_in=1/.test(document.cookie)) $$('[data-account]').forEach(a => { a.textContent = 'My history'; a.href = '/history'; });
 
   // Ask visitors who aren't signed in to start verification
-  if (!/(^|; )dl_in=1/.test(document.cookie)) $$('[data-verify]').forEach(a => { a.hidden = false; });
+  // On the homepage it waits until the four facts at the top are out of the way.
+  if (!/(^|; )dl_in=1/.test(document.cookie)) {
+    const facts = $('.only'), ask = on => $$('[data-verify]').forEach(a => { a.hidden = !on; });
+    if (facts && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => ask(!e.isIntersecting), { rootMargin: '0px 0px 99999px 0px' }).observe(facts); // still to come counts as in view
+    else ask(true);
+  }
 
   // Mobile menu
   const nav = $('.nav'), burger = $('.burger');
@@ -52,17 +57,30 @@
     } else start();
   }
 
+  // Try a match: change what you do or need, and the example changes with it
+  const demo = $('[data-try]');
+  if (demo) {
+    const fill = () => {
+      for (const k of ['me', 'need']) { const v = $(`#try-${k}`, demo).value; $$(`[data-${k}]`, demo).forEach(el => { el.textContent = v; }); }
+      demo.classList.remove('go'); void demo.offsetWidth; demo.classList.add('go');
+    };
+    demo.addEventListener('change', fill);
+    fill(); // the browser may have kept an earlier choice
+  }
+
   // Scroll reveals
   const items = $$('.reveal');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { threshold: 0.12 });
+    }), { threshold: 0.12, rootMargin: '99999px 0px 0px 0px' }); // scrolled past too fast still counts
     items.forEach(el => io.observe(el));
   } else items.forEach(el => el.classList.add('in'));
 
-  // Parallax and ribbon drawing
-  const layers = $$('[data-depth]'), draw = $('.draw');
+  document.documentElement.classList.add('ready'); // without this, the page shows everything (see head.html)
+
+  // Parallax
+  const layers = $$('[data-depth]');
   let queued = false;
   const onScroll = () => {
     queued = false;
@@ -72,11 +90,6 @@
       if (r.bottom < 0 || r.top > innerHeight) continue;
       const offset = el.closest('.hero') ? scrollY : r.top + r.height / 2 - innerHeight / 2;
       el.style.setProperty('--py', `${(offset * el.dataset.depth).toFixed(1)}px`);
-    }
-    if (draw) {
-      const r = draw.ownerSVGElement.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.7)));
-      draw.style.setProperty('--draw', (1 - p).toFixed(3));
     }
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };

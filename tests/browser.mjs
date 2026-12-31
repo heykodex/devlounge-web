@@ -24,15 +24,21 @@ try {
     assert.ok(join.y + join.height <= height, `${name}: Join button is below the fold`);
     await page.screenshot({ path: `screenshots/${name}-hero.png` });
 
+    assert.ok(await page.locator('[data-verify]').isHidden(), `${name}: nothing covers the first screen`);
+    await page.selectOption('#try-me', 'UI Designer');
+    await page.selectOption('#try-need', 'VFX Designer');
+    assert.match(await page.locator('.why').innerText(), /what you need: VFX Designer[^]*what they need: UI Designer/);
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.piece')].every(el => el.scrollWidth <= el.clientWidth)), `${name}: the match demo is cut off`);
     for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += height / 2) {
       await page.evaluate(v => window.scrollTo({ top: v, behavior: 'instant' }), y);
       await page.waitForTimeout(90);
     }
     await page.waitForTimeout(900);
+    assert.ok(await page.locator('[data-verify]').isVisible(), `${name}: verify bar shows further down`);
     assert.equal(await page.locator('.reveal:not(.in)').count(), 0, `${name}: hidden content left`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${name}: horizontal overflow`);
-    const clipped = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,p,a.btn,.sat,.flow li')]
-      .filter(el => !el.closest('.tape,.nav nav') && el.offsetParent)
+    const clipped = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,p,a.btn,.only a,.flow span')]
+      .filter(el => !el.closest('.nav nav') && el.offsetParent)
       .filter(el => { const r = el.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; })
       .map(el => el.textContent.trim().slice(0, 40)));
     assert.deepEqual(clipped, [], `${name}: clipped text`);
@@ -56,14 +62,19 @@ try {
 
   const calm = await browser.newPage({ reducedMotion: 'reduce' });
   await calm.goto(base);
-  assert.equal(await calm.locator('.about .huge').evaluate(el => getComputedStyle(el).opacity), '1');
-  assert.equal(await calm.locator('.hero-mark img').evaluate(el => getComputedStyle(el).animationName), 'none');
+  assert.equal(await calm.locator('.features .huge').evaluate(el => getComputedStyle(el).opacity), '1');
+  assert.equal(await calm.locator('.ribbon-hero').evaluate(el => getComputedStyle(el).animationName), 'none');
   console.log('ok reduced motion');
 
   const noJs = await (await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })).newPage();
   await noJs.goto(base);
   assert.ok(await noJs.locator('[data-online]').isHidden(), 'no empty count');
   assert.equal(await noJs.locator('.final .colossal').evaluate(el => getComputedStyle(el).opacity), '1');
+  const cut = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await cut.route('**/app.js', route => route.abort());
+  await cut.goto(await noJs.evaluate(() => location.href), { waitUntil: 'load' });
+  await cut.waitForTimeout(900);
+  assert.equal(await cut.evaluate(() => [...document.querySelectorAll('.reveal')].filter(el => getComputedStyle(el).opacity !== '1').length), 0, 'everything shows when app.js fails to load');
   assert.ok(await noJs.locator('#menu a').first().isVisible());
   console.log('ok without JavaScript');
 } finally {
