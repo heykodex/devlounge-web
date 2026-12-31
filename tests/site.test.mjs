@@ -17,16 +17,15 @@ before(() => execFileSync('node', ['scripts/build.mjs', '--strict'], { cwd: root
 
 test('homepage has every required headline', () => {
   const text = read('index.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const h of ['Where developers come together.', 'More than a Discord server.', 'Everything you need to build something great.',
-    'Talent meets opportunity.', 'Good work deserves to be discovered.', 'Build alongside people who get it.', 'Your next big project starts here.'])
+  for (const h of ['Your work. Your match. Your network.', 'More than a Discord server.', 'What makes us different.', 'And the rest of the toolbox.',
+    'Build alongside people who get it.', 'Your next big project starts here.'])
     assert.ok(text.includes(h), h);
 });
 
-test('all eight features are present in order', () => {
-  const html = read('index.html'), start = html.indexOf('id="features"'), end = html.indexOf('class="market"');
-  const names = [...html.slice(start, end).matchAll(/<article class="f [^"]*">.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
-  assert.deepEqual(names, ['Developer Matchmaking', 'Hiring Marketplace', 'DevLounge Shop', 'Developer Portfolios',
-    'Team Recruitment', 'Community Events', 'Developer Showcase', 'Trust &amp; Safety']);
+test('portfolios, matchmaking and the network come first, then the rest', () => {
+  const html = read('index.html'), start = html.indexOf('id="features"'), end = html.indexOf('class="community"');
+  const names = [...html.slice(start, end).matchAll(/<article class="f [^"]*"[^>]*>.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
+  assert.deepEqual(names, ['Developer Portfolios', 'Developer Matchmaking', 'DevLounge Network', 'Hiring Marketplace', 'DevLounge Shop', 'Community Events', 'Developer Showcase', 'Trust &amp; Safety']);
   assert.doesNotMatch(html, /class="num"|hero-kicker/); // no eyebrows or numbering above headings
 });
 
