@@ -44,14 +44,18 @@ export async function forSearch(ctx, res, path, description = '') {
   return new Response(html, { status: 200, headers });
 }
 
-export const message = (ctx, status, heading, text, action = '<a class="btn" href="/">Back to DevLounge</a>') =>
-  page(ctx, heading, `<div class="center panel-msg"><h1>${esc(heading)}</h1><p>${esc(text)}</p>${action}</div>`, { status });
-export const notFound = ctx => message(ctx, 404, 'Nothing here', 'That page doesn’t exist, or you don’t have access to it.');
+/** The DevLounge mascot, for a bit of fun. Only decoration, and never on a page about a ban or another punishment. */
+const MASCOT = { shock: [149, 157], happy: [149, 158], think: [137, 156], stars: [148, 152], heart: [135, 143], fire: [139, 151], win: [135, 137] };
+export const mascot = mood => `<img class="mascot" src="/assets/mascot-${mood}.webp" width="${MASCOT[mood][0]}" height="${MASCOT[mood][1]}" alt="">`;
+
+export const message = (ctx, status, heading, text, action = '<a class="btn" href="/">Back to DevLounge</a>', pal = '') =>
+  page(ctx, heading, `<div class="center panel-msg">${pal}<h1>${esc(heading)}</h1><p>${esc(text)}</p>${action}</div>`, { status });
+export const notFound = ctx => message(ctx, 404, 'Nothing here', 'That page doesn’t exist, or you don’t have access to it.', undefined, mascot('shock'));
 
 export async function signupPage(ctx, request, url) {
   const back = safeReturn(url.searchParams.get('return'));
   if (await currentSession(ctx, request)) return new Response(null, { status: 303, headers: { location: back } });
-  return page(ctx, 'Sign up', `<div class="center panel-msg"><h1>Join DevLounge</h1>
+  return page(ctx, 'Sign up', `<div class="center panel-msg">${mascot('happy')}<h1>Join DevLounge</h1>
     <p>Sign up or log in with your Discord account. We only read your Discord ID, username and avatar.</p>
     <a class="btn btn-lg" href="/auth/discord?return=${encodeURIComponent(back)}">Continue with Discord</a>
     <p class="fine">By continuing you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p></div>`);

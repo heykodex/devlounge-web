@@ -5,7 +5,7 @@
 import { currentSession } from './auth.mjs';
 import { UserError, randomId } from './util.mjs';
 import * as web from './web.mjs';
-import { esc } from './web.mjs';
+import { esc, mascot } from './web.mjs';
 import { SKILLS, CATEGORY, LIMITS, categoryLabel, text, oneOf, cleanLink, images, newId, audit, userNotice, deliverDms, verifiedSkills, skillList } from './marketplace-data.mjs';
 import { show, needLogin, go, post, notifyStaff, csrfField, pill, opt, empty, extLink, like, pager } from './marketplace.mjs';
 
@@ -57,7 +57,7 @@ async function browse(ctx, request, url, session) {
     mineOf(ctx, session),
   ]);
   const total = Number(count.n), make = `<a class="mk-btn" href="${BASE}/mine">${own ? 'Edit my portfolio' : 'Make your portfolio'}</a>`;
-  return page(ctx, request, session, 'Portfolios', `<header class="mk-hero"><h1>Portfolios</h1><p>See what DevLounge developers have made, and find people to build with.</p>
+  return page(ctx, request, session, 'Portfolios', `<header class="mk-hero">${mascot('stars')}<h1>Portfolios</h1><p>See what DevLounge developers have made, and find people to build with.</p>
       <p class="mk-actions">${make}<a class="mk-btn is-quiet" href="${BASE}/matches">Find a match</a></p></header>
     <form class="mk-filters" method="get" action="${BASE}"><label>Search<input type="search" name="q" value="${esc(q)}" maxlength="80" placeholder="Name or description"></label>
       <label>Skill<select name="skill"><option value="">All</option>${opt(SKILLS.map(s => [s.slug, s.label]), skill)}</select></label><button class="mk-btn" type="submit">Search</button></form>
@@ -191,7 +191,7 @@ async function addProject(ctx, session, f) {
 // --- Matchmaking -------------------------------------------------------------------------------------------------
 async function matches(ctx, request, session) {
   if (!session) return needLogin(`${BASE}/matches`);
-  const me = await mineOf(ctx, session), head = '<header class="mk-hero"><h1>Find a match</h1><p>People who do what you’re looking for. You only connect if you both say yes.</p></header>';
+  const me = await mineOf(ctx, session), head = `<header class="mk-hero">${mascot('heart')}<h1>Find a match</h1><p>People who do what you’re looking for. You only connect if you both say yes.</p></header>`;
   const tell = (title, body, label) => page(ctx, request, session, 'Find a match', `${head}${empty(title, body, `<p><a class="mk-btn" href="${BASE}/mine">${label}</a></p>`)}`);
   if (!me) return tell('Make your portfolio first', 'It tells us what you do and who you’re looking for.', 'Make your portfolio');
   const [live, requests] = await Promise.all([isPublic(ctx, me.id),

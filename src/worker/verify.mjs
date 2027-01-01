@@ -2,7 +2,7 @@
 import { randomId, fromOwnSite } from './util.mjs';
 import { currentSession } from './auth.mjs';
 import { browserFrom, checkAccount, currentRoblox, isVerified, giveVerifiedRole } from './verify-checks.mjs';
-import { page, message, esc, stamp, SECURITY_HEADERS, notFound } from './web.mjs';
+import { page, message, esc, stamp, SECURITY_HEADERS, notFound, mascot } from './web.mjs';
 import { resolveStaff } from './staff-identity.mjs';
 import { principalFrom, isAdmin } from './staff-permissions.mjs';
 
@@ -81,7 +81,7 @@ export async function spinPage(ctx, request, url) {
   const slot = await pendingSpin(ctx, s.discord_id);
   if (url.searchParams.get('won')) {
     const item = await ctx.db.one('SELECT id, prize FROM inventory WHERE id=? AND discord_id=?', [url.searchParams.get('won'), s.discord_id]);
-    if (item) return page(ctx, 'You won', `<div class="center panel-msg"><h1>You won</h1><p class="prize" role="status">${esc(prizeName(item.prize))}</p>
+    if (item) return page(ctx, 'You won', `<div class="center panel-msg">${mascot('win')}<h1>You won</h1><p class="prize" role="status">${esc(prizeName(item.prize))}</p>
       <p>It’s in your inventory. Contact Kodex on Discord to claim it.</p><a class="btn" href="/inventory/${item.id}">Open prize</a></div>`, { session: s });
   }
   if (!slot) return message(ctx, 200, 'No spin available', 'Spins were for the first 100 members to sign in, and each member gets one.', '<a class="btn" href="/inventory">Your inventory</a>');
