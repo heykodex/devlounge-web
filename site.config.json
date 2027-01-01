@@ -5,5 +5,5 @@
   "shopUrl": "/shop.html",
   "verifyUrl": "https://verify.devlounge.cc",
   "barClass": "nav",
-  "barLogo": "/assets/logo.webp"
+  "barLogo": "/assets/logo-bar.webp"
 }

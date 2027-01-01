@@ -7,9 +7,9 @@
   if (/(^|; )dl_in=1/.test(document.cookie)) $$('[data-account]').forEach(a => { a.textContent = 'My history'; a.href = '/history'; });
 
   // Ask visitors who aren't signed in to start verification
-  // On the homepage it waits until the first screen is out of the way.
+  // On the homepage it waits until the four facts at the top are out of the way.
   if (!/(^|; )dl_in=1/.test(document.cookie)) {
-    const facts = $('.hero'), ask = on => $$('[data-verify]').forEach(a => { a.hidden = !on; });
+    const facts = $('.only'), ask = on => $$('[data-verify]').forEach(a => { a.hidden = !on; });
     if (facts && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => ask(!e.isIntersecting), { rootMargin: '0px 0px 99999px 0px' }).observe(facts); // still to come counts as in view
     else ask(true);
   }
@@ -60,13 +60,47 @@
   // Try a match: change what you do or need, and the example changes with it
   const demo = $('[data-try]');
   if (demo) {
-    const fill = () => {
+    const says = { Scripter: 'I make it work.', Programmer: 'I fix what broke.', Modeler: 'I make it look good.', 'UI Designer': 'I make the buttons.', 'GFX Maker': 'I make the thumbnail.', 'VFX Designer': 'I make it explode.', 'SFX Designer': 'I make it go boom.' };
+    const other = ['dog', 'xtreme', 'cat', 'cowboy'];
+    const greet = e => {
+      const me = $('#try-me', demo).value, need = $('#try-need', demo).value;
+      if (e) other.push(other.shift()); // someone new shows up each time
+      $('.stage .need', demo).className = `pal ${me === need ? 'veyra' : other[0]} need`;
+      $('[data-say="me"]', demo).textContent = says[me];
+      $('[data-say="need"]', demo).textContent = me === need ? 'Wait, same.' : says[need];
+    };
+    const fill = e => {
+      greet(e);
       for (const k of ['me', 'need']) { const v = $(`#try-${k}`, demo).value; $$(`[data-${k}]`, demo).forEach(el => { el.textContent = v; }); }
       demo.classList.remove('go'); void demo.offsetWidth; demo.classList.add('go');
     };
     demo.addEventListener('change', fill);
     fill(); // the browser may have kept an earlier choice
   }
+
+  // The staff jump when poked, and the ones at the bottom answer
+  const words = {
+    veyra: ['hi', 'nice click', 'it works on my machine'], xtreme: ['tell your friends', 'join DevLounge', 'W marketing'],
+    cat: ['did you read the rules?', 'grr', 'open a ticket'], dog: ['woof', 'again!', 'five more minutes'], cowboy: ['howdy', 'ow', 'this server is big enough for all of us'],
+  };
+  const bubble = $('[data-poke]');
+  const said = {};
+  let quiet;
+  $$('.pal').forEach(p => {
+    p.addEventListener('click', () => {
+      p.classList.add('hop'); // already in the air: let it land first
+      if (!bubble || p.parentElement !== bubble.parentElement) return;
+      const who = p.classList[1];
+      said[who] = (said[who] ?? -1) + 1;
+      bubble.textContent = words[who][said[who] % words[who].length];
+      bubble.hidden = false;
+      const room = bubble.parentElement.getBoundingClientRect(), half = bubble.offsetWidth / 2, middle = p.offsetLeft + p.offsetWidth / 2;
+      bubble.style.left = `${middle + Math.max(0, 12 - room.left - middle + half) - Math.max(0, room.left + middle + half + 12 - document.documentElement.clientWidth)}px`;
+      clearTimeout(quiet);
+      quiet = setTimeout(() => { bubble.hidden = true; }, 1800);
+    });
+    p.addEventListener('animationend', e => { if (e.animationName === 'hop') p.classList.remove('hop'); });
+  });
 
   // Scroll reveals
   const items = $$('.reveal');

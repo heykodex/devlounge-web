@@ -16,32 +16,27 @@ const hrefs = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => 
 before(() => execFileSync('node', ['scripts/build.mjs', '--strict'], { cwd: root, env }));
 
 test('homepage has every required headline', () => {
-  const text = read('index.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const h of ['Find Roblox devs who fit your game.', 'Try a match', 'And the rest of the toolbox.', 'Your next big project starts here.'])
+  const text = read('index.html').replace(/<span class="fi">(.*?)<\/span>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const h of ['Find Roblox devs who fit your game.', 'Try a match', 'More than a Discord server.', 'And the rest of the toolbox.',
+    'Your next big project starts here.'])
     assert.ok(text.includes(h), h);
 });
 
-test('the Studio scenes come first, then the rest of the toolbox', () => {
-  const html = read('index.html'), studio = html.slice(html.indexOf('class="studio"'), html.indexOf('class="toolbox"'));
-  const scenes = [...studio.matchAll(/<div class="scene[^"]*"[^>]*>.*?<h2>(.*?)<\/h2>/gs)].map(m => m[1]);
-  assert.deepEqual(scenes, ['Skill Roles', 'Developer Portfolios', 'Try a match', 'Hiring Marketplace', 'DevLounge Network']);
-  const tabs = [...studio.matchAll(/<button type="button" data-scene="(\d)"[^>]*>([^<]+\.bp)</g)];
-  assert.equal(tabs.length, 5); // every scene has a tab, and a matching Explorer entry
-  assert.equal([...studio.matchAll(/<nav class="explorer".*?<\/nav>/gs)][0][0].match(/data-scene=/g).length, 5);
-  const names = [...html.slice(html.indexOf('class="toolbox"'), html.indexOf('class="final community"')).matchAll(/<article class="entry[^"]*">.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
-  assert.deepEqual(names, ['Developer Showcase', 'Community Events', 'Trust &amp; Safety', 'DevLounge Shop']);
-  for (const link of ['/marketplace/skill', '/portfolios', '/portfolios/matches', '/marketplace', '/network-policy']) assert.ok(studio.includes(`"${link}"`), link);
-  assert.ok(studio.includes('id="network"'));
+test('what only DevLounge has comes first, then the rest', () => {
+  const html = read('index.html'), start = html.indexOf('id="features"'), end = html.indexOf('class="final community"');
+  const names = [...html.slice(start, end).matchAll(/<article class="f [^"]*"[^>]*>.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
+  assert.deepEqual(names, ['Skill Roles', 'Developer Portfolios', 'Hiring Marketplace', 'DevLounge Network', 'Developer Showcase', 'Community Events', 'Trust &amp; Safety', 'DevLounge Shop']);
+  const facts = html.slice(html.indexOf('class="only"'), start);
+  for (const link of ['/portfolios/matches', '/marketplace/skill', '/marketplace', '#network']) assert.ok(facts.includes(`href="${link}"`), link);
   assert.doesNotMatch(html, /class="num"|hero-kicker/); // no eyebrows or numbering above headings
 });
 
-test('the Studio page works without JavaScript and with reduced motion: scenes stack, fully drawn', () => {
-  const css = read('landing.css'), js = read('landing.js');
-  assert.match(css, /\.pin \.studio/); // pinning only happens under the pin class, which landing.js adds
-  assert.doesNotMatch(read('index.html'), /class="[^"]*\bpin\b/);
-  assert.doesNotMatch(read('index.html'), /\sstyle=/); // the site's security policy has no inline styles
-  assert.match(js, /prefers-reduced-motion/); assert.match(js, /classList\.toggle\('pin'/);
-  assert.match(css, /@property --t\{[^}]*initial-value:1/); // a scene with no JavaScript is complete, not empty
+test('the staff pictures: every one has an image, and every skill in the demo has something to say', () => {
+  const html = read('index.html'), css = read('styles.css'), js = read('app.js');
+  for (const [, skill] of html.match(/<select id="try-me">.*?<\/select>/s)[0].matchAll(/<option[^>]*>([^<]+)/g)) assert.match(js, new RegExp(`${skill}'?: '`), skill);
+  const who = new Set([...html.matchAll(/class="pal (\w+)/g)].map(m => m[1]));
+  for (const w of who) { assert.ok(css.includes(`/assets/staff-${w}.webp`), w); assert.ok(js.includes(`${w}: ['`), `${w} says something`); assert.ok(statSync(join(out, `assets/staff-${w}.webp`)).size > 0); }
+  assert.doesNotMatch(html, /\sstyle=/); // the site's security policy has no inline styles
 });
 
 test('no unfilled placeholders or template tags', () => {
@@ -94,7 +89,7 @@ test('reduced motion is respected', () => {
 });
 
 test('first-load assets stay small', () => {
-  const bytes = ['index.html', 'styles.css', 'landing.css', 'landing.js', 'app.js', 'assets/font.woff2', 'assets/logo.webp']
+  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo-bar.webp', 'assets/strip-code.webp', 'assets/strip-build.webp', 'assets/staff-dog.webp', 'assets/staff-veyra.webp', 'assets/staff-xtreme.webp']
     .reduce((n, f) => n + statSync(join(out, f)).size, 0);
   assert.ok(bytes < 150_000, `${bytes} bytes`);
 });
