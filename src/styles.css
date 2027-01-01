@@ -278,6 +278,7 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
   .only ul{grid-template-columns:1fr 1fr}.only li:nth-child(3){border-left:0}.only li:nth-child(n+3){border-top:2px solid #04121f2e}.only li:nth-child(odd) a{margin-left:0;padding-left:0}
   .mix>.f.f{grid-column:1/-1;border-radius:4px 34px}
   .tools{grid-template-columns:1fr 1fr}
+  .art.tower{height:150px;margin-top:0}.tools .tower .bit:nth-child(n){width:50px;margin-bottom:-21px}.tools .tower .bit:last-child:nth-child(n){width:56px;margin-bottom:-3px}
   .live{max-width:none}
   .strip{opacity:.22;width:45%}
   .ribbon-hero{opacity:.45}
