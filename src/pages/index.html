@@ -7,7 +7,6 @@
 </head>
 <body>
 {{> nav}}
-{{> bits}}
 <main id="main">
 
 <section class="hero" aria-labelledby="hero-title">
@@ -34,7 +33,7 @@
     </div>
     <form class="try" data-try action="/portfolios/matches">
       <h2>Try a match</h2>
-      <div class="stage" aria-hidden="true"><p class="say" data-say="me">I make it work.</p><p class="say" data-say="need">I make it look good.</p><svg class="bit scripter me" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-scripter"/></svg><svg class="bit modeler need" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-modeler"/></svg><i class="bonk"></i></div>
+      <div class="stage" aria-hidden="true"><p class="say" data-say="me">I make it work.</p><p class="say" data-say="need">I make it look good.</p><i class="pal cowboy me"></i><i class="pal dog need"></i><i class="bonk"></i></div>
       <div class="pair">
         <div class="piece a"><label for="try-me">My skill</label><select id="try-me"><option selected>Scripter</option><option>Programmer</option><option>Modeler</option><option>UI Designer</option><option>GFX Maker</option><option>VFX Designer</option><option>SFX Designer</option></select></div>
         <div class="piece b"><label for="try-need">I need</label><select id="try-need"><option>Scripter</option><option>Programmer</option><option selected>Modeler</option><option>UI Designer</option><option>GFX Maker</option><option>VFX Designer</option><option>SFX Designer</option></select></div>
@@ -45,7 +44,7 @@
       <p class="hint">This is an example. Real matches use your portfolio.</p>
     </form>
   </div>
-  <div class="walker"><svg class="bit sfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-sfx"/></svg></div>
+  <div class="walker" aria-hidden="true"><i class="pal dog"></i></div>
 </section>
 
 <nav class="only" aria-label="Only on DevLounge">
@@ -64,22 +63,22 @@
       <article class="f f-roles reveal">
         <h3>Skill Roles</h3><p>Send 3 to 15 examples and prove the work is yours. Staff review it, and the role shows on your For Hire listings.</p>
         <a class="more" href="/marketplace/skill">See all skill roles</a>
-        <ol class="climb" aria-label="The three levels"><li><svg class="bit ui" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/></svg><b>Starter</b></li><li><svg class="bit scripter" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-cap"/></svg><b>Evolving</b></li><li><svg class="bit gfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-crown"/></svg><b>Master</b></li></ol>
+        <ol class="climb" aria-label="The three levels"><li><i class="pal dog"></i><b>Starter</b></li><li><i class="pal dog"></i><b>Evolving</b></li><li><i class="pal dog"></i><b>Master</b></li></ol>
       </article>
       <article class="f f-folio reveal">
         <h3>Developer Portfolios</h3><p>One link with your best work, your skills and your skill roles.</p>
         <a class="more" href="/portfolios">Browse portfolios</a>
-        <div class="fan"><svg class="bit vfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-vfx"/></svg><div class="sheet"><img class="scene" src="/assets/portfolio-shrine.webp" width="568" height="352" alt="A glowing shrine lantern on a mossy hill with cherry blossoms" loading="lazy"></div><div class="sheet"><img class="scene" src="/assets/portfolio-tower.webp" width="544" height="367" alt="A tall brick tower with balconies and a prayer-flag pole" loading="lazy"></div><div class="sheet"><img class="scene" src="/assets/portfolio-cottage.webp" width="428" height="467" alt="A half-timbered cottage with a stone chimney" loading="lazy"></div></div>
+        <div class="fan"><i class="pal cowboy"></i><div class="sheet"><img class="scene" src="/assets/portfolio-shrine.webp" width="568" height="352" alt="A glowing shrine lantern on a mossy hill with cherry blossoms" loading="lazy"></div><div class="sheet"><img class="scene" src="/assets/portfolio-tower.webp" width="544" height="367" alt="A tall brick tower with balconies and a prayer-flag pole" loading="lazy"></div><div class="sheet"><img class="scene" src="/assets/portfolio-cottage.webp" width="428" height="467" alt="A half-timbered cottage with a stone chimney" loading="lazy"></div></div>
       </article>
       <article class="f f-hire reveal">
         <h3>Hiring Marketplace</h3><p>Hire someone or offer your work, always with a real price.</p>
         <a class="more" href="{{marketplaceUrl}}">Open the marketplace</a>
-        <div class="desk" aria-hidden="true"><div class="nope"><b>need scripter asap</b><span>pay when game blows up</span><i class="stamp">Nope</i></div><div class="listing"><svg class="bit scripter" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-lens"/></svg><b>Need 10 low-poly pets</b><span>700 Robux each</span><ul><li>Says what’s needed</li><li>Has a real price</li><li>Checked before posting</li></ul><i class="stamp ok">Good to go</i></div></div>
+        <div class="desk" aria-hidden="true"><div class="nope"><b>need scripter asap</b><span>pay when game blows up</span><i class="stamp">Nope</i></div><div class="listing"><i class="pal cat"></i><b>Need 10 low-poly pets</b><span>700 Robux each</span><ul><li>Says what’s needed</li><li>Has a real price</li><li>Checked before posting</li></ul><i class="stamp ok">Good to go</i></div></div>
       </article>
       <article class="f f-net reveal" id="network">
-        <div class="net-name"><img src="/assets/network-logo.webp" width="240" height="214" alt="" loading="lazy"><h3>DevLounge Network</h3></div>
+        <div class="net-name"><img src="/assets/network-logo.webp" width="240" height="207" alt="" loading="lazy"><h3>DevLounge Network</h3></div>
         <p class="soon-tag">Coming soon</p><p>Post once and reach many Roblox developer servers. Each server’s own staff decide what gets posted there. <a href="/network-policy">How it works</a></p><a class="more" href="{{discordInvite}}" data-invite>Get updates on Discord</a>
-        <div class="net" aria-hidden="true"><div class="carry"><div class="net-post"><b>Your listing</b><i></i><i></i></div><svg class="bit modeler runs" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/></svg></div><ul><li class="yes"><svg class="bit sfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/></svg>Studio server<em>Posted</em></li><li class="yes"><svg class="bit gfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/></svg>Builder server<em>Posted</em></li><li><svg class="bit ui" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-scripter"/></svg>Scripter server<em>Staff checking</em></li></ul></div>
+        <div class="net" aria-hidden="true"><div class="net-post"><b>Your listing</b><i></i><i></i></div><ul><li class="yes">Studio server<em>Posted</em></li><li class="yes">Builder server<em>Posted</em></li><li>Scripter server<em>Staff checking</em></li></ul></div>
       </article>
     </div>
   </div>
@@ -89,10 +88,10 @@
   <div class="wrap">
     <h2 id="extras-title" class="huge reveal">And the rest of the toolbox.</h2>
     <div class="tools">
-      <article class="f reveal"><div class="art film"><img class="scene" src="/assets/showcase-barn.webp" width="594" height="235" alt="A stone barn with a tiled roof and a chimney" loading="lazy"><svg class="bit gfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-gfx"/></svg></div><h3>Developer Showcase</h3><p>Share what you’re building and get feedback.</p></article>
-      <article class="f reveal"><div class="art"><div class="ticket" aria-hidden="true"><b>Game Jam</b><span>Admit one team</span></div><svg class="bit vfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-vfx"/></svg></div><h3>Community Events</h3><p>Game jams, challenges and competitions.</p></article>
-      <article class="f reveal"><div class="art flow" aria-hidden="true"><div><span>Report</span><span>Review</span><span>Appeal</span></div><svg class="bit modeler" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-lens"/></svg></div><h3>Trust &amp; Safety</h3><p>Report a problem, or appeal a decision. <a href="/scams">Learn the common scams</a></p></article>
-      <article class="f reveal"><div class="art tower" aria-hidden="true"><svg class="bit ui" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/></svg><svg class="bit gfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/></svg><svg class="bit scripter" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/></svg></div><h3>DevLounge Shop</h3><p>Assets, scripts, plugins and UI kits. <a href="{{shopUrl}}">Coming soon</a></p></article>
+      <article class="f reveal"><div class="art film"><img class="scene" src="/assets/showcase-barn.webp" width="594" height="235" alt="A stone barn with a tiled roof and a chimney" loading="lazy"></div><h3>Developer Showcase</h3><p>Share what you’re building and get feedback.</p></article>
+      <article class="f reveal"><div class="art"><div class="ticket" aria-hidden="true"><b>Game Jam</b><span>Admit one team</span></div></div><h3>Community Events</h3><p>Game jams, challenges and competitions.</p></article>
+      <article class="f reveal"><div class="art flow" aria-hidden="true"><span>Report</span><span>Review</span><span>Appeal</span></div><h3>Trust &amp; Safety</h3><p>Report a problem, or appeal a decision. <a href="/scams">Learn the common scams</a></p></article>
+      <article class="f reveal"><div class="art blocks" aria-hidden="true"><i class="cube"></i><i class="cube"></i><i class="cube"></i></div><h3>DevLounge Shop</h3><p>Assets, scripts, plugins and UI kits. <a href="{{shopUrl}}">Coming soon</a></p></article>
     </div>
   </div>
 </section>
@@ -102,7 +101,7 @@
   <div class="wrap community-grid">
     <div class="community-copy">
       <h2 id="final-title" class="colossal reveal">Your next big project <span class="blue">starts here.</span></h2>
-      <p class="lede reveal">Build alongside people who get it. Or poke this lot for a bit.</p>
+      <p class="lede reveal">Build alongside people who get it. Or poke the staff for a bit.</p>
       <a class="btn btn-lg reveal" href="{{discordInvite}}" data-invite>Join DevLounge</a>
     </div>
     <div class="live reveal" data-live>
@@ -114,7 +113,7 @@
       <div class="live-foot"><span data-members>Come say hi</span><a class="btn btn-sm" href="{{discordInvite}}" data-invite>Join Discord</a></div>
     </div>
   </div>
-  <div class="crowd" aria-hidden="true"><svg class="bit scripter" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-scripter"/></svg><svg class="bit gfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-gfx"/></svg><svg class="bit ui" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-ui"/></svg><svg class="bit vfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-vfx"/></svg><svg class="bit programmer" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-programmer"/></svg><svg class="bit modeler" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-modeler"/></svg><svg class="bit sfx" viewBox="0 0 100 120" aria-hidden="true"><use href="#bit"/><use class="hat" href="#h-sfx"/></svg><p class="say" data-poke hidden></p></div>
+  <div class="crowd" aria-hidden="true"><i class="pal cat"></i><i class="pal cowboy"></i><i class="pal dog"></i><p class="say" data-poke hidden></p></div>
 </section>
 </main>
 {{> footer}}

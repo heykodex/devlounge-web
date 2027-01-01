@@ -60,19 +60,17 @@
   // Try a match: change what you do or need, and the example changes with it
   const demo = $('[data-try]');
   if (demo) {
-    const kind = v => v.split(' ')[0].toLowerCase(); // UI Designer -> ui, which is also its colour and its hat
-    const says = { scripter: 'I make it work.', programmer: 'I fix what broke.', modeler: 'I make it look good.', ui: 'I make the buttons.', gfx: 'I make the thumbnail.', vfx: 'I make it explode.', sfx: 'I make it go boom.' };
-    const dress = () => {
-      const me = kind($('#try-me', demo).value), need = kind($('#try-need', demo).value);
-      for (const [k, v] of [['me', me], ['need', need]]) {
-        const bit = $(`.stage .${k}`, demo);
-        bit.setAttribute('class', `bit ${v} ${k}`);
-        $('.hat', bit).setAttribute('href', `#h-${v}`);
-        $(`[data-say="${k}"]`, demo).textContent = k === 'need' && me === need ? 'Wait, same.' : says[v];
-      }
+    const says = { Scripter: 'I make it work.', Programmer: 'I fix what broke.', Modeler: 'I make it look good.', 'UI Designer': 'I make the buttons.', 'GFX Maker': 'I make the thumbnail.', 'VFX Designer': 'I make it explode.', 'SFX Designer': 'I make it go boom.' };
+    const other = ['dog', 'cat'];
+    const greet = e => {
+      const me = $('#try-me', demo).value, need = $('#try-need', demo).value;
+      if (e) other.reverse(); // someone new shows up each time
+      $('.stage .need', demo).className = `pal ${me === need ? 'cowboy' : other[0]} need`;
+      $('[data-say="me"]', demo).textContent = says[me];
+      $('[data-say="need"]', demo).textContent = me === need ? 'Wait, same.' : says[need];
     };
-    const fill = () => {
-      dress();
+    const fill = e => {
+      greet(e);
       for (const k of ['me', 'need']) { const v = $(`#try-${k}`, demo).value; $$(`[data-${k}]`, demo).forEach(el => { el.textContent = v; }); }
       demo.classList.remove('go'); void demo.offsetWidth; demo.classList.add('go');
     };
@@ -80,42 +78,23 @@
     fill(); // the browser may have kept an earlier choice
   }
 
-  // The brick people: they look at the pointer, and jump when poked
-  const bits = $$('.bit');
-  if (bits.length) {
-    let px = 0, py = 0, looking = false;
-    const look = () => {
-      looking = false;
-      const seen = bits.map(b => [b, b.getBoundingClientRect()]).filter(([, r]) => r.bottom > 0 && r.top < innerHeight);
-      for (const [b, r] of seen) {
-        const x = px - r.left - r.width / 2, y = py - r.top - r.height / 2, far = Math.hypot(x, y) || 1, reach = Math.min(5, far / 12);
-        b.style.setProperty('--ex', `${(x / far * reach).toFixed(1)}px`);
-        b.style.setProperty('--ey', `${(y / far * reach).toFixed(1)}px`);
-      }
-    };
-    addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch' || still.matches) return;
-      px = e.clientX; py = e.clientY;
-      if (!looking) { looking = true; requestAnimationFrame(look); }
-    }, { passive: true });
-
-    const words = ['hi', 'ow', 'again!', 'hire me', 'it works on my machine', 'who pushed to main?', 'five more minutes', 'nice click'];
-    const bubble = $('[data-poke]');
-    let said = 0, quiet;
-    bits.forEach(b => {
-      b.addEventListener('click', () => {
-        b.classList.remove('hop'); void b.getBoundingClientRect(); b.classList.add('hop');
-        if (!bubble || b.parentElement !== bubble.parentElement) return;
-        bubble.textContent = words[said++ % words.length];
-        bubble.hidden = false;
-        const box = bubble.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(), half = bubble.offsetWidth / 2;
-        bubble.style.left = `${Math.max(half + 12, Math.min(box.width - half - 12, r.left - box.left + r.width / 2))}px`;
-        clearTimeout(quiet);
-        quiet = setTimeout(() => { bubble.hidden = true; }, 1800);
-      });
-      b.addEventListener('animationend', e => { if (e.animationName === 'hop') b.classList.remove('hop'); });
+  // The staff jump when poked, and the ones at the bottom answer
+  const words = ['hi', 'ow', 'again!', 'did you read the rules?', 'it works on my machine', 'open a ticket', 'five more minutes', 'nice click'];
+  const bubble = $('[data-poke]');
+  let said = 0, quiet;
+  $$('.pal').forEach(p => {
+    p.addEventListener('click', () => {
+      p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop');
+      if (!bubble || p.parentElement !== bubble.parentElement) return;
+      bubble.textContent = words[said++ % words.length];
+      bubble.hidden = false;
+      const half = bubble.offsetWidth / 2, middle = p.offsetLeft + p.offsetWidth / 2;
+      bubble.style.left = `${Math.max(half, Math.min(bubble.parentElement.offsetWidth - half, middle))}px`;
+      clearTimeout(quiet);
+      quiet = setTimeout(() => { bubble.hidden = true; }, 1800);
     });
-  }
+    p.addEventListener('animationend', e => { if (e.animationName === 'hop') p.classList.remove('hop'); });
+  });
 
   // Scroll reveals
   const items = $$('.reveal');

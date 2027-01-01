@@ -31,17 +31,12 @@ test('what only DevLounge has comes first, then the rest', () => {
   assert.doesNotMatch(html, /class="num"|hero-kicker/); // no eyebrows or numbering above headings
 });
 
-test('the brick people: every skill in the match demo has a colour, a hat and something to say', () => {
+test('the staff pictures: every one has an image, and every skill in the demo has something to say', () => {
   const html = read('index.html'), css = read('styles.css'), js = read('app.js');
-  for (const [, skill] of html.match(/<select id="try-me">.*?<\/select>/s)[0].matchAll(/<option[^>]*>([^<]+)/g)) {
-    const kind = skill.split(' ')[0].toLowerCase();
-    assert.ok(html.includes(`id="h-${kind}"`), `${skill} has a hat`);
-    assert.match(js, new RegExp(`${kind}: '`), `${skill} says something`);
-    if (kind !== 'scripter') assert.match(css, new RegExp(`\\.${kind}\\{--c:`), `${skill} has a colour`);
-  }
-  for (const [, id] of html.matchAll(/<use[^>]* href="#([^"]+)"/g)) assert.ok(html.includes(`<g id="${id}"`), id);
+  for (const [, skill] of html.match(/<select id="try-me">.*?<\/select>/s)[0].matchAll(/<option[^>]*>([^<]+)/g)) assert.match(js, new RegExp(`${skill}'?: '`), skill);
+  const who = new Set([...html.matchAll(/class="pal (\w+)/g)].map(m => m[1]));
+  for (const w of who) { assert.ok(css.includes(`/assets/staff-${w}.webp`), w); assert.ok(statSync(join(out, `assets/staff-${w}.webp`)).size > 0); }
   assert.doesNotMatch(html, /\sstyle=/); // the site's security policy has no inline styles
-  for (const [svg] of html.matchAll(/<svg class="bit[^>]*>/g)) assert.ok(svg.includes('aria-hidden="true"'));
 });
 
 test('no unfilled placeholders or template tags', () => {
@@ -94,7 +89,7 @@ test('reduced motion is respected', () => {
 });
 
 test('first-load assets stay small', () => {
-  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo.webp', 'assets/strip-code.webp', 'assets/strip-build.webp']
+  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo.webp', 'assets/strip-code.webp', 'assets/strip-build.webp', 'assets/staff-dog.webp', 'assets/staff-cowboy.webp']
     .reduce((n, f) => n + statSync(join(out, f)).size, 0);
   assert.ok(bytes < 150_000, `${bytes} bytes`);
 });

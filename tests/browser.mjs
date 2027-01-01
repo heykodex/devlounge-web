@@ -29,7 +29,7 @@ try {
     await page.selectOption('#try-need', 'VFX Designer');
     assert.match(await page.locator('.why').innerText(), /what you need: VFX Designer[^]*what they need: UI Designer/);
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('.piece')].every(el => el.scrollWidth <= el.clientWidth)), `${name}: the match demo is cut off`);
-    assert.equal(await page.locator('.stage .me').getAttribute('class'), 'bit ui me', `${name}: the brick dresses for the skill`);
+    assert.equal(await page.locator('[data-say="me"]').innerText(), 'I make the buttons.');
     assert.equal(await page.locator('[data-say="need"]').innerText(), 'I make it explode.');
     for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += height / 2) {
       await page.evaluate(v => window.scrollTo({ top: v, behavior: 'instant' }), y);
@@ -47,8 +47,8 @@ try {
     assert.equal(await page.locator('[data-online]').innerText(), '109 online');
     assert.equal(await page.locator('[data-members]').innerText(), '1,112 members');
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('.live-top,.live-foot')].every(el => el.scrollWidth <= el.clientWidth)), `${name}: the online box is cut off`);
-    await page.locator('.crowd .bit').nth(1).click();
-    assert.ok(await page.locator('[data-poke]').isVisible(), `${name}: a poked brick answers`);
+    await page.locator('.crowd .pal').nth(1).click();
+    assert.ok(await page.locator('[data-poke]').isVisible(), `${name}: a poked staff member answers`);
     await page.locator('.community').screenshot({ path: `screenshots/${name}-live.png` });
     await page.screenshot({ path: `screenshots/${name}-full.png`, fullPage: true });
 
