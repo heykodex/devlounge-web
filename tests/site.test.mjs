@@ -94,7 +94,7 @@ test('reduced motion is respected', () => {
 });
 
 test('first-load assets stay small', () => {
-  const bytes = ['index.html', 'styles.css', 'landing.css', 'landing.js', 'app.js', 'assets/font.woff2', 'assets/logo-winter.webp']
+  const bytes = ['index.html', 'styles.css', 'landing.css', 'landing.js', 'app.js', 'assets/font.woff2', 'assets/logo.webp']
     .reduce((n, f) => n + statSync(join(out, f)).size, 0);
   assert.ok(bytes < 150_000, `${bytes} bytes`);
 });
