@@ -2,7 +2,7 @@
 import { cookie, cookies, currentSession, redirect } from './auth.mjs';
 import { fromOwnSite, randomId, UserError } from './util.mjs';
 import * as web from './web.mjs';
-import { esc, stamp } from './web.mjs';
+import { esc, stamp, mascot } from './web.mjs';
 import { change } from './appeals-data.mjs';
 import { signedApi } from './marketplace-api.mjs';
 import { CATEGORIES, MEMBER_STATUS, TICKET, MESSAGE_MAX, IMAGE_MAX, category, audit, messageStmt, imageStmts, staffNotices, ticketStaff, readMessage, createTicket, thread, formImages, imageResponse } from './tickets-data.mjs';
@@ -34,7 +34,7 @@ async function home(c) {
     `SELECT t.id, t.category, t.subject, t.status, t.updated_at, EXISTS (SELECT 1 FROM support_notifications n WHERE n.ticket_id=t.id AND n.read_at IS NULL) AS unread
      FROM support_tickets t WHERE t.user_discord_id=? ORDER BY t.status='closed', t.updated_at DESC, t.id LIMIT 50`, [c.session.discord_id]) : [];
   return show(c, 'Tickets', `
-    <header class="mk-hero"><h1>Tickets</h1><p>Talk to DevLounge staff in private. Pick what it’s about.</p></header>
+    <header class="mk-hero">${mascot('happy')}<h1>Tickets</h1><p>Talk to DevLounge staff in private. Pick what it’s about.</p></header>
     ${rows.length ? `<section class="tk-mine"><h2>Your tickets</h2><ul>${rows.map(t => `<li><a href="${BASE}/${t.id}"><span><b>${esc(t.subject)}</b><small>${esc(CATEGORIES[t.category].label)} · ${esc(stamp(t.updated_at))}</small></span><span class="mk-tags">${t.unread ? '<span class="mk-pill is-ok">New reply</span>' : ''}${pill(t.status)}</span></a></li>`).join('')}</ul></section><h2>Open a new ticket</h2>` : ''}
     <section class="mk-kinds">${Object.entries(CATEGORIES).map(([id, d]) => `<a href="${BASE}/new/${id}"><h2>${esc(d.label)}</h2><p>${esc(d.about)}</p></a>`).join('')}
       <a href="${esc(c.ctx.config.appealUrl)}"><h2>Appeal a punishment</h2><p>Warnings, mutes and bans have their own page.</p></a></section>

@@ -6,7 +6,7 @@
 import { cookie, cookies, currentSession, redirect } from './auth.mjs';
 import { fromOwnSite, UserError } from './util.mjs';
 import * as web from './web.mjs';
-import { esc, stamp, avatarUrl } from './web.mjs';
+import { esc, stamp, avatarUrl, mascot } from './web.mjs';
 import {
   SKILLS, TIERS, TYPES, METHODS, PAY_TYPES, AI_USAGE, STATUS_LABEL, LIMITS, ID, CATEGORY, categoryLabel, skillLabel,
   text, parseAmount, money, methodLabel, payLabel, oneOf, links, cleanLink, isYoutube, images, mediaStmts, dedupeHash, newId,
@@ -39,7 +39,7 @@ export const opt = (list, chosen) => list.map(([v, t]) => `<option value="${esc(
 const catOptions = chosen => opt(SKILLS.map(s => [s.slug, s.label]), chosen);
 const methodOptions = chosen => opt(Object.entries(METHODS), chosen);
 const payTypeOptions = chosen => opt(Object.entries(PAY_TYPES).map(([k, v]) => [k, v[0]]), chosen);
-export const empty = (title, text, action = '') => `<div class="mk-empty"><h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</div>`;
+export const empty = (title, text, action = '', pal = '') => `<div class="mk-empty">${pal}<h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</div>`;
 const safeUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : '#'; } catch { return '#'; } };
 export const extLink = (u, label) => `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(label)}</a>`;
 
@@ -110,7 +110,7 @@ async function browse(ctx, request, url, session) {
     </form>
     <p class="mk-count" aria-live="polite">${total.toLocaleString('en-GB')} listing${total === 1 ? '' : 's'}. Amounts in different currencies aren’t converted.</p>
     ${rows.length ? `<div class="mk-grid">${rows.map(r => card(r, r.thumb)).join('')}</div>${pager(url, page, total)}`
-      : empty(filtered ? 'Nothing matches' : 'No listings yet', filtered ? 'Try fewer filters or a different search.' : 'Approved listings show up here. Be the first to post one.', filtered ? `<p><a class="mk-btn is-quiet" href="${BASE}">Clear filters</a></p>` : `<p><a class="mk-btn" href="${BASE}/new">Post a listing</a></p>`)}
+      : empty(filtered ? 'Nothing matches' : 'No listings yet', filtered ? 'Try fewer filters or a different search.' : 'Approved listings show up here. Be the first to post one.', filtered ? `<p><a class="mk-btn is-quiet" href="${BASE}">Clear filters</a></p>` : `<p><a class="mk-btn" href="${BASE}/new">Post a listing</a></p>`, mascot('think'))}
     <section class="mk-info">
       <h2>Skill roles</h2>
       <p>For Hire listings show the skill roles a developer holds in the DevLounge Discord. They’re granted by staff after a review of real work, in three tiers: ${TIERS.join(', ')}. Nobody can type their own.</p>
@@ -358,7 +358,7 @@ const aiRadios = () => Object.entries(AI_USAGE).map(([k, label]) => `<label clas
 
 async function skillPage(ctx, request, session, path) {
   const tierGrid = `<table class="mk-tiers"><thead><tr><th scope="col">Skill</th>${TIERS.map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${SKILLS.map(s => `<tr><th scope="row">${esc(s.label)}</th>${TIERS.map((_, i) => `<td>${esc(skillLabel(s.slug, i + 1))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const intro = `<header class="mk-hero"><h1>Skill roles</h1><p>A skill role tells people you’ve shown real work in a field. It appears on your For Hire listings. Staff grant them after reviewing your examples.</p></header>
+  const intro = `<header class="mk-hero">${mascot('fire')}<h1>Skill roles</h1><p>A skill role tells people you’ve shown real work in a field. It appears on your For Hire listings. Staff grant them after reviewing your examples.</p></header>
     <section class="mk-info"><h2>How it works</h2>
       <ol class="mk-steps"><li>Apply for the next tier in a skill. You start at ${TIERS[0]}, then ${TIERS[1]}, then ${TIERS[2]}. Tiers can’t be skipped.</li>
       <li>Send ${LIMITS.examples[0]} to ${LIMITS.examples[1]} examples of your own work, say whether you used generative AI, and prove the work is yours.</li>

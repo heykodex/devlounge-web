@@ -327,3 +327,9 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 .doc section.about-net.about-net{margin:2.6rem 0;padding:clamp(1.4rem,3.4vw,2.3rem)}.about-net{background:linear-gradient(150deg,#0b7fe6,#0843a8);border-radius:4px 40px}
 .doc .about-net h2{margin:0;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.05}.doc .about-net p,.about-net li{color:#e9f4ff}.about-net ul{margin-top:.9rem;padding-left:1.2rem}.about-net li+li{margin-top:.4rem}.about-net a{color:#fff;font-weight:800}
 .doc>ul:not([class]){margin-top:.8rem;padding-left:1.3rem;color:#c3cbd9}.doc>ul:not([class]) li+li{margin-top:.4rem}.doc>ul:not([class]) li::marker{color:var(--blue)}
+/* The mascot. Beside the heading in a policy or a list, above it in a small message. */
+.mascot{display:block;width:clamp(5.2rem,17vw,8.6rem);height:auto;transition:rotate .25s,scale .25s}.mascot:hover{rotate:-6deg;scale:1.08}
+.doc>.mascot,.nt-how>.mascot{float:right;margin:0 0 1rem 1.2rem}.panel-msg>.mascot,.mk-empty>.mascot{margin:0 auto 1rem}
+.mk-hero:has(.mascot){grid-template-columns:minmax(0,1fr) auto;column-gap:1.5rem}.mk-hero:has(.mascot)>*{grid-column:1}.mk-hero>.mascot.mascot{grid-area:1/2/span 4;align-self:center}
+@media(max-width:600px){.mk-hero:has(.mascot)>p{grid-column:1/-1}.mk-hero>.mascot.mascot{grid-row:1}}
+@media(prefers-reduced-motion:reduce){.mascot{transition:none}.mascot:hover{rotate:none;scale:none}}
