@@ -1,0 +1,40 @@
+<!--meta {"title":"The DevLounge Network: connected Roblox developer servers","description":"See the Roblox developer servers connected to the DevLounge Network and how many members they have, and add your own server to the tree.","path":"/network"} -->
+<!doctype html>
+<html lang="en">
+<head>
+{{> head}}
+<link rel="stylesheet" href="/network.css">
+<script src="/network.js" defer></script>
+</head>
+<body>
+{{> nav}}
+<main id="main" class="nt">
+<header class="nt-top wrap">
+  <h1>One post. <span class="blue">Every server on this tree.</span></h1>
+  <p class="lede">The DevLounge Network connects Roblox developer servers. A listing posted in one can reach them all, and each server’s own staff decide what gets in.</p>
+  <p class="nt-go"><a class="btn" href="/tickets/new/partner">Add your server</a> <a class="btn btn-ghost" href="#how">How it works</a></p>
+</header>
+<section class="nt-tree wrap" aria-labelledby="tree-title" data-tree>
+  <h2 id="tree-title">Network Tree</h2>
+  <p class="nt-total" data-total hidden></p>
+  <div class="nt-root"><img src="{{barLogo}}" width="64" height="57" alt=""><div><b>DevLounge</b><span data-home>Where it starts</span></div></div>
+  <ul class="nt-branches" data-branches>
+    <li class="nt-free"><a href="/tickets/new/partner"><i aria-hidden="true">+</i><div><b>Your server</b><span>This spot is free</span></div></a></li>
+  </ul>
+  <p class="nt-note">Member counts come straight from Discord.</p>
+</section>
+<section class="nt-how wrap" id="how" aria-labelledby="how-title">
+  <h2 id="how-title">What your server gets</h2>
+  <ul>
+    <li><h3>More listings</h3><p>Jobs and For Hire posts from every connected server, without advertising for them.</p></li>
+    <li><h3>More reach</h3><p>Your members post once in your server, and people in the other servers can see it.</p></li>
+    <li><h3>Your own rules</h3><p>Your staff check every listing first. You pick what you accept, and no AI decides for you.</p></li>
+    <li><h3>Your own posts</h3><p>Already have channels or a bot for listings? Keep them. We only ask the person who posted if they want to share it.</p></li>
+  </ul>
+  <p>It’s free, and you can leave whenever you want. We look at every server before it joins. Read the <a href="/network-policy">Network Policy</a> for the details.</p>
+  <p class="nt-go"><a class="btn btn-lg" href="/tickets/new/partner">Add your server</a></p>
+</section>
+</main>
+{{> footer}}
+</body>
+</html>

@@ -7,6 +7,7 @@ The moderation bot that creates the records lives in [`heykodex/loungebot`](http
 | Page | What it is |
 | --- | --- |
 | `/` | Landing page, privacy policy and terms |
+| `/network`, `/api/network` | The Network Tree: servers connected to the DevLounge Network, with their name, icon and member count. The list comes from the Network bot |
 | `/api/online` | How many people are online in Discord, for the box on the landing page. Two numbers, no names |
 | `/signup`, `/history` | Sign in with Discord and see your own warnings, mutes and bans |
 | `/modlogs/<id>` | A private modlog, readable by anyone holding its random link. Staff see notes and edit history too |

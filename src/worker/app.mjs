@@ -4,6 +4,7 @@ import { createDiscord } from './discord.mjs';
 import { startLogin, finishLogin, logout, redirect, AuthError } from './auth.mjs';
 import * as web from './web.mjs';
 import { createOnline } from './online.mjs';
+import { createNetwork } from './network.mjs';
 import { housekeeping } from './housekeeping.mjs';
 import { deliverWaiting } from './staff-delivery.mjs';
 import { sha256 } from './util.mjs';
@@ -24,7 +25,7 @@ const REQUIRED = ['DISCORD_APP_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_CLIENT_SECRET'
 const LIMITS = { auth: 15, modlogs: 120, api: 60, verify: 6, staff: 120, staffWrite: 60, appeal: 90, appealWrite: 20, market: 120, marketWrite: 20, tickets: 120, ticketsWrite: 30 }; // requests per minute per address
 
 export function createApp({ createClient, fetcher = (...a) => fetch(...a), now = () => Math.floor(Date.now() / 1000), sleep, staffConfig = defaultStaffConfig, marketplaceConfig }) {
-  const online = createOnline();
+  const online = createOnline(), network = createNetwork();
   function context(env, origin) {
     const missing = REQUIRED.filter(k => !env[k]);
     if (missing.length) return { missing };
@@ -33,7 +34,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const config = {
       siteUrl: env.SITE_URL.replace(/\/$/, ''), appId: env.DISCORD_APP_ID, clientSecret: env.DISCORD_CLIENT_SECRET,
       guildId: env.DISCORD_GUILD_ID, staffUrl: staffOrigin(env), appealUrl: appealOrigin(env), appealsChannelId: /^\d{5,25}$/.test(env.APPEALS_CHANNEL_ID ?? '') ? env.APPEALS_CHANNEL_ID : null, ticketsChannelId: /^\d{5,25}$/.test(env.TICKETS_CHANNEL_ID ?? '') ? env.TICKETS_CHANNEL_ID : null, managementUserIds: String(env.MANAGEMENT_USER_IDS ?? '').split(',').map(s => s.trim()).filter(Boolean),
-      botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, bloxlinkKey: env.BLOXLINK_API_KEY || null, requireRoblox: !!env.BLOXLINK_API_KEY && env.REQUIRE_ROBLOX === 'true', donationKey: env.DONATION_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET, typedListings: env.TYPED_LISTINGS === 'staff' ? 'staff' : 'auto',
+      networkUrl: /^https:\/\/[\w.-]+$/.test(env.NETWORK_URL ?? '') ? env.NETWORK_URL : null, botApiUrl: env.BOT_API_URL, klipyKey: env.KLIPY_API_KEY || null, bloxlinkKey: env.BLOXLINK_API_KEY || null, requireRoblox: !!env.BLOXLINK_API_KEY && env.REQUIRE_ROBLOX === 'true', donationKey: env.DONATION_KEY || null, verifiedRoleId: /^\d{5,25}$/.test(env.VERIFIED_ROLE_ID ?? '') ? env.VERIFIED_ROLE_ID : null, ownerDiscordId: /^\d{5,25}$/.test(env.KODEX_DISCORD_ID ?? '') ? env.KODEX_DISCORD_ID : null, staffApiSecret: env.STAFF_API_SECRET, typedListings: env.TYPED_LISTINGS === 'staff' ? 'staff' : 'auto',
       welcomeHours: Number(env.STAFF_WELCOME_HOURS) > 0 ? Number(env.STAFF_WELCOME_HOURS) : WELCOME_AFTER_HOURS,
     };
     const discord = createDiscord({ token: env.DISCORD_BOT_TOKEN, fetcher, sleep });
@@ -57,6 +58,7 @@ export function createApp({ createClient, fetcher = (...a) => fetch(...a), now =
     const path = url.pathname.replace(/(.)\/$/, '$1');
     const get = request.method === 'GET' || request.method === 'HEAD';
     if (get && path === '/api/online') return online(ctx); // before the limits: it is remembered, so it never touches the database
+    if (get && path === '/api/network') return network(ctx);
     if (path === '/auth/logout' && request.method === 'POST') return logout(ctx, request);
     if (path === '/connections' && request.method === 'POST') {
       if (await limited(ctx, request, 'verify')) return web.message(ctx, 429, 'Slow down', 'Wait a minute, then check again.');
