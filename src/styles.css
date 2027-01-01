@@ -100,7 +100,7 @@ h1,h2,h3{line-height:1.02;font-weight:900;text-wrap:balance}
 /* staff profile pictures, loose on the page */
 /* The picture itself is ::before. It moves while .pal stays put, so it can't jump away from the pointer and flicker. */
 .pal{display:block;width:90px;aspect-ratio:1;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pal::before{content:"";display:block;height:100%;border:4px solid #fff;border-radius:50%;background:#10141c var(--pic) center/cover;box-shadow:0 8px 20px #0007;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.pal::before{content:"";display:block;height:100%;box-sizing:border-box;border:4px solid #fff;border-radius:50%;background:#10141c var(--pic) center/cover;box-shadow:0 8px 20px #0007;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 @media(hover:hover){.pal:hover::before{transform:translateY(-9%) rotate(-7deg) scale(1.06)}}
 .veyra{--pic:url("/assets/staff-veyra.webp")}.dog{--pic:url("/assets/staff-dog.webp")}.cat{--pic:url("/assets/staff-cat.webp")}.cowboy{--pic:url("/assets/staff-cowboy.webp")}.xtreme{--pic:url("/assets/staff-xtreme.webp")}
 .pal.hop::before{animation:hop .7s ease-in-out}

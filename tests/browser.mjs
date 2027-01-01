@@ -55,6 +55,7 @@ try {
       for (let i = 0; i < 8; i++) { await page.waitForTimeout(60); moves.push(await face.evaluate(el => el.matches(':hover'))); }
       assert.ok(moves.every(Boolean), `${name}: hovering a picture flickers`);
     }
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.pal')].every(el => { const c = getComputedStyle(el, '::before'); return Math.abs(parseFloat(c.width) - parseFloat(c.height)) < 1; })), `${name}: a staff picture isn't round`);
     await page.locator('.crowd .pal').nth(1).click();
     assert.ok(await page.locator('[data-poke]').isVisible(), `${name}: a poked staff member answers`);
     await page.locator('.community').screenshot({ path: `screenshots/${name}-live.png` });
