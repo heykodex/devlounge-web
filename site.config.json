@@ -4,6 +4,6 @@
   "marketplaceUrl": "/marketplace",
   "shopUrl": "/shop.html",
   "verifyUrl": "https://verify.devlounge.cc",
-  "barClass": "nav snowy",
-  "barLogo": "/assets/logo-winter.webp"
+  "barClass": "nav",
+  "barLogo": "/assets/logo.webp"
 }
