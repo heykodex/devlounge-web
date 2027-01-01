@@ -7,9 +7,9 @@
   if (/(^|; )dl_in=1/.test(document.cookie)) $$('[data-account]').forEach(a => { a.textContent = 'My history'; a.href = '/history'; });
 
   // Ask visitors who aren't signed in to start verification
-  // On the homepage it waits until the four facts at the top are out of the way.
+  // On the homepage it waits until the first screen is out of the way.
   if (!/(^|; )dl_in=1/.test(document.cookie)) {
-    const facts = $('.only'), ask = on => $$('[data-verify]').forEach(a => { a.hidden = !on; });
+    const facts = $('.hero'), ask = on => $$('[data-verify]').forEach(a => { a.hidden = !on; });
     if (facts && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => ask(!e.isIntersecting), { rootMargin: '0px 0px 99999px 0px' }).observe(facts); // still to come counts as in view
     else ask(true);
   }

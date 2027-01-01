@@ -16,19 +16,32 @@ const hrefs = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => 
 before(() => execFileSync('node', ['scripts/build.mjs', '--strict'], { cwd: root, env }));
 
 test('homepage has every required headline', () => {
-  const text = read('index.html').replace(/<span class="fi">(.*?)<\/span>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const h of ['Find Roblox devs who fit your game.', 'Try a match', 'More than a Discord server.', 'And the rest of the toolbox.',
-    'Your next big project starts here.'])
+  const text = read('index.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const h of ['Find Roblox devs who fit your game.', 'Try a match', 'And the rest of the toolbox.', 'Your next big project starts here.'])
     assert.ok(text.includes(h), h);
 });
 
-test('what only DevLounge has comes first, then the rest', () => {
-  const html = read('index.html'), start = html.indexOf('id="features"'), end = html.indexOf('class="final community"');
-  const names = [...html.slice(start, end).matchAll(/<article class="f [^"]*"[^>]*>.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
-  assert.deepEqual(names, ['Skill Roles', 'Developer Portfolios', 'Hiring Marketplace', 'DevLounge Network', 'Developer Showcase', 'Community Events', 'Trust &amp; Safety', 'DevLounge Shop']);
-  const facts = html.slice(html.indexOf('class="only"'), start);
-  for (const link of ['/portfolios/matches', '/marketplace/skill', '/marketplace', '#network']) assert.ok(facts.includes(`href="${link}"`), link);
+test('the Studio scenes come first, then the rest of the toolbox', () => {
+  const html = read('index.html'), studio = html.slice(html.indexOf('class="studio"'), html.indexOf('class="toolbox"'));
+  const scenes = [...studio.matchAll(/<div class="scene[^"]*"[^>]*>.*?<h2>(.*?)<\/h2>/gs)].map(m => m[1]);
+  assert.deepEqual(scenes, ['Skill Roles', 'Developer Portfolios', 'Try a match', 'Hiring Marketplace', 'DevLounge Network']);
+  const tabs = [...studio.matchAll(/<button type="button" data-scene="(\d)"[^>]*>([^<]+\.bp)</g)];
+  assert.equal(tabs.length, 5); // every scene has a tab, and a matching Explorer entry
+  assert.equal([...studio.matchAll(/<nav class="explorer".*?<\/nav>/gs)][0][0].match(/data-scene=/g).length, 5);
+  const names = [...html.slice(html.indexOf('class="toolbox"'), html.indexOf('class="final community"')).matchAll(/<article class="entry[^"]*">.*?<h3>(.*?)<\/h3>/gs)].map(m => m[1]);
+  assert.deepEqual(names, ['Developer Showcase', 'Community Events', 'Trust &amp; Safety', 'DevLounge Shop']);
+  for (const link of ['/marketplace/skill', '/portfolios', '/portfolios/matches', '/marketplace', '/network-policy']) assert.ok(studio.includes(`"${link}"`), link);
+  assert.ok(studio.includes('id="network"'));
   assert.doesNotMatch(html, /class="num"|hero-kicker/); // no eyebrows or numbering above headings
+});
+
+test('the Studio page works without JavaScript and with reduced motion: scenes stack, fully drawn', () => {
+  const css = read('landing.css'), js = read('landing.js');
+  assert.match(css, /\.pin \.studio/); // pinning only happens under the pin class, which landing.js adds
+  assert.doesNotMatch(read('index.html'), /class="[^"]*\bpin\b/);
+  assert.doesNotMatch(read('index.html'), /\sstyle=/); // the site's security policy has no inline styles
+  assert.match(js, /prefers-reduced-motion/); assert.match(js, /classList\.toggle\('pin'/);
+  assert.match(css, /@property --t\{[^}]*initial-value:1/); // a scene with no JavaScript is complete, not empty
 });
 
 test('no unfilled placeholders or template tags', () => {
@@ -81,7 +94,7 @@ test('reduced motion is respected', () => {
 });
 
 test('first-load assets stay small', () => {
-  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo.webp', 'assets/strip-code.webp', 'assets/strip-build.webp']
+  const bytes = ['index.html', 'styles.css', 'landing.css', 'landing.js', 'app.js', 'assets/font.woff2', 'assets/logo-winter.webp']
     .reduce((n, f) => n + statSync(join(out, f)).size, 0);
   assert.ok(bytes < 150_000, `${bytes} bytes`);
 });
