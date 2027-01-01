@@ -102,7 +102,7 @@ h1,h2,h3{line-height:1.02;font-weight:900;text-wrap:balance}
 .pal{display:block;width:90px;aspect-ratio:1;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pal::before{content:"";display:block;height:100%;box-sizing:border-box;border:4px solid #fff;border-radius:50%;background:#10141c var(--pic) center/cover;box-shadow:0 8px 20px #0007;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 @media(hover:hover){.pal:hover::before{transform:translateY(-9%) rotate(-7deg) scale(1.06)}}
-.veyra{--pic:url("/assets/staff-veyra.webp")}.dog{--pic:url("/assets/staff-dog.webp")}.cat{--pic:url("/assets/staff-cat.webp")}.cowboy{--pic:url("/assets/staff-cowboy.webp")}.xtreme{--pic:url("/assets/staff-xtreme.webp")}
+.veyra{--pic:url("/assets/staff-veyra.webp")}.dog{--pic:url("/assets/staff-dog.webp")}.cat{--pic:url("/assets/staff-cat.webp")}.cowboy{--pic:url("/assets/staff-cowboy.webp")}.neon{--pic:url("/assets/staff-neon.webp")}.xtreme{--pic:url("/assets/staff-xtreme.webp")}
 .pal.hop::before{animation:hop .7s ease-in-out}
 @keyframes hop{14%{transform:scale(1.1,.88)}46%{transform:translateY(-46%) rotate(-10deg) scale(.97,1.04)}78%{transform:scale(1.09,.9)}}
 .say{width:max-content;max-width:9.6rem;padding:.4rem .8rem;color:#04121f;background:#fff;font-weight:800;font-size:.95rem;line-height:1.2;border-radius:14px}
@@ -217,7 +217,7 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 .final .strip{opacity:.28}
 .final.community{padding-bottom:13rem}
 .crowd{position:absolute;left:50%;bottom:0;translate:-50%;display:flex;gap:clamp(.55rem,3vw,2.8rem);align-items:flex-end}
-.crowd .pal{width:clamp(46px,9.5vw,124px)}.crowd .pal:nth-child(3){width:clamp(62px,12vw,156px)}
+.crowd .pal{width:clamp(38px,9.5vw,124px)}.crowd .pal:nth-child(3){width:clamp(50px,12vw,156px)}
 .crowd .say{position:absolute;bottom:calc(100% + .8rem);translate:-50%;white-space:nowrap;max-width:none;pointer-events:none}.crowd .say:not([hidden]){animation:pop-in .3s cubic-bezier(.2,1.6,.4,1)}
 .final .lede{text-wrap:balance;font-size:clamp(1.1rem,1.5vw,1.3rem);color:#d5e8ff}.final .colossal{max-width:11ch}
 

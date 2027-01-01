@@ -61,7 +61,7 @@
   const demo = $('[data-try]');
   if (demo) {
     const says = { Scripter: 'I make it work.', Programmer: 'I fix what broke.', Modeler: 'I make it look good.', 'UI Designer': 'I make the buttons.', 'GFX Maker': 'I make the thumbnail.', 'VFX Designer': 'I make it explode.', 'SFX Designer': 'I make it go boom.' };
-    const other = ['dog', 'xtreme', 'cat', 'cowboy'];
+    const other = ['dog', 'xtreme', 'cat', 'neon', 'cowboy'];
     const greet = e => {
       const me = $('#try-me', demo).value, need = $('#try-need', demo).value;
       if (e) other.push(other.shift()); // someone new shows up each time
@@ -81,6 +81,7 @@
   // The staff jump when poked, and the ones at the bottom answer
   const words = {
     veyra: ['hi', 'nice click', 'it works on my machine'], xtreme: ['tell your friends', 'join DevLounge', 'W marketing'],
+    neon: ['boo', 'i only code at night', 'who turned the lights on?'],
     cat: ['did you read the rules?', 'grr', 'open a ticket'], dog: ['woof', 'again!', 'five more minutes'], cowboy: ['howdy', 'ow', 'this server is big enough for all of us'],
   };
   const bubble = $('[data-poke]');
