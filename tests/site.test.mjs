@@ -35,7 +35,7 @@ test('the staff pictures: every one has an image, and every skill in the demo ha
   const html = read('index.html'), css = read('styles.css'), js = read('app.js');
   for (const [, skill] of html.match(/<select id="try-me">.*?<\/select>/s)[0].matchAll(/<option[^>]*>([^<]+)/g)) assert.match(js, new RegExp(`${skill}'?: '`), skill);
   const who = new Set([...html.matchAll(/class="pal (\w+)/g)].map(m => m[1]));
-  for (const w of who) { assert.ok(css.includes(`/assets/staff-${w}.webp`), w); assert.ok(statSync(join(out, `assets/staff-${w}.webp`)).size > 0); }
+  for (const w of who) { assert.ok(css.includes(`/assets/staff-${w}.webp`), w); assert.ok(js.includes(`${w}: ['`), `${w} says something`); assert.ok(statSync(join(out, `assets/staff-${w}.webp`)).size > 0); }
   assert.doesNotMatch(html, /\sstyle=/); // the site's security policy has no inline styles
 });
 
@@ -89,7 +89,7 @@ test('reduced motion is respected', () => {
 });
 
 test('first-load assets stay small', () => {
-  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo.webp', 'assets/strip-code.webp', 'assets/strip-build.webp', 'assets/staff-dog.webp', 'assets/staff-cowboy.webp']
+  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo-bar.webp', 'assets/strip-code.webp', 'assets/strip-build.webp', 'assets/staff-dog.webp', 'assets/staff-veyra.webp', 'assets/staff-xtreme.webp']
     .reduce((n, f) => n + statSync(join(out, f)).size, 0);
   assert.ok(bytes < 150_000, `${bytes} bytes`);
 });

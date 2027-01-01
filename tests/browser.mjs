@@ -47,6 +47,14 @@ try {
     assert.equal(await page.locator('[data-online]').innerText(), '109 online');
     assert.equal(await page.locator('[data-members]').innerText(), '1,112 members');
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('.live-top,.live-foot')].every(el => el.scrollWidth <= el.clientWidth)), `${name}: the online box is cut off`);
+    if (width > 860) {
+      const face = page.locator('.crowd .pal').first(), moves = [];
+      await face.scrollIntoViewIfNeeded();
+      const spot = await face.boundingBox();
+      await page.mouse.move(spot.x + spot.width / 2, spot.y + spot.height - 6); // the lower edge: the picture lifts off this point
+      for (let i = 0; i < 8; i++) { await page.waitForTimeout(60); moves.push(await face.evaluate(el => el.matches(':hover'))); }
+      assert.ok(moves.every(Boolean), `${name}: hovering a picture flickers`);
+    }
     await page.locator('.crowd .pal').nth(1).click();
     assert.ok(await page.locator('[data-poke]').isVisible(), `${name}: a poked staff member answers`);
     await page.locator('.community').screenshot({ path: `screenshots/${name}-live.png` });
