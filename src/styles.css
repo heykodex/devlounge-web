@@ -136,7 +136,7 @@ section:not(.hero){padding-block:clamp(3.5rem,7vw,6rem)}
 .listing{width:100%;margin-top:auto;padding:1.5rem 1.6rem;color:#04121f;background:#fff;border-radius:10px;translate:0 .4rem}
 .f-hire .more{margin-bottom:1.6rem}.listing b{display:block;font-size:1.5rem;font-weight:900;line-height:1.2}.listing span{display:block;font-weight:800;color:var(--deep)}
 .listing ul{gap:.5rem;margin-top:1rem;padding-top:1rem;border-top:2px solid #dbe7f5}.listing li{color:#24344a;font-weight:700}.listing li::before{border-color:var(--blue)}
-.net-name{display:flex;align-items:center;gap:1.1rem;margin-bottom:1rem}.net-name h3{margin:0;font-size:clamp(1.8rem,3vw,2.7rem);letter-spacing:-.015em}.net-name img{flex:none;width:clamp(4.4rem,6.6vw,5.8rem);height:auto;aspect-ratio:1;object-fit:contain;padding:.8rem;background:#04121f;border-radius:22%}
+.net-name{display:flex;align-items:center;gap:1.1rem;margin-bottom:1rem}.net-name h3{margin:0;font-size:clamp(1.8rem,3vw,2.7rem);letter-spacing:-.015em}.net-name img{flex:none;width:clamp(4.4rem,7.5vw,6.4rem);height:auto}
 .f-net p{color:#e3f2ff}.f-net p a{color:#fff;font-weight:800;white-space:nowrap}.f-net .soon-tag{margin:0 0 .7rem;color:#fff;border-color:#fff}
 .net{display:grid;grid-template-columns:1fr 1.35fr;gap:clamp(2rem,5vw,4rem);align-items:center;width:100%;margin-top:auto;padding-top:1.8rem}
 .net-post{background:#fff;color:#04121f;padding:1.1rem;border-radius:10px;rotate:-4deg;box-shadow:0 16px 34px #0006}
