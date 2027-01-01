@@ -9,12 +9,12 @@
 <main id="main" class="doc wrap safe">
 <h1>Network Policy</h1>
 <p class="lede">DevLounge Network shares hiring and for-hire listings between Roblox developer servers on Discord. This policy is for everyone who posts or answers a listing, and for every server that joins.</p>
-<p>Last updated 31 December 2026. The Network is still being tested and isn’t open to everyone yet. This policy already applies to the servers testing it, together with our <a href="/terms.html">Terms</a>.</p>
+<p>Last updated 1 January 2027. The Network is still being tested and isn’t open to everyone yet. This policy already applies to the servers testing it, together with our <a href="/terms.html">Terms</a>.</p>
 <h2>The short version</h2>
 <ul><li>Be honest about the work, the price and what you made.</li><li>You choose if your listing goes to other servers, and you can delete it any time.</li><li>Every server decides what gets posted there.</li><li>Deals are between you and the other person. DevLounge doesn’t handle payments.</li><li>Staff never ask for your password, cookie or a login code.</li></ul>
 
 <h2 id="posting">Posting a listing</h2>
-<ul><li>Say clearly what you need or offer. Most servers also want a real price and how long the job takes. “Negotiable” isn’t a price.</li><li>Each server can add its own rules, such as no percentage payments. A listing that doesn’t fit isn’t sent there.</li><li>Your name, username and Discord ID are on every listing, so people know who they’re dealing with.</li><li>If you post with the <b>/listing</b> form, you see how it will look and how many servers it goes to before you send it. A listing you type in a server’s hiring or for-hire channel stays in that server until you press <b>Share to the network</b>.</li><li>A listing comes down by itself after 15 days. Delete it sooner if the job is filled.</li><li>There are daily limits on listings, messages and reports, to stop spam.</li></ul>
+<ul><li>Say clearly what you need or offer. Most servers also want a real price and how long the job takes. “Negotiable” isn’t a price.</li><li>Each server can add its own rules, such as no percentage payments. A listing that doesn’t fit isn’t sent there.</li><li>Your name, username and Discord ID are on every listing, so people know who they’re dealing with.</li><li>If you post with the <b>/listing</b> form, you see how it will look and how many servers it goes to before you send it. A listing you type in a server’s hiring or for-hire channel stays in that server until you press <b>Share to the network</b>.</li><li>Some servers have their own way of posting. If yours lets the bot, it can ask under your post if you want to share it. Nothing is shared unless you say yes and send the form. If your post is deleted, the shared copies are removed too.</li><li>A listing comes down by itself after 15 days. Delete it sooner if the job is filled.</li><li>There are daily limits on listings, messages and reports, to stop spam.</li></ul>
 <p>Your listing stays yours. By sharing it, you let the servers in the Network show it while it’s up.</p>
 
 <h2 id="not-allowed">What isn’t allowed</h2>
@@ -24,7 +24,7 @@
 <h2 id="checks">How listings are checked</h2>
 <p>A word filter blocks slurs, sexual content, threats and gambling. Links and words that are common in scams always wait for a person.</p>
 <p>After that, each server’s own staff approve or decline the listing for their server. A server can turn that off. Then only listings the filter isn’t sure about wait for staff.</p>
-<p>A server can only let people type listings in its channels if DevLounge switches that on. There, an AI reads the text first. It can fix spelling and post a listing that looks fine. Staff check the rest, and they look at every picture. When a listing goes on to other servers, their staff don’t see what the AI said. AI never checks listings for them.</p>
+<p>A server can only let people type listings in its channels if DevLounge switches that on. There, an AI reads the text first. It can fix spelling and post a listing that looks fine. Staff check the rest, and they look at every picture. If the AI refuses a listing by mistake, staff can still post it. When a listing goes on to other servers, their staff don’t see what the AI said. AI never checks listings for them.</p>
 
 <h2 id="deals">Talking and making a deal</h2>
 <ul><li>Agree on the work, the price and the deadline in writing before you start.</li><li>DevLounge isn’t part of the deal. We don’t hold money, and we can’t promise that someone will pay or finish the work.</li><li>If you’re under 18, ask a parent or guardian before you agree to paid work.</li><li>Never share a password, a login code, your address or your phone number.</li><li>You can block or report someone who messages you through the bot.</li></ul>
@@ -44,6 +44,8 @@
 <ul>
 <li><b>Listings:</b> what you wrote, your link, name, username and Discord ID. Deleted 30 days after the listing ends.</li>
 <li><b>Typed listings:</b> the bot only works with messages in the hiring and for-hire channels a server picked. It deletes your message and posts a listing instead. If something is missing, it keeps your text for up to two days so you can fix it.</li>
+<li><b>Posts in a server’s own channels:</b> the bot only works with posts in the channels that server picked. If it asks you about sharing, it keeps what your post says for up to an hour to fill in the form. If you press <b>Don’t ask me again</b>, it remembers your ID for that.</li>
+<li><b>Refused listings:</b> kept for a week with your name and ID, so staff can fix a mistake. If staff say the AI was wrong, that listing’s text is kept for 180 days as an example for the AI. We don’t save your name or ID with it, and we take out links.</li>
 <li><b>The AI check:</b> only for typed listings. It runs on Cloudflare Workers AI and gets your text and a small version of your pictures, but not your name or ID.</li>
 <li><b>Messages through the bot:</b> we keep the text for 30 days. If someone reports the conversation, DevLounge staff see the last eight messages. If you message someone yourself on Discord, we don’t see it.</li>
 <li><b>Reports and the staff log:</b> kept for 180 days. Bans and blocks stay until they’re lifted.</li>
