@@ -7,9 +7,9 @@
   if (/(^|; )dl_in=1/.test(document.cookie)) $$('[data-account]').forEach(a => { a.textContent = 'My history'; a.href = '/history'; });
 
   // Ask visitors who aren't signed in to start verification
-  // On the homepage it waits until the first screen is out of the way.
+  // On the homepage it waits until the four facts at the top are out of the way.
   if (!/(^|; )dl_in=1/.test(document.cookie)) {
-    const facts = $('.hero'), ask = on => $$('[data-verify]').forEach(a => { a.hidden = !on; });
+    const facts = $('.only'), ask = on => $$('[data-verify]').forEach(a => { a.hidden = !on; });
     if (facts && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => ask(!e.isIntersecting), { rootMargin: '0px 0px 99999px 0px' }).observe(facts); // still to come counts as in view
     else ask(true);
   }
@@ -60,12 +60,61 @@
   // Try a match: change what you do or need, and the example changes with it
   const demo = $('[data-try]');
   if (demo) {
+    const kind = v => v.split(' ')[0].toLowerCase(); // UI Designer -> ui, which is also its colour and its hat
+    const says = { scripter: 'I make it work.', programmer: 'I fix what broke.', modeler: 'I make it look good.', ui: 'I make the buttons.', gfx: 'I make the thumbnail.', vfx: 'I make it explode.', sfx: 'I make it go boom.' };
+    const dress = () => {
+      const me = kind($('#try-me', demo).value), need = kind($('#try-need', demo).value);
+      for (const [k, v] of [['me', me], ['need', need]]) {
+        const bit = $(`.stage .${k}`, demo);
+        bit.setAttribute('class', `bit ${v} ${k}`);
+        $('.hat', bit).setAttribute('href', `#h-${v}`);
+        $(`[data-say="${k}"]`, demo).textContent = k === 'need' && me === need ? 'Wait, same.' : says[v];
+      }
+    };
     const fill = () => {
+      dress();
       for (const k of ['me', 'need']) { const v = $(`#try-${k}`, demo).value; $$(`[data-${k}]`, demo).forEach(el => { el.textContent = v; }); }
       demo.classList.remove('go'); void demo.offsetWidth; demo.classList.add('go');
     };
     demo.addEventListener('change', fill);
     fill(); // the browser may have kept an earlier choice
+  }
+
+  // The brick people: they look at the pointer, and jump when poked
+  const bits = $$('.bit');
+  if (bits.length) {
+    let px = 0, py = 0, looking = false;
+    const look = () => {
+      looking = false;
+      const seen = bits.map(b => [b, b.getBoundingClientRect()]).filter(([, r]) => r.bottom > 0 && r.top < innerHeight);
+      for (const [b, r] of seen) {
+        const x = px - r.left - r.width / 2, y = py - r.top - r.height / 2, far = Math.hypot(x, y) || 1, reach = Math.min(5, far / 12);
+        b.style.setProperty('--ex', `${(x / far * reach).toFixed(1)}px`);
+        b.style.setProperty('--ey', `${(y / far * reach).toFixed(1)}px`);
+      }
+    };
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' || still.matches) return;
+      px = e.clientX; py = e.clientY;
+      if (!looking) { looking = true; requestAnimationFrame(look); }
+    }, { passive: true });
+
+    const words = ['hi', 'ow', 'again!', 'hire me', 'it works on my machine', 'who pushed to main?', 'five more minutes', 'nice click'];
+    const bubble = $('[data-poke]');
+    let said = 0, quiet;
+    bits.forEach(b => {
+      b.addEventListener('click', () => {
+        b.classList.remove('hop'); void b.getBoundingClientRect(); b.classList.add('hop');
+        if (!bubble || b.parentElement !== bubble.parentElement) return;
+        bubble.textContent = words[said++ % words.length];
+        bubble.hidden = false;
+        const box = bubble.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(), half = bubble.offsetWidth / 2;
+        bubble.style.left = `${Math.max(half + 12, Math.min(box.width - half - 12, r.left - box.left + r.width / 2))}px`;
+        clearTimeout(quiet);
+        quiet = setTimeout(() => { bubble.hidden = true; }, 1800);
+      });
+      b.addEventListener('animationend', e => { if (e.animationName === 'hop') b.classList.remove('hop'); });
+    });
   }
 
   // Scroll reveals
