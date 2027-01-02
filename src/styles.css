@@ -333,3 +333,9 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 .mk-hero:has(.mascot){grid-template-columns:minmax(0,1fr) auto;column-gap:1.5rem}.mk-hero:has(.mascot)>*{grid-column:1}.mk-hero>.mascot.mascot{grid-area:1/2/span 4;align-self:center}
 @media(max-width:600px){.mk-hero:has(.mascot)>p{grid-column:1/-1}.mk-hero>.mascot.mascot{grid-row:1}}
 @media(prefers-reduced-motion:reduce){.mascot{transition:none}.mascot:hover{rotate:none;scale:none}}
+/* Black and white art on both sides of the pages with a narrow middle. --mid is half of that middle. Small screens don't load it. */
+@media(min-width:1100px){
+body:has(.doc,.panel-msg,.tk-main)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.45;--mid:20rem;background:url("/assets/side-left.webp") calc(50vw - var(--mid) - 47.5rem) 0/47.5rem auto no-repeat,url("/assets/side-right.webp") calc(50vw + var(--mid)) 0/47.5rem auto no-repeat}
+body:has(.doc,.panel-msg,.tk-main)>footer{box-shadow:0 20rem var(--ink),0 40rem var(--ink)} /* nothing shows below the footer of a short page */
+body:has(.panel-msg)::before{--mid:15rem}body:has(.tk-main)::before{--mid:24rem}
+}
