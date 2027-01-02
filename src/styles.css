@@ -57,9 +57,7 @@ h1,h2,h3{line-height:1.02;font-weight:900;text-wrap:balance}
 .hero{position:relative;min-height:calc(100svh - 7.4rem);display:flex;align-items:center;padding:6.5rem 0 3rem;overflow:hidden;isolation:isolate}
 .hero-bg,.final-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(50% 55% at 74% 48%,#0a9bff38,transparent 70%),linear-gradient(transparent 75%,var(--ink))}
-.strip{position:absolute;top:-5%;bottom:-5%;width:28%;background:center/cover no-repeat;opacity:.45;translate:0 var(--py,0)}
-.strip-l{left:0;background-image:url("/assets/strip-code.webp");clip-path:polygon(0 0,75% 0,30% 100%,0 100%);-webkit-mask:linear-gradient(90deg,#000,#0006);mask:linear-gradient(90deg,#000,#0006)}
-.strip-r{right:0;background-image:url("/assets/strip-build.webp");clip-path:polygon(55% 0,100% 0,100% 100%,0 100%)}
+.wall{position:absolute;inset:-5% 0;background:url("/assets/wall.webp") 60% 50%/cover no-repeat;translate:0 var(--py,0)}
 .particles{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .ribbon{fill:none;stroke-linecap:butt}
 .ribbon .front{stroke:var(--blue);stroke-width:58}
@@ -214,7 +212,7 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
 .channels li::before{content:"#";display:inline-block;width:1.5rem;color:var(--blue);font-weight:800}
 .live-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.4rem 1.25rem;border-top:1px solid var(--line);color:var(--muted);font-weight:700}
 .final{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(70% 80% at 50% 110%,#0a7fe0,#07244d 45%,var(--ink) 75%)}
-.final .strip{opacity:.28}
+.final .wall{opacity:.75}
 .final.community{padding-bottom:13rem}
 .crowd{position:absolute;left:50%;bottom:0;translate:-50%;display:flex;gap:clamp(.55rem,3vw,2.8rem);align-items:flex-end}
 .crowd .pal{width:clamp(38px,9.5vw,124px)}.crowd .pal:nth-child(3){width:clamp(50px,12vw,156px)}
@@ -270,7 +268,7 @@ pre b{color:var(--sky)}pre i{color:var(--cyan);font-style:normal}
   .mix>.f.f{grid-column:1/-1;border-radius:4px 34px}
   .tools{grid-template-columns:1fr 1fr}
   .live{max-width:none}
-  .strip{opacity:.22;width:45%}
+  .wall{opacity:.5}
   .ribbon-hero{opacity:.45}
   .foot-grid{grid-template-columns:1fr 1fr}
 }
