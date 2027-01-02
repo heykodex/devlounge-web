@@ -89,7 +89,7 @@ test('reduced motion is respected', () => {
 });
 
 test('first-load assets stay small', () => {
-  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo-bar.webp', 'assets/strip-code.webp', 'assets/strip-build.webp', 'assets/staff-dog.webp', 'assets/staff-veyra.webp', 'assets/staff-xtreme.webp']
+  const bytes = ['index.html', 'styles.css', 'app.js', 'assets/font.woff2', 'assets/logo-bar.webp', 'assets/wall.webp', 'assets/staff-dog.webp', 'assets/staff-veyra.webp', 'assets/staff-xtreme.webp']
     .reduce((n, f) => n + statSync(join(out, f)).size, 0);
   assert.ok(bytes < 150_000, `${bytes} bytes`);
 });
